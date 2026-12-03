@@ -17874,7 +17874,7 @@ function v18RenderShop(){
   for(var i = 0; i < sh.shards.length; i++){
     var it = sh.shards[i], d = BY_ID[it.id], src = standSrc(d);
     h += '<div class="sh' + (it.bought ? ' sold' : '') + '" data-shard="' + i + '">'
-      + '<s style="background:' + RAR_BG[d.grade] + '">' + RAR[d.grade] + '</s>'
+      + '<s style="background:' + ((GRADES[d.grade] && GRADES[d.grade].ink) || '#7d1f18') + '">' + ((GRADES[d.grade] && GRADES[d.grade].name) || '신화') + '</s>'
       + '<div class="im">' + (src ? '<img alt="" src="' + src + '">' : '<u>獸</u>') + '</div>'
       + '<b>' + d.name + '</b><em>金 ' + comma(it.price) + '</em></div>';
   }
@@ -18270,6 +18270,8 @@ function v18ResetGimmicks(){
   if(G){ G.gim = {sb:0, hc:0}; G.timeoutDone = false; }
   var chip = $('v18Timer');
   if(chip) chip.classList.remove('warn', 'on');
+  var tw = document.querySelector('#battlebar .v18timer');   /* v18.0b — 래퍼 클래스도 함께 정리 */
+  if(tw) tw.classList.remove('warn', 'on');
 }
 function v18BossGimmicks(stage, floor){
   var out = [];
@@ -18335,12 +18337,14 @@ function v18BossBar(){
 function v18UpdateTimer(){
   var chip = $('v18Timer');
   if(!chip) return;
-  if(!G || G.phase !== 'battle'){ chip.classList.remove('on', 'warn'); return; }
+  /* v18.0b — 표시 클래스는 래퍼(.v18timer)에 준다. 칩(<b>)에 주면 CSS가 걸리지 않아 보이지 않는다. */
+  var host = (chip.closest && chip.closest('.v18timer')) || chip;
+  if(!G || G.phase !== 'battle'){ host.classList.remove('on', 'warn'); return; }
   var left = v18TimeLeft();
-  chip.classList.add('on');
+  host.classList.add('on');
   var txt = (left >= 10 ? Math.ceil(left) : left.toFixed(1)) + '초';
   if(chip.textContent !== txt) chip.textContent = txt;
-  chip.classList.toggle('warn', left <= 10);
+  host.classList.toggle('warn', left <= 10);
   var bar = $('v18TimerBar');
   if(bar) bar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, left / V18_TIME_LIMIT)) + ')';
 }
@@ -19373,5 +19377,6 @@ boot();
 @keyframes v18tick{0%,100%{opacity:1}50%{opacity:.55}}
 
 </style>
+<script>/* ===== v18.0b hotfix ===== */</script>
 </body>
 </html>
