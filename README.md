@@ -1,0 +1,22 @@
+# 먹먹모모몽 (Mukmuk Momomong)
+
+한지 수묵 오토배틀러 — 5장 75문 · 45종 영수 · 아이디 클라우드 세이브.
+
+## 플레이
+https://min-is-max.github.io/Mukmukmomomong/
+
+- 첫 화면: 로딩 → **화면을 터치하세요** → 5.4초 인트로(재터치로 스킵) → **아이디 입력** → 로비
+- 아이디만 있으면 됩니다(비밀번호 없음). 같은 아이디로 다시 오면 구름에 저장된 진행이 이어집니다.
+- 진행은 아이디별로 `localStorage`에도 백업되고, 1.6초 디바운스로 구름(textdb.online)에 올라갑니다.
+
+## 구성
+| 경로 | 내용 |
+|---|---|
+| `index.html` | 게임 본체(v16.3, 아트 인라인 27MB) |
+| `audio/` | CC0 사운드 50종(효과음 46 · BGM 4) — `audio/…` 상대 경로 |
+
+## 사운드
+전부 **CC0 1.0**(퍼블릭 도메인). 출처: Kenney, OpenGameArt(untamedpixels·rubberduck·StarNinjas·artisticdude·Vehicle·JaggedStone·remaxim·Wuzzy·Kistol·Dizzy Crow·qubodup·iamoneabe). 자세한 파일별 출처는 `audio/README.md`.
+
+## 저장 데이터
+아이디는 해시 키로 바뀌어 저장됩니다(원문 아이디는 데이터 안에만). 비밀번호가 없는 구조라, 아이디를 아는 사람은 그 기록을 열 수 있습니다. 개인적인 아이디는 쓰지 마세요.
