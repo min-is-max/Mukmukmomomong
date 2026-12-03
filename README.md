@@ -12,7 +12,7 @@ https://min-is-max.github.io/Mukmukmomomong/
 ## 구성
 | 경로 | 내용 |
 |---|---|
-| `index.html` | 게임 본체(v16.4, 아트 인라인 27MB) |
+| `index.html` | 게임 본체(v16.5, 아트 인라인 27MB) |
 | `audio/` | CC0 사운드 50종(효과음 46 · BGM 4) — `audio/…` 상대 경로 |
 
 ## 사운드
