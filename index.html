@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#EDE4D1">
-<title>먹먹모모몽 · v18.2 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환 · 32종 궁극</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
+<title>먹먹모모몽 · v18.3 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환 · 32종 궁극</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
 <style>
 :root{
   --ink:#1b140d; --ink2:#120d08; --paper:#efe6d3; --paper2:#c9bda6;
@@ -3306,7 +3306,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
           <button id="lTest">테스트 +재화</button>
           <button id="lReset" class="ghost">진행 초기화</button>
         </div>
-        <div class="vfoot">MUKMUK MOMOMONG v18.2 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · CC0 SOUND BANK</div>
+        <div class="vfoot">MUKMUK MOMOMONG v18.3 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · CC0 SOUND BANK</div>
       </div>
     </div>
 
@@ -9568,6 +9568,7 @@ function doLevelUp(){
   if(G.cur < c){ toast('먹물이 부족하다 · 레벨업 ' + c, 'bad'); return false; }
   G.cur -= c;
   G.lv++;
+  G.upDisc = 0;   /* v18.3 — 층마다 쌓인 레벨업 할인은 이번 레벨업 1회로 소모된다(유물·증강 할인은 그대로) */
   callOut('Lv.' + G.lv, '최대 출전 ' + crewCap() + '기');
   toast('레벨업 Lv.' + G.lv + ' · 최대 출전 ' + crewCap() + '기', 'gold');
   var pe = document.getElementById('app');
@@ -15162,9 +15163,9 @@ function v16RefreshBoss(){
    H. UI 부팅
    ------------------------------------------------------------ */
 function v16Title(){
-  try{ document.title = '먹먹모모몽 · v18.2 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환/32종 궁극'; }catch(e){}
+  try{ document.title = '먹먹모모몽 · v18.3 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환/32종 궁극'; }catch(e){}
   var f = document.querySelector('#vset .vfoot');
-  if(f) f.textContent = 'MUKMUK MOMOMONG v18.1 · 3D ROLE DICE · CC0 SOUND · ID CLOUD SAVE';
+  if(f) f.textContent = 'MUKMUK MOMOMONG v18.3 · 3D ROLE DICE · CC0 SOUND · ID CLOUD SAVE';
 }
 function v16Brand(){
   var sc = $('stageCard');
@@ -17278,11 +17279,11 @@ var RELICS = [
   {id:'rl_heal12',  r:1, n:'치유 먹물',   g:'療', k:'healPct',     v:12, d:'힐러·버퍼 회복·버프량 +12%'},
   {id:'rl_crit6',   r:1, n:'예리한 먹',   g:'刺', k:'critPct',     v:6,  d:'아군 치명타 확률 +6%'},
   {id:'rl_ink10',   r:2, n:'벼루',        g:'硯', k:'inkStart',    v:10, d:'시작 먹물 +10'},
-  {id:'rl_int3',    r:2, n:'이자 표',     g:'利', k:'intCap',      v:3,  d:'이자 상한 +3'},
+  {id:'rl_int3',    r:2, n:'이자 표',     g:'利', k:'intCap',      v:2,  d:'이자 상한 +2 (레벨당 +2 · 최대 +8)'},
   {id:'rl_reroll1', r:2, n:'주사위 가죽', g:'再', k:'rerollMinus', v:1,  d:'리롤 비용 -1 먹물'},
   {id:'rl_lvcost2', r:2, n:'서책',        g:'升', k:'lvCostMinus', v:2,  d:'영구 레벨업 비용 -2 먹물'},
-  {id:'rl_freesum', r:3, n:'먹의 씨앗',   g:'卵', k:'freeSummon',  v:1,  d:'시작 시 무료 랜덤 소환 1회'},
-  {id:'rl_slot1',   r:3, n:'출전패',      g:'牌', k:'slotPlus',    v:1,  d:'출전 영수 슬롯 +1'},
+  {id:'rl_freesum', r:3, n:'먹의 씨앗',   g:'卵', k:'freeSummon',  v:1,  d:'시작 시 무료 랜덤 소환 · 레벨마다 독립 5d6 1회'},
+  {id:'rl_slot1',   r:3, n:'출전패',      g:'牌', k:'slotPlus',    v:1,  d:'출전 영수 슬롯 +1 (레벨당 +1)'},
   {id:'rl_myth15',  r:3, n:'신화 인장',   g:'神', k:'mythPct',     v:15, d:'신화 영수 모든 스탯 +15%'}
 ];
 var RELIC_BY = {};
@@ -17309,9 +17310,9 @@ function relicEffText(id){
              healPct:'힐러·버퍼 회복·버프량 +', critPct:'아군 치명타 확률 +', intCap:'이자 상한 +',
              rerollMinus:'리롤 비용 -', lvCostMinus:'영구 레벨업 비용 -', freeSummon:'시작 무료 랜덤 소환 ',
              slotPlus:'출전 영수 슬롯 +', mythPct:'신화 영수 모든 스탯 +'};
-  if(d.k === 'freeSummon') return map[d.k] + (d.v * lv) + '회';
-  if(d.k === 'slotPlus') return map[d.k] + (lv >= 3 ? 2 : 1);
-  if(d.k === 'intCap') return map[d.k] + (d.v * lv);
+  if(d.k === 'freeSummon') return map[d.k] + (d.v * lv) + '회 · 독립 5d6';
+  if(d.k === 'slotPlus') return map[d.k] + (relicLv(id) || lv);
+  if(d.k === 'intCap') return map[d.k] + Math.min(8, d.v * lv) + ' (최대 +8)';
   var isPct = (d.k.indexOf('Pct') >= 0);
   var unit = isPct ? '%' : ' 먹물';
   return map[d.k] + (d.v * lv) + unit;
@@ -17340,7 +17341,7 @@ function v18RelicIntCap(){ return relicSum('intCap'); }
 function v18RelicRerollCut(){ return relicSum('rerollMinus'); }
 function v18RelicLvCost(){ return relicSum('lvCostMinus'); }
 function v18RelicCrew(){ var s = relicEquipped(0), t = relicEquipped(1), n = 0;
-  [s, t].forEach(function(id){ if(!id) return; var d = relicDef(id); if(d && d.k === 'slotPlus') n += (relicLv(id) >= 3 ? 2 : 1); });
+  [s, t].forEach(function(id){ if(!id) return; var d = relicDef(id); if(d && d.k === 'slotPlus') n += (relicLv(id) || 1); });   /* v18.3 — 레벨당 +1 */
   return n; }
 
 function v18EnsureP(){
@@ -18349,26 +18350,175 @@ function v18UpdateTimer(){
 }
 
 /* ---------------- 11. 런 시작 훅 ---------------- */
+/* v18.3 — 먹의 씨앗: 유물 레벨(N)만큼 '독립 5d6 굴림 → 그 족보 영수 소환'을 순차 연출한다.
+   기존 구현은 매 회차 lastHand 를 그대로 재사용해(N회 모두 같은 족보) 같은 종만 소환했다.
+   · 회당 템포: 주사위 텀블 6틱 × 46ms + 정산 = 약 0.35~0.42초
+   · 연출 중에는 소환·리롤·출진 입력만 잠깐 가드한다(이동·배치·판매는 그대로).
+   · 로비 복귀/런 종료/새 런 시작 시 타이머를 안전하게 정리한다(v183SeedStop). */
+var V183_SEED = { on:false, n:0, i:0, made:0, token:0, timers:[], rolls:[],
+                  t0:0, cyc0:0, done:null, abort:'', last:null };
+var V183_GUARD = { summon:0, sortie:0, reroll:0 };
+function v183Now(){ return (window.performance && performance.now) ? performance.now() : +new Date(); }
+function v183SeedTimer(fn, ms){
+  var id = setTimeout(function(){ try{ fn(); }catch(e){ } }, ms);
+  V183_SEED.timers.push(id);
+  return id;
+}
+function v183SeedClearTimers(){
+  for(var i = 0; i < V183_SEED.timers.length; i++){ clearTimeout(V183_SEED.timers[i]); clearInterval(V183_SEED.timers[i]); }
+  V183_SEED.timers = [];
+}
+function v183SeedSlotIdx(){
+  for(var i = 0; i < 2; i++) if(relicEquipped(i) === 'rl_freesum') return i;
+  return -1;
+}
+/* 유물 아이콘 반짝임 + n/N 배지 + 상단 캡션 */
+function v183SeedVisual(round, text){
+  var idx = v183SeedSlotIdx(), box = $('v18relics');
+  if(box){
+    var slots = box.querySelectorAll('.rslot');
+    for(var i = 0; i < slots.length; i++){
+      var el = slots[i], on = (round > 0) && (i === idx);
+      el.classList.toggle('v183seed', on);
+      var b = el.querySelector('.v183sd');
+      if(on){
+        if(!b){ b = document.createElement('s'); b.className = 'v183sd'; el.appendChild(b); }
+        var t = round + '/' + V183_SEED.n;
+        if(b.textContent !== t) b.textContent = t;
+      }else if(b){ b.parentNode.removeChild(b); }
+    }
+  }
+  var cap = $('v183seedcap');
+  if(cap){
+    if(text){ if(cap.textContent !== text) cap.textContent = text; cap.classList.add('on'); }
+    else cap.classList.remove('on');
+  }
+}
+function v183SeedBusy(){ return !!V183_SEED.on; }
+/* 타이머 정리 — 로비 복귀 · 런 종료 · 새 런 시작 · 예외 상태 */
+function v183SeedStop(reason){
+  var was = V183_SEED.on;
+  V183_SEED.on = false; V183_SEED.token++;
+  V183_SEED.done = null;
+  v183SeedClearTimers();
+  try{ v183SeedVisual(0, ''); }catch(e){}
+  if(was){
+    V183_SEED.abort = reason || 'stop';
+    window.__V183_SEED_ABORT = (window.__V183_SEED_ABORT || 0) + 1;
+  }
+  try{ refreshActionState(); }catch(e){}
+  return false;
+}
+function v183SeedAlive(token){
+  if(!V183_SEED.on || token !== V183_SEED.token) return false;
+  if(!G || !G.run || G.run.ended || G.phase !== 'prep' || G.augOpen) return false;
+  return true;
+}
+function v183SeedBegin(n, done){
+  if(!G || !(n > 0)) return false;
+  if(V183_SEED.on) v183SeedStop('restart');
+  V183_SEED.on = true; V183_SEED.n = n | 0; V183_SEED.i = 0; V183_SEED.made = 0;
+  V183_SEED.rolls = []; V183_SEED.token++; V183_SEED.done = done || null;
+  V183_SEED.abort = ''; V183_SEED.t0 = v183Now(); V183_SEED.cyc0 = V183_SEED.t0;
+  window.__V183_SEED_RUN = (window.__V183_SEED_RUN || 0) + 1;
+  var token = V183_SEED.token;
+  v183SeedVisual(1, '먹의 씨앗 · 0/' + V183_SEED.n + ' 굴림');
+  /* 런 시작 직후의 resize/refreshUI 가 끝난 뒤 첫 굴림 (약 0.34초) */
+  v183SeedTimer(function(){ v183SeedStep(token); }, 320);
+  return true;
+}
+/* 1회차 — 주사위 5개를 독립적으로 굴려 텀블시키고, 끝난 눈금의 족보로 소환한다 */
+function v183SeedStep(token){
+  if(!v183SeedAlive(token)) return v183SeedStop('state');
+  var round = V183_SEED.i + 1;
+  var row = $('diceRow'), ds = row ? row.children : [];
+  V183_SEED.cyc0 = v183Now();
+  for(var z = 0; z < 5; z++){ if(ds[z]) ds[z].classList.add('rolling'); }
+  try{ SFX.play('roll'); }catch(e){}
+  var ticks = 0;
+  var iv = setInterval(function(){
+    if(!v183SeedAlive(token)){ clearInterval(iv); return; }
+    for(var k = 0; k < 5; k++) dice[k] = rollFace();
+    renderDice();
+    if(++ticks >= 6){
+      clearInterval(iv);
+      for(var q = 0; q < 5; q++){ if(ds[q]) ds[q].classList.remove('rolling'); }
+      v183SeedSummon(token, round);
+    }
+  }, 45);
+  V183_SEED.timers.push(iv);
+}
+/* 굴린 눈금 → 족보 → 그 족보의 영수 소환 (실소환과 같은 경로) */
+function v183SeedSummon(token, round){
+  if(!v183SeedAlive(token)) return v183SeedStop('state');
+  var h = evaluate(dice);
+  lastHand = h;
+  var picks = summonPreview(h);
+  var got = [], names = [], made = 0;
+  for(var i = 0; i < picks.length; i++){
+    if(!canAcceptUnit()) break;
+    var u = makeUnit(picks[i].def, picks[i].star, 'ally');
+    var where = placeNewUnit(u);
+    if(!where) break;
+    u.spawnT = 0.55;
+    G.units.push(u);
+    made++;
+    got.push(u.def.id);
+    names.push((u.def && (u.def.n || u.def.name)) || u.def.id);
+    var p = unitPos(u);
+    if(where === 'field') summonFx(u, p, i); else summonBenchFx(u, i);
+  }
+  V183_SEED.made += made;
+  var t = v183Now();
+  V183_SEED.rolls.push({ round: round, at: Math.round(t - V183_SEED.t0), cyc: Math.round(t - V183_SEED.cyc0),
+                         dice: dice.slice(0, 5), hand: h.id, handName: h.name,
+                         units: got, names: names, made: made });
+  V183_SEED.i = round;
+  try{ refreshUI(); }catch(e){}
+  if(round >= V183_SEED.n) return v183SeedFinish();
+  v183SeedVisual(round + 1, '먹의 씨앗 · ' + round + '/' + V183_SEED.n + ' 굴림 · ' + h.name);
+  v183SeedTimer(function(){ v183SeedStep(token); }, 55);
+}
+/* 마무리 — 배지/캡션 정리, 결과 기록, 시작 증강 팝업으로 연결 */
+function v183SeedFinish(){
+  var n = V183_SEED.n, made = V183_SEED.made, rolls = V183_SEED.rolls.slice();
+  var total = Math.round(v183Now() - V183_SEED.t0);
+  V183_SEED.on = false; V183_SEED.token++;
+  v183SeedClearTimers();
+  try{ v183SeedVisual(0, ''); }catch(e){}
+  V183_SEED.last = { n:n, made:made, total:total, rolls:rolls };
+  window.__V183_SEED_LAST = V183_SEED.last;
+  if(made) toast('먹의 씨앗 · ' + n + '회 굴림 · ' + made + '기 소환', 'gold');
+  try{ refreshUI(); }catch(e){}
+  var done = V183_SEED.done; V183_SEED.done = null;
+  if(done) v183SeedTimer(done, 120);
+  return true;
+}
 function v18OnRunStart(){
   if(!G) return;
   var ink = relicSum('inkStart');
   if(ink) gainInk(ink, true);
+  v183SanitizeAugments();                 /* v18.3 — 제거된 증강의 옛 런 데이터 방어 */
   var freeN = 0;
-  var s0 = relicEquipped(0), s1 = relicEquipped(1);
-  [s0, s1].forEach(function(id){
-    if(!id) return; var d = relicDef(id);
-    if(d && d.k === 'freeSummon') freeN += d.v * relicLv(id);
-  });
-  if(freeN) v18FreeSummon(freeN);
-  /* Lv.1 시작 증강 — Lv.1~Lv.10 열 번의 3택 1 */
-  setTimeout(function(){ try{ if(G && !G.augOpen && !(G.augLv && Object.keys(G.augLv).length)) offerAugment(); }catch(e){} }, 420);
+  for(var i = 0; i < 2; i++){
+    var id = relicEquipped(i); if(!id) continue;
+    var d = relicDef(id);
+    if(d && d.k === 'freeSummon') freeN += (d.v || 1) * (relicLv(id) || 1);
+  }
+  /* Lv.1 시작 증강 — 먹의 씨앗 연출이 끝난 뒤 3택 1 팝업 */
+  var offer = function(){
+    v183SeedTimer(function(){ try{ if(G && !G.augOpen && !(G.augLv && Object.keys(G.augLv).length)) offerAugment(); }catch(e){} }, 140);
+  };
+  if(freeN > 0) v183SeedBegin(freeN, offer);
+  else offer();
 }
-/* 실제 소환 버튼 1회와 동일 — 지금 5d6 눈금 그대로 소환 */
+/* 동기 호출용 호환 경로 — 회차마다 새로 5d6 을 굴린다(같은 손패 재사용 금지) */
 function v18FreeSummon(n){
   if(!G) return 0;
   var made = 0;
   for(var t = 0; t < n; t++){
-    var h = lastHand || evaluate(dice);
+    for(var k = 0; k < 5; k++) dice[k] = rollFace();
+    var h = evaluate(dice); lastHand = h;
     var picks = summonPreview(h);
     for(var i = 0; i < picks.length; i++){
       if(!canAcceptUnit()) break;
@@ -18381,10 +18531,58 @@ function v18FreeSummon(n){
       var p = unitPos(u);
       if(where === 'field') summonFx(u, p, i); else summonBenchFx(u, i);
     }
-    rollDice([0,1,2,3,4]);
+    renderDice();
   }
   if(made) toast('유물 · 무료 소환 ' + made + '기', 'gold');
   return made;
+}
+/* 연출 중 중복 입력 가드 — 소환·리롤·출진만 */
+var _v183DoSummon = doSummon;
+doSummon = function(){
+  if(V183_SEED.on){ V183_GUARD.summon++; toast('먹의 씨앗이 영수를 부르는 중…', 'bad'); return false; }
+  return _v183DoSummon.apply(null, arguments);
+};
+var _v183DoReroll = doReroll;
+doReroll = function(){
+  if(V183_SEED.on){ V183_GUARD.reroll++; toast('먹의 씨앗이 주사위를 굴리는 중…', 'bad'); return false; }
+  return _v183DoReroll.apply(null, arguments);
+};
+var _v183SortieTap = sortieTap;
+sortieTap = function(){
+  if(V183_SEED.on){ V183_GUARD.sortie++; toast('먹의 씨앗 연출이 끝난 뒤 출진할 수 있다', 'bad'); return false; }
+  return _v183SortieTap.apply(null, arguments);
+};
+/* 로비 복귀 · 런 종료 · 새 런 시작 시 타이머 정리 */
+var _v183LeaveRun = v182LeaveRun;
+v182LeaveRun = function(){ v183SeedStop('leave'); return _v183LeaveRun.apply(null, arguments); };
+var _v183NewGame = newGame;
+newGame = function(){ v183SeedStop('newGame'); return _v183NewGame.apply(null, arguments); };
+if(typeof openDefeat === 'function'){
+  var _v183OpenDefeat = openDefeat;
+  openDefeat = function(){ v183SeedStop('defeat'); return _v183OpenDefeat.apply(null, arguments); };
+}
+/* 제거된 증강 '탑 등반 회복'(towerdr) — 옛 저장 런/G.augs 잔재 청소 */
+function v183SanitizeAugments(){
+  var ch = false;
+  if(!G) return false;
+  if(G.augLv && G.augLv.towerdr){ delete G.augLv.towerdr; ch = true; }
+  if(G.augs && G.augs.length){
+    var out = [];
+    for(var i = 0; i < G.augs.length; i++){
+      if(G.augs[i] === 'towerdr'){ ch = true; continue; }
+      out.push(G.augs[i]);
+    }
+    if(out.length !== G.augs.length) G.augs = out;
+  }
+  if(G.augOffer && G.augOffer.length){
+    var of = [];
+    for(var j = 0; j < G.augOffer.length; j++){
+      if(G.augOffer[j] && G.augOffer[j].id === 'towerdr'){ ch = true; continue; }
+      of.push(G.augOffer[j]);
+    }
+    if(of.length !== G.augOffer.length) G.augOffer = of;
+  }
+  return ch;
 }
 
 /* ---------------- 12. 바인딩 ---------------- */
@@ -19006,7 +19204,7 @@ var V181 = { iv: 0, bound: 0, layoutLock: 0, ver: '18.1',
 (function(){
   /* Lv.1 기본값 = 레벨당 증가폭. Lv.5 까지 같은 값이 더해진다. */
   var NERF = { rl_ink5:3, rl_hp5:2, rl_atk4:1.5, rl_def5:2, rl_atk8:3, rl_def8:3,
-               rl_heal12:4, rl_crit6:2, rl_ink10:5, rl_int3:1, rl_reroll1:1,
+               rl_heal12:4, rl_crit6:2, rl_ink10:5, rl_int3:2, rl_reroll1:1,
                rl_lvcost2:1, rl_freesum:1, rl_slot1:1, rl_myth15:5 };
   for(var i = 0; i < RELICS.length; i++){
     var d = RELICS[i];
@@ -19014,7 +19212,7 @@ var V181 = { iv: 0, bound: 0, layoutLock: 0, ver: '18.1',
     d.img = 'relic_' + (i + 1 < 10 ? '0' : '') + (i + 1);
   }
 })();
-function v181IntCapSum(){ return Math.min(3, relicSum('intCap')); }
+function v181IntCapSum(){ return Math.min(8, relicSum('intCap')); }
 function v181EffText(id){
   var d = relicDef(id); if(!d) return '';
   var lv = relicLv(id) || 1, v = Math.round(d.v * lv * 10) / 10;
@@ -19025,11 +19223,11 @@ function v181EffText(id){
     case 'defPct':      return '아군 전체 방어력 +' + v + '%';
     case 'healPct':     return '힐러·버퍼 회복·버프량 +' + v + '%';
     case 'critPct':     return '아군 치명타 확률 +' + v + '%';
-    case 'intCap':      return '이자 상한 +' + Math.min(3, v);
+    case 'intCap':      return '이자 상한 +' + Math.min(8, v) + ' (최대 +8)';
     case 'rerollMinus': return '리롤 비용 -' + Math.min(4, v) + ' 먹물';
     case 'lvCostMinus': return '영구 레벨업 비용 -' + v + ' 먹물';
-    case 'freeSummon':  return '시작 무료 랜덤 소환 ' + v + '회';
-    case 'slotPlus':    return '출전 영수 슬롯 +1';
+    case 'freeSummon':  return '시작 무료 랜덤 소환 ' + v + '회 · 독립 5d6';
+    case 'slotPlus':    return '출전 영수 슬롯 +' + lv;
     case 'mythPct':     return '신화 영수 모든 스탯 +' + v + '%';
   }
   return '';
@@ -19038,14 +19236,14 @@ relicEffText = v181EffText;
 var _v181RelicSum = relicSum;
 relicSum = function(kind){
   var t = _v181RelicSum(kind);
-  if(kind === 'intCap') t = Math.min(3, t);
+  if(kind === 'intCap') t = Math.min(8, t);   /* v18.3 — 이자 상한 최대 +8 */
   return t;
 };
 v18RelicCrew = function(){
   var n = 0;
   for(var i = 0; i < 2; i++){
     var id = relicEquipped(i); if(!id) continue;
-    var d = relicDef(id); if(d && d.k === 'slotPlus') n += 1;
+    var d = relicDef(id); if(d && d.k === 'slotPlus') n += (relicLv(id) || 1);   /* v18.3 — Lv.1→+1 … Lv.5→+5 */
   }
   return n;
 };
@@ -20116,16 +20314,7 @@ v18InfFloorClear = function(){
   r.jade += 4 + 2 * f;
   if(f > (P.infBest || 0)) P.infBest = f;
   if(f > (r.top || 0)) r.top = f;
-  /* 신규 증강 — 탑 등반 시너지: 층 클리어마다 아군 전체 회복 */
-  var tl = augLv('towerdr');
-  if(tl){
-    var pct = 0.10 * tl;
-    for(var i = 0; i < G.units.length; i++){
-      var u = G.units[i];
-      if(!u || u.team !== 'ally' || u.state === 'dead') continue;
-      u.hp = Math.min(u.maxHp, Math.round(u.hp + u.maxHp * pct));
-    }
-  }
+  /* v18.3 — '탑 등반 회복'(towerdr) 제거: 스테이지 전환 시 체력이 초기화되어 의미가 없다 */
   v8SaveLive();
   lbPush();
   v8RunChip();
@@ -20331,8 +20520,6 @@ var AUG_NEW = [
    per:'신화 피해 +25%',      desc:'신화 등급 영수의 모든 피해가 25% 늘어난다'},
   {id:'mythrefund', short:'신화환급', kind:'경제', icon:'返', col:'#2E8B57', name:'신화 소환 페이백',
    per:'신화 소환 시 먹물 +10', desc:'신화를 조합할 때마다 먹물 10 을 돌려받는다'},
-  {id:'towerdr',    short:'탑회복',   kind:'전투', icon:'塔', col:'#2858A8', name:'탑 등반 회복',
-   per:'층 클리어 체력 +10%', desc:'층을 하나 끝낼 때마다 아군 전원이 최대 체력의 10%를 회복한다'},
   {id:'bossdmg',    short:'층지기',   kind:'전투', icon:'擊', col:'#C0392B', name:'층지기 사냥',
    per:'층지기 피해 +20%',    desc:'층지기(보스)에게 주는 피해가 20% 늘어난다'},
   {id:'killink',    short:'처치먹물', kind:'경제', icon:'獲', col:'#5D4A33', name:'처치 먹물',
@@ -20476,7 +20663,7 @@ function v182Prep(bank, maxSteps){
   var acts = {summon:0, merge:0, lv:0, recipe:0, sell:0, aug:0};
   var steps = 0;
   while(steps++ < (maxSteps || 220)){
-    if(G.augOpen){ v182PickAug(['mythdmg', 'bossdmg', 'aspd12', 'rdmg', 'fronthp', 'towerdr', 'mythrefund']); acts.aug++; continue; }
+    if(G.augOpen){ v182PickAug(['mythdmg', 'bossdmg', 'aspd12', 'rdmg', 'fronthp', 'mythrefund']); acts.aug++; continue; }
     var rec = v182ReadyRecipe();
     if(rec && doRecipe(rec)){ acts.recipe++; continue; }
     /* 대기석 → 전장 배치 */
@@ -20554,7 +20741,7 @@ function v182SimRun(opts){
   var guard = 0;
   while((G.stage <= floors) && guard++ < 400){
     if(!G || G.defeatOpen || (G.run && G.run.ended)) break;
-    if(G.augOpen){ v182PickAug(['mythdmg', 'bossdmg', 'aspd12', 'rdmg', 'fronthp', 'towerdr', 'mythrefund']); continue; }
+    if(G.augOpen){ v182PickAug(['mythdmg', 'bossdmg', 'aspd12', 'rdmg', 'fronthp', 'mythrefund']); continue; }
     var ink0 = G.cur;
     var acts = v182Prep(bankF(G.stage), 220);
     res.acts = res.acts || {summon:0, merge:0, lv:0, recipe:0, sell:0, up:0, deploy:0};
@@ -20682,7 +20869,7 @@ function v182MythProbe(opts){
   out.team = {units:G.units.length, board:boardCount(), myth:v182MythCount(), lv:G.lv, crew:crewCap()};
   var guard = 0;
   while(guard++ < 200 && G.stage <= maxF){
-    if(G.augOpen){ v182PickAug(['mythdmg', 'bossdmg', 'aspd12', 'rdmg', 'fronthp', 'towerdr']); continue; }
+    if(G.augOpen){ v182PickAug(['mythdmg', 'bossdmg', 'aspd12', 'rdmg', 'fronthp']); continue; }
     if(G.phase !== 'prep'){ update(1 / 60); continue; }
     if(!G.run) break;
     var f = G.stage;
@@ -20816,6 +21003,111 @@ v182BindExit();
 v182InkIcon(true);
 setTimeout(function(){ try{ v182InkIcon(); v182BindExit(); }catch(e){} }, 900);
 setTimeout(function(){ try{ v182InkIcon(); v182BindExit(); }catch(e){} }, 2600);
+
+/* ===== v18.3 patch (module scope) ===== */
+/* V18_3_MARK */
+/* ============================================================
+   v18.3 — 실플레이 피드백 4건
+   1) 먹의 씨앗 — 회당 독립 5d6 굴림 → 족보 소환 순차 연출 (11번 섹션)
+   2) 출전패 — 유물 레벨 = 출전 슬롯 +N (Lv.1→+1 … Lv.5→+5)
+   3) 이자 표 — 레벨당 +2 · 최대 +8 상한
+   4) 증강 '탑 등반 회복'(towerdr) 완전 제거 + 옛 런 데이터 방어
+   ============================================================ */
+var V183 = { ver: '18.3', intCapPerLv: 2, intCapMax: 8, crewPerLv: 1 };
+
+/* ---------------- 3. 이자 표 — 레벨당 +2 · 최대 +8 ---------------- */
+(function(){
+  var d = relicDef('rl_int3');
+  if(d){ d.v = V183.intCapPerLv; d.d = '이자 상한 +2 (레벨당 +2 · 최대 +8)'; }
+  var s = relicDef('rl_slot1');
+  if(s){ s.d = '출전 영수 슬롯 +1 (레벨당 +1)'; }
+  var f = relicDef('rl_freesum');
+  if(f){ f.d = '시작 시 무료 랜덤 소환 · 레벨마다 독립 5d6 1회'; }
+})();
+function v183IntCap(){ return Math.min(V183.intCapMax, relicSum('intCap')); }
+
+/* ---------------- 4. 증강 '탑 등반 회복' 완전 제거 ---------------- */
+(function(){
+  var arr = (typeof AUGS_V18 !== 'undefined' && AUGS_V18) ? AUGS_V18 : AUGS;
+  if(!arr || !arr.length) return;
+  for(var i = arr.length - 1; i >= 0; i--){
+    if(arr[i] && (arr[i].id === 'towerdr' || arr[i].id === 'towerheal')) arr.splice(i, 1);
+  }
+})();
+/* 풀에 남아 있지 않음을 매 오퍼마다 한 번 더 보증(외부 조작·옛 저장 대비) */
+var _v183OfferAugment = offerAugment;
+offerAugment = function(){
+  try{ v183SanitizeAugments(); }catch(e){}
+  return _v183OfferAugment.apply(null, arguments);
+};
+var _v183PickAugment = pickAugment;
+pickAugment = function(id){
+  if(id === 'towerdr' || id === 'towerheal') return false;
+  return _v183PickAugment.apply(null, arguments);
+};
+
+/* ---------------- 수급 계측 (밸런스 재확인용) ---------------- */
+var V183_INK = { on: false, gain: [], earn: [] };
+var _v183GainInk = gainInk;
+gainInk = function(n){
+  if(V183_INK.on && n > 0) V183_INK.gain.push({ n: +n, stage: G ? G.stage : 0, mode: G ? G.mode : null });
+  return _v183GainInk.apply(null, arguments);
+};
+var _v183EarnCur = earnCur;
+earnCur = function(n){
+  if(V183_INK.on && n > 0) V183_INK.earn.push({ n: +n, stage: G ? G.stage : 0, mode: G ? G.mode : null });
+  return _v183EarnCur.apply(null, arguments);
+};
+
+/* ---------------- 검증 API ---------------- */
+window.__V183__ = {
+  ver: '18.3',
+  seed: function(){
+    return { on: V183_SEED.on, busy: v183SeedBusy(), n: V183_SEED.n, i: V183_SEED.i,
+             made: V183_SEED.made, rolls: V183_SEED.rolls.slice(), last: V183_SEED.last,
+             abort: V183_SEED.abort, timers: V183_SEED.timers.length, guard: V183_GUARD,
+             runs: window.__V183_SEED_RUN || 0, aborts: window.__V183_SEED_ABORT || 0 };
+  },
+  seedRun: function(n){ return v183SeedBegin(n || 1, null); },
+  seedStop: v183SeedStop,
+  seedTempo: function(){
+    var r = V183_SEED.rolls, out = [], prev = 0;
+    for(var i = 0; i < r.length; i++){ out.push({ round: r[i].round, gap: r[i].at - prev, cyc: r[i].cyc }); prev = r[i].at; }
+    return out;
+  },
+  relic: function(id){
+    var d = relicDef(id);
+    if(!d) return null;
+    return { id: id, v: d.v, lv: relicLv(id), eff: relicEffText(id), d: d.d,
+             equipped: relicEquipped(0) === id || relicEquipped(1) === id };
+  },
+  crew: function(){
+    var base = (typeof CREW_CAP !== 'undefined') ? CREW_CAP[clamp((G && G.lv) || 1, 1, LVL_GAME_MAX)] : 0;
+    return { base: base, relic: v18RelicCrew(), cap: crewCap(),
+             slotsLeft: ($('slotsLeft') || {}).textContent || null };
+  },
+  intCap: function(){ return { cap: intCapNow(), relic: v183IntCap(), raw: relicSum('intCap') }; },
+  augPool: function(){ return AUGS.map(function(a){ return a.id; }); },
+  augOffers: function(n){
+    var out = [], i;
+    for(i = 0; i < (n || 30); i++) out.push(augPick3().map(function(a){ return a.id; }));
+    return out;
+  },
+  augHas: function(id){ return augHas(id); },
+  sanitize: v183SanitizeAugments,
+  guard: V183_GUARD,
+  inkProbe: function(on){
+    V183_INK.on = !!on;
+    if(on){ V183_INK.gain = []; V183_INK.earn = []; }
+    return V183_INK.on;
+  },
+  inkRead: function(stage){
+    function sum(list){ var t = 0, out = []; for(var i = 0; i < list.length; i++){ if(stage != null && list[i].stage !== stage) continue; t += list[i].n; out.push(list[i].n); } return {total: t, items: out}; }
+    return { gain: sum(V183_INK.gain), earn: sum(V183_INK.earn),
+             all: V183_INK.gain.concat(V183_INK.earn) };
+  }
+};
+
 
 /* ===== v18.2b hotfix (module scope) ===== */
 /* V18_2B_MARK */
@@ -21541,9 +21833,14 @@ boot();
   border:0!important;box-shadow:none!important;border-radius:0!important;height:auto;padding:0 1px;
   font-family:var(--serif);font-style:italic;font-size:15px;font-weight:900;letter-spacing:.01em;
   color:#2a1c0e;text-shadow:0 1px 0 rgba(255,250,236,.85),0 0 7px rgba(255,250,236,.55)}
-.btns .btn.ghost,.btns .btn.lvl{background-image:none!important;background-color:transparent!important;border:0!important;
+.btns .btn.ghost,.btns .btn.lvl{background-color:transparent!important;border:0!important;
   box-shadow:none!important;color:#f8ecd2!important;position:relative;isolation:isolate;
+  background-repeat:no-repeat!important;background-position:center!important;background-size:100% 100%!important;
   text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.5)!important}
+/* v18.3 — 바깥 검은 사각 배경만 빼고 수묵/금테 버튼 프레임(이미지)은 그대로 살린다 */
+.btns .btn.ghost{background-image:var(--btnreroll)!important}
+.btns .btn.lvl{background-image:var(--btnlevel)!important}
+.btns .btn.ghost::before,.btns .btn.lvl::before{display:none!important}
 .btns .btn.ghost::before,.btns .btn.lvl::before{content:'';position:absolute;z-index:-1;
   left:9%;right:9%;bottom:4px;height:3px;border-radius:50%;
   background:linear-gradient(90deg,rgba(246,226,184,0),rgba(246,226,184,.42) 14%,rgba(246,226,184,.72) 50%,rgba(246,226,184,.34) 86%,rgba(246,226,184,0));
@@ -21585,5 +21882,34 @@ boot();
     <button type="button" class="x" id="v181setX">닫기</button>
   </div>
 </div>
+<style id="v183css">
+/* ============================================================
+   v18.3 — 먹의 씨앗 발동 연출 · 발동 캡션
+   ============================================================ */
+#v18relics .rslot.v183seed{animation:v183seedpulse .52s ease-in-out infinite alternate;
+  border-color:rgba(255,226,150,.95)!important}
+#v18relics .rslot.v183seed .gl,#v18relics .rslot.v183seed .v181rgl,#v18relics .rslot.v183seed img{
+  animation:v183seedglow .52s ease-in-out infinite alternate}
+@keyframes v183seedpulse{
+  from{box-shadow:inset 0 0 7px rgba(255,226,150,.45),0 0 3px rgba(246,201,108,.55)}
+  to{box-shadow:inset 0 0 13px rgba(255,242,198,.95),0 0 13px 2px rgba(246,201,108,.95)}}
+@keyframes v183seedglow{
+  from{filter:drop-shadow(0 0 2px rgba(246,201,108,.5)) brightness(1.02)}
+  to{filter:drop-shadow(0 0 8px rgba(255,236,180,1)) brightness(1.35)}}
+#v18relics .rslot .v183sd{position:absolute;right:1px;top:1px;padding:0 2px;border-radius:3px;
+  font-family:var(--mono);font-size:6.5px;font-weight:900;letter-spacing:.02em;line-height:9px;
+  color:#2a1606;background:linear-gradient(180deg,#ffeeb8,#dcae57);
+  box-shadow:0 0 4px rgba(246,201,108,.8)}
+#v183seedcap{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:60;
+  display:none;pointer-events:none;white-space:nowrap;
+  font-family:var(--kr);font-size:10.5px;font-weight:900;letter-spacing:.01em;color:#2a1c0e;
+  padding:4px 10px;border-radius:11px;
+  background:linear-gradient(180deg,rgba(255,246,222,.97),rgba(238,216,178,.97));
+  border:1px solid rgba(150,110,50,.75);
+  box-shadow:0 6px 16px -8px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.9)}
+#v183seedcap.on{display:block}
+#v183seedcap::before{content:'卵';font-family:var(--serif);margin-right:5px;color:#8a5a1e}
+</style>
+<div id="v183seedcap" aria-live="polite" role="status"></div>
 </body>
 </html>
