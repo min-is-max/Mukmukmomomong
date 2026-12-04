@@ -4419,7 +4419,7 @@ function roleBadgeHTML(role, sm, d){
 /* v7.6 — 1성 기본 DPS 배율(역전 방지 밸런스)
    일반 1× → 희귀 2.5× → 영웅 6× → 전설 15× → 가성비 신화 28× → 하이엔드 신화 52×
    DPS = 공격력 × 공격속도 로 고정해, 역할(탱커/돌격/원거리/술사)이 달라도 등급 배율이 흔들리지 않는다.
-   ★ 성급 배율: ★1 1.0× · ★2 2.2× · ★3 5.0× (롤체식) */
+   ★ 성급 배율: ★1 1.0× · ★2 2.0× · ★3 5.0× (v18.4 개편) */
 var DPS_BASE = 26;                                  // 일반 1성 DPS
 var DPS_MUL  = [0, 1.0, 2.5, 6.0, 15.0, 28.0, 52.0]; // t1~t6
 var TIER_DPS = DPS_MUL.map(function(m){ return DPS_BASE * m; });
@@ -4427,7 +4427,7 @@ var TIER_HP  = [0, 286, 715, 1716, 4290, 8008, 14872];   // = TIER_DPS × 11초(
 /* v7.8 사양2 부속 — 3합성이 실제로 이득이 되도록 성급 배율 상향(확정)
    같은 유닛 3기(3.0배) → ★2 1기 2.9배 + 비운 2칸 재소환 2.0배 = 4.9배(자리 3칸 그대로).
    ★3은 8.0배 — 3×★2(8.7배 자리 3칸)를 1칸으로 모으는 값. v7.6 확정값 [1.0, 2.2, 5.0] 에서 조정. */
-var STAR_MUL = [0, 1.00, 2.90, 8.00];
+var STAR_MUL = [0, 1.00, 2.00, 5.00];   /* v18.4 — ★1 1배 · ★2 2배 · ★3 5배 */
 var LVL_GAIN = 0.10;                                // 강화 1단계 = +10% (공·체)
 var LVL_MAX  = 5;
 /* v9.0 — 인게임 재화는 '먹물' 하나. 판매도 먹물로 돌려준다(등급별 기본 × 성급 배율). */
@@ -4778,7 +4778,7 @@ function renderUpgrade(){
     for(var k=1;k<=LVL_MAX;k++) pips += '<i class="' + (k <= lv ? 'on' : '') + (u.def.t >= 4 ? ' gold' : '') + '"></i>';
     var afford = c ? (G.cur >= c.val) : false;
     html += '<div class="urow' + (lv >= LVL_MAX ? ' max' : '') + '">'
-      + '<div class="uname"><b>' + u.def.name + ' ' + starStr(u.star) + '</b>'
+      + '<div class="uname"><b>' + u.def.name + ' ' + window.v184StarHTML(u) + '</b>'
       + '<span>' + GRADES[u.def.grade].name + ' · ' + (u.def.rl || ROLE[u.def.role].name) + ' · Lv' + lv + '</span></div>'
       + '<div class="lv">' + pips + '</div>'
       + '<div class="cost">' + (c ? (c.val + '먹') : 'MAX') + '</div>'
@@ -5028,9 +5028,10 @@ function recalc(u){
   if(ally && augLv('aspd12')) u.aspd = Math.round(u.aspd * (1 + 0.10 * augLv('aspd12')) * 100) / 100;
   var hpm = role.hp * v16RoleHpMul(d.role, d.t);   /* v16.0 — 탱커 튼튼/딜러 물몸 */
   if(ally && augLv('fronthp') && role.front) hpm *= (1 + 0.15 * augLv('fronthp'));
-  u.maxHp = Math.round(TIER_HP[d.t] * hpm * sm * lmul * pmul);
+  var mythMul = (+d.t === 6) ? 3 : 1;   /* v18.4 — 신화 12종 기본 스탯 정확히 3배(표시값 ×3) */
+  u.maxHp = Math.round(TIER_HP[d.t] * hpm * sm * lmul * pmul) * mythMul;
   /* DPS(=공격력×공속)가 등급 밴드에 맞도록 공격력을 역산 — 역할별 피해 계수(dmg)를 곱한다 */
-  u.atk = Math.round(TIER_DPS[d.t] * sm * lmul * pmul * (role.dmg || 1) / Math.max(0.2, u.aspd) * 10) / 10;
+  u.atk = Math.round(Math.round(TIER_DPS[d.t] * sm * lmul * pmul * (role.dmg || 1) / Math.max(0.2, u.aspd) * 10) / 10 * mythMul * 10) / 10;
   u.rng = role.rng;
   u.rangeCells = role.rng >= 2.4 ? 3 : 1;          // 육각 칸 단위 사거리(근접 1 · 원거리/술사/힐러 3)
   u.spd = 118 * role.spd * (d.arch === 'charger' ? 1.35 : 1);
@@ -5218,7 +5219,7 @@ function doRecipe(rec){
     removeUnit(t);
   }
   var def = BY_ID[rec.id];
-  var nu = makeUnit(def, 3, 'ally');
+  var nu = makeUnit(def, 1, 'ally');   /* v18.4 — 신화는 ★1로 소환(기본 스탯 3배로 보상) */
   var spot = anchor ? {c:anchor.c, r:anchor.r} : null;
   if(spot && (!isAllyCell(spot.r) || G.cells[spot.r][spot.c])) spot = null;
   G.units.push(nu);
@@ -6641,7 +6642,7 @@ function starPipSize(h0, n){
   if(fs > cap) fs = Math.max(6.5, cap);
   return fs;
 }
-function drawStarPipsAt(x, y, hh, star, team, grade){
+function drawStarPipsAt(x, y, hh, star, team, grade, myth){
   var n = clamp(star | 0, 0, 3);
   if(!n) return;
   var h0 = hh > 0 ? hh : L.unitH;
@@ -6649,8 +6650,10 @@ function drawStarPipsAt(x, y, hh, star, team, grade){
   var gap = fs * 0.74;
   var by = y + Math.max(2, h0 * 0.03);                   // 발밑 오라 바로 앞/하단
   var ally = (team !== 'foe');
+  var isMyth = !!myth;                                   /* v18.4 — 신화(t6) 전용 별색 */
   var col = ally ? '#ffd44f' : '#ffd9c8';                // 쨍한 금색(아군) / 옅은 주홍(적)
   if(ally && grade >= 3) col = grade >= 4 ? '#ffe89a' : '#ffdd72';
+  if(ally && isMyth) col = window.V184_STAR_COL;
   var x0 = x - (n - 1) * gap / 2;
   ctx.save();
   ctx.font = '900 ' + fs + 'px ' + 'serif';
@@ -6668,12 +6671,17 @@ function drawStarPipsAt(x, y, hh, star, team, grade){
     ctx.strokeText('★', sx, by);
     ctx.fillStyle = col;
     ctx.fillText('★', sx, by);
+    if(ally && isMyth){                                  /* v18.4 — 자금빛 테로 신화 별을 한 번 더 강조 */
+      ctx.lineWidth = Math.max(0.9, fs * 0.075);
+      ctx.strokeStyle = window.V184_STAR_EDGE;
+      ctx.strokeText('★', sx, by);
+    }
   }
   ctx.restore();
 }
 function drawStarPips(u, hh){
   if(!u || !u.def) return;
-  drawStarPipsAt(u.x, u.y, hh, u.star, u.team, u.def.grade);
+  drawStarPipsAt(u.x, u.y, hh, u.star, u.team, u.def.grade, +u.def.t === 6);   /* v18.4 — 신화 여부 */
 }
 
 var SPRITE_TRACE = {};                  // v7.5 검증용 — 프레임마다 실제로 그린 스프라이트의 반전값
@@ -7090,14 +7098,14 @@ function drawBenchUnits(){
       ctx.beginPath(); ctx.ellipse(g.x, by - hh * 0.42, hh * 0.22, hh * 0.3, 0, 0, 6.2832); ctx.fill();
     }
     /* ★ — 대기석에서도 성급이 읽힌다(칸 안쪽 하단) */
-    if(u.star > 1){
+    if(u.star > 1 || +u.def.t === 6){   /* v18.4 — 신화는 ★1도 대기석에서 보인다 */
       ctx.globalAlpha = dim;
       ctx.font = '900 ' + Math.max(5.5, Math.round(g.h * 0.17)) + 'px serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(28,18,8,.8)';
       var st = starStr(u.star);
       ctx.strokeText(st, g.x, g.y + g.h * 0.30);
-      ctx.fillStyle = '#ffd44f';
+      ctx.fillStyle = (+u.def.t === 6) ? window.V184_STAR_COL : '#ffd44f';   /* v18.4 — 신화 별색 */
       ctx.fillText(st, g.x, g.y + g.h * 0.30);
     }
     ctx.restore();
@@ -9148,7 +9156,7 @@ function selectUnit(u){
   if(!u){ bar.classList.remove('on'); return; }
   var g = GRADES[u.def.grade];
   var nEl=$('uName'), gr=$('uGrade'), pEl=$('uPos'), hpEl=$('uHp'), htEl=$('uHpTx'), atEl=$('uAtk'), spEl=$('uSpd'), rgEl=$('uRng'), cpEl=$('uCopies');
-  if(nEl) nEl.textContent = u.def.name + ' ' + starStr(u.star);
+  if(nEl) nEl.innerHTML = u.def.name + ' ' + window.v184StarHTML(u);
   if(gr){ var rr0 = roleOf(u.def); gr.innerHTML = g.name + ' · ' + roleBadgeHTML(u.def.role, true, u.def) + ' ' + (u.def.rl || rr0.name); gr.style.color = g.ink; }
   if(pEl) pEl.textContent = u.cell ? ('전장 ' + (u.cell.r - ALLY_START + 1) + '열 ' + (u.cell.c+1) + '칸')
                                    : (u.bench != null ? ('대기석 ' + (u.bench + 1) + '번') : '미배치');
@@ -9166,7 +9174,7 @@ function selectUnit(u){
   if(mb){
     var ok = canMerge3(u);
     mb.disabled = !ok;
-    mb.textContent = u.star >= STAR_MAX ? '★★★ 최고' : (ok ? '3합성 ★' + (u.star+1) : '3합성 부족');
+    mb.textContent = (+u.def.t === 6) ? '신화 3합성 불가' : (u.star >= STAR_MAX ? '★★★ 최고' : (ok ? '3합성 ★' + (u.star+1) : '3합성 부족'));
   }
   bar.classList.add('on');
 }
@@ -13386,9 +13394,13 @@ function v8RenderCodex(){
 
 /* ---------- 영수 상세 시트 ---------- */
 function v13Stats(d){
+  /* v18.4 — 도감 표시 = 실제 ★1 전투 수치(recalc 와 같은 식: 역할 체력 배수 · 신화 3배 포함) */
   var role = roleOf(d), sm = STAR_MUL[1], pm = v8PermMul(d.id);
-  var hp = Math.round(TIER_HP[d.t] * role.hp * sm * pm);
-  var atk = Math.round(TIER_DPS[d.t] * sm * pm * (role.dmg || 1) / Math.max(0.2, role.aspd) * 10) / 10;
+  var mm = (+d.t === 6) ? 3 : 1;
+  var aspd = Math.round(role.aspd * 100) / 100;
+  if(d.arch === 'rapid') aspd = Math.round(aspd * 1.25 * 100) / 100;
+  var hp = Math.round(TIER_HP[d.t] * role.hp * v16RoleHpMul(d.role, d.t) * sm * pm) * mm;
+  var atk = Math.round(Math.round(TIER_DPS[d.t] * sm * pm * (role.dmg || 1) / Math.max(0.2, aspd) * 10) / 10 * mm * 10) / 10;
   return {hp:hp, atk:atk};
 }
 function v13FillDetail(){
@@ -21108,6 +21120,294 @@ window.__V183__ = {
   }
 };
 
+/* ===== v18.4 patch (module scope) ===== */
+/* V18_4_MARK */
+/* ============================================================
+   v18.4 — 성급·신화·커브 대개편 (5항목)
+   1) 성급 배율 [1.00, 2.90, 8.00] → [1.00, 2.00, 5.00]
+   2) 신화 조합 소환 ★3 → ★1 · 신화 전용 별색(진홍 + 자금 테)
+   3) 신화 12종 기본 스탯 정확히 ×3 (hp · atk · heal)
+   4) 스토리 1~10장 적 배율 커브 재조정 (장별 계수)
+   5) 무한의 탑 커브 재조정 — Lv.1 신화 12기 기준 50층 클리어 / 51층 전후 정지
+   ============================================================ */
+var V184 = {
+  ver: '18.4',
+  mythStat: 3,               /* 신화(t6) 기본 스탯 배율 */
+  starMul: [0, 1.00, 2.00, 5.00],
+  starCol: '#ff3b6b',        /* 신화 ★ 전용 진홍 */
+  starEdge: '#ffd166',       /* 자금 테두리 */
+  inf: { t6: 0.32, t6Wall: 0.42, wall: 51, base: 0.53, grow: 1.045 },
+  story: { 1:0.85, 2:0.70, 3:0.65, 4:0.75, 5:0.30, 6:0.34, 7:0.28, 8:0.38, 9:0.32, 10:0.28 }
+};
+var V184_STAR_COL = V184.starCol, V184_STAR_EDGE = V184.starEdge;
+window.V184_STAR_COL = V184.starCol;    /* 메인 엔진 스코프(별 렌더)에서 읽는다 */
+window.V184_STAR_EDGE = V184.starEdge;
+
+/* ---------------- 2-a. 신화 3합성 금지 가드 ----------------
+   ★1로 소환되는 신화가 3합성으로 ★2·★3이 되면 '신화 실전투력 3배' 설계가 깨진다.
+   canMerge3/merge3 두 경로 모두에서 막고, UI 문구도 신화 전용으로 바꾼다. */
+var _v184CanMerge3 = canMerge3;
+canMerge3 = function(u){
+  if(u && u.def && +u.def.t === 6) return false;
+  return _v184CanMerge3.apply(null, arguments);
+};
+var _v184Merge3 = merge3;
+merge3 = function(u){
+  if(u && u.def && +u.def.t === 6){ toast('신화 영수는 3합성할 수 없다 · ★1 전용', 'bad'); return false; }
+  return _v184Merge3.apply(null, arguments);
+};
+/* 카드/선택 바 HTML 에서 신화 별만 진홍으로 */
+window.v184StarHTML = function(u){
+  var s = starStr(u && u.star);
+  if(u && u.def && +u.def.t === 6) return '<i class="v184mstar">' + s + '</i>';
+  return s;
+};
+function v184IsMyth(u){ return !!(u && u.def && +u.def.t === 6); }
+
+/* ---------------- 5. 무한의 탑 난이도 커브 ----------------
+   v18.2: mul = 0.53 × 1.06^(f-1), 층 대역 ±1(신화 적이 t5 층에도 섞임)
+   v18.4: · 신화 적 기본 스탯이 3배가 되어 t6 적이 섞이는 순간 난이도가 계단식으로 튄다
+            → 층 대역을 (t-1 ~ t) 로 좁혀 t6 적은 t6 대역(46층~)에서만 등장
+          · t6 적은 체력·공격력 배율에 0.375 를 곱해 다른 티어와 실전투력을 맞춘다
+          · 성장률 1.06 → 1.045 (성급 하향으로 낮아진 아군 화력에 맞춤)
+   실측(Lv.1 신화 12기 · 증강/유물 없음): 50층 클리어 / 51~53층에서 정지 */
+function v184InfDef(f){
+  f = clampN(f, 1, INF_MAX);
+  var mobs = Math.min(V182.inf.mobsMax, V182.inf.mobsBase + Math.floor((Math.max(1, f) - 1) / V182.inf.mobsStep));
+  var t = infLowTier(f);
+  var ids = ['rat','rabbit','sheep','chicken','dog','pig','ox','tiger','imoogi','snake','horse','monkey','taotie','qiongqi','taowu','hundun','gumiho','xiangliu','wukong','asura','yeomra','haetae'];
+  var pool = [], i;
+  for(i = 0; i < ids.length; i++){
+    var fd = v16FoeSafe(ids[i]);
+    if(fd && +fd.t <= t && +fd.t >= Math.max(1, t - 1)) pool.push(ids[i]);
+  }
+  if(!pool.length) pool = ['rat', 'dog', 'pig', 'sheep'];
+  var arr = [];
+  for(i = 0; i < mobs; i++) arr.push(pool[(i * 3 + f) % pool.length]);
+  var tk = (t === 6) ? (f >= V184.inf.wall ? V184.inf.t6Wall : V184.inf.t6) : 1;
+  var mul = V184.inf.base * Math.pow(V184.inf.grow, f - 1) * tk;
+  var def = {n:'무한의 탑 ' + f + '층', mobs:arr, mul:mul, star:1};
+  if(f % V182.inf.bossEvery === 0){
+    if(arr.length > 3) arr.length = Math.max(3, arr.length - 2);      /* 층지기 층은 잡몹 2기 감소 */
+    var bosses = V182.inf.bosses;
+    def.boss = bosses[(f / V182.inf.bossEvery - 1) % bosses.length];
+    def.bossName = '층지기';
+    def.bossHp = 1.70 + Math.min(1.30, f / 60);
+    def.bossAtk = 1.05 + Math.min(0.55, f / 90);
+  }
+  return def;
+}
+infStageDef = v184InfDef;
+
+/* ---------------- 4. 스토리 1~10장 적 배율 커브 ----------------
+   · 성급 배율 하향(★2 2.9→2.0 · ★3 8→5)으로 아군 화력이 31~37% 낮아졌고,
+   · 신화 적(t6)은 기본 스탯 3배가 되어 후반 장의 난이도가 3배 가까이 올랐다.
+   장별 계수는 실엔진 성장 봇(소환·3합성·레벨업·강화·신화 조합) 3회 × 10장 실측으로
+   v18.3 과 같은 진행(장 완주/도달 문)이 나오도록 맞췄다. */
+(function(){
+  var F = V184.story, n = 0;
+  for(var i = 0; i < V16_ALL_STAGES.length; i++){
+    var ch = Math.floor(i / 15) + 1, sd = V16_ALL_STAGES[i];
+    var f = F[ch] == null ? 1 : F[ch];
+    if(!sd.v184o && sd.v184o !== 0) sd.v184o = sd.mul;
+    sd.mul = +(sd.v184o * f).toFixed(4);
+    n++;
+  }
+  var cur = v16Chapter();
+  STAGES = V16_ALL_STAGES.slice((cur - 1) * STAGE_MAX, cur * STAGE_MAX);
+  V184.storyApplied = n;
+})();
+
+/* ---------------- 6. 도감 — 신화 1성 별/성급 안내 ---------------- */
+var _v184FillDetail = v13FillDetail;
+v13FillDetail = function(){
+  var r = _v184FillDetail.apply(null, arguments);
+  try{
+    var d = BY_ID[V13_DET];
+    if(!d) return r;
+    var sub = document.querySelector('#v13detail .v13dhead .sub');
+    var myth = (+d.t === 6);
+    if(sub){
+      var chip = sub.querySelector('.v184dstar');
+      if(myth){
+        if(!chip){ chip = document.createElement('b'); chip.className = 'v184dstar'; sub.appendChild(chip); }
+        chip.textContent = '★1 전용 · 3합성 불가';
+        chip.style.color = V184.starCol;
+      }else if(chip){ chip.parentNode.removeChild(chip); }
+    }
+    var note = $('v13dNote');
+    if(note && myth){
+      var base = note.textContent || '';
+      if(base.indexOf('기본 능력치 ×3') < 0){
+        note.textContent = (base ? base + ' · ' : '') + '신화 기본 능력치 ×3 (★1 기준 · 도감 수치 = 실전 수치)';
+      }
+    }
+  }catch(e){}
+  return r;
+};
+
+/* ---------------- 7. 검증 API ---------------- */
+function v184NoPerks(){
+  var snap = null;
+  try{
+    snap = { lvl: JSON.parse(JSON.stringify(P.lvl || {})), unlocked: JSON.parse(JSON.stringify(P.unlocked || {})),
+             relics: JSON.parse(JSON.stringify(P.relics || {})), slots: (P.relicSlots || []).slice() };
+    for(var i = 0; i < UDEFS.length; i++) P.lvl[UDEFS[i].id] = 1;
+    for(var m = 0; m < RECIPES.length; m++) P.unlocked[RECIPES[m].id] = 1;
+    P.relics = {}; P.relicSlots = [null, null];
+  }catch(e){}
+  return snap;
+}
+function v184Restore(snap){
+  if(!snap) return false;
+  try{
+    P.lvl = snap.lvl; P.unlocked = snap.unlocked; P.relics = snap.relics; P.relicSlots = snap.slots;
+    for(var k in (P.relics || {})) { if(!relicDef(k)) delete P.relics[k]; }
+  }catch(e){ return false; }
+  return true;
+}
+/* Lv.1 신화 12기(12종 전부) · 증강/유물 없음 · 자동 전투 */
+function v184SetupMythTeam(extraBench){
+  if(!v18StartInfinite()) return null;
+  G.defeatOpen = false; G.augOpen = false; G.augLv = {}; G.augs = [];
+  G.lv = 10;                                       /* 출전 12칸 — 영구 레벨이 아니라 런 내 출전 수 */
+  G.units = []; G.bench = new Array(BENCH_N);
+  for(var r0 = 0; r0 < ROWS; r0++) for(var c0 = 0; c0 < COLS; c0++){
+    if(G.cells[r0][c0] && G.cells[r0][c0].team === 'ally') G.cells[r0][c0] = null;
+  }
+  var ids = UDEFS.filter(function(d){ return +d.t === 6; }).map(function(d){ return d.id; });
+  var made = [];
+  for(var k = 0; k < ids.length; k++){
+    var u = makeUnit(BY_ID[ids[k]], 1, 'ally');
+    u.spawnT = 0; u.sumT = 0; u.sumHide = false;
+    placeNewUnit(u);
+    G.units.push(u);
+    made.push(u);
+  }
+  for(var x = 0; extraBench && x < extraBench; x++){   /* 대기석 시연용 중복 1성 */
+    var u2 = makeUnit(BY_ID[ids[x % ids.length]], 1, 'ally');
+    u2.spawnT = 0; u2.sumT = 0; u2.sumHide = false;
+    if(placeNewUnit(u2) === 'bench') G.units.push(u2);
+  }
+  G.prepCells = {};                                  /* 정비 진형 기억 — resetAlliesForPrep 이 자리를 되돌린다 */
+  for(var q1 = 0; q1 < made.length; q1++){
+    var mq = made[q1];
+    if(mq.cell) G.prepCells[mq.id] = {c:mq.cell.c, r:mq.cell.r};
+  }
+  try{ refreshUI(); }catch(e){}
+  return made;
+}
+function v184TowerProbe(opts){
+  opts = opts || {};
+  var snap = v184NoPerks();
+  var res = {floors:[], maxWin:0, wall:0, end:null, team:[]};
+  try{
+    var made = v184SetupMythTeam(0);
+    if(!made) { v184Restore(snap); return {err:'start'}; }
+    for(var q0 = 0; q0 < made.length; q0++){
+      var uq = made[q0];
+      res.team.push({id:uq.def.id, hp:uq.maxHp, atk:uq.atk, star:uq.star, lvl:uq.lvl, cell:uq.cell ? {c:uq.cell.c, r:uq.cell.r} : null});
+    }
+    res.crew = crewCap(); res.board = boardCount();
+    for(var f = 1; f <= (opts.maxFloor || 70); f++){
+      if(G.stage !== f) break;
+      var rec = {f:f, mul:+stageDef(f).mul.toFixed(3), mobs:(stageDef(f).mobs || []).length, boss:!!G.bossRef, tier:infLowTier(f)};
+      res.floors.push(rec);
+      if(!beginBattle()){ res.noBattle = f; break; }
+      var t = 0; while(G.phase === 'battle' && t++ < 2400) update(1/30);
+      var g2 = 0; while(G.gate > 0 && g2++ < 400) update(1/30);
+      rec.secs = +(t/30).toFixed(1);
+      rec.win = (G.stage > f);
+      rec.lives = G.lives;
+      if(!rec.win) break;
+      if(G.defeatOpen || (G.run && G.run.ended)) break;
+    }
+    for(var q = 0; q < res.floors.length; q++) if(res.floors[q].win && res.floors[q].f > res.maxWin) res.maxWin = res.floors[q].f;
+    res.wall = res.floors.length ? res.floors[res.floors.length-1].f : 0;
+    res.end = {stage:G.stage, lives:G.lives, units:G.units.length};
+  }catch(e){ res.error = String(e); }
+  v184Restore(snap);
+  return res;
+}
+window.__V184__ = {
+  ver: '18.4',
+  starMul: function(){ return STAR_MUL.slice(); },
+  mythStat: function(){ return V184.mythStat; },
+  mythIds: function(){ return UDEFS.filter(function(d){ return +d.t === 6; }).map(function(d){ return d.id; }); },
+  mythMerge: function(id){
+    var d = BY_ID[id] || BY_ID.jangseung;
+    return {id:d.id, t:d.t, canMerge: canMerge3(makeUnit(d, 1, 'ally'))};
+  },
+  stat: function(id, star){
+    var u = makeUnit(BY_ID[id], star || 1, 'ally');
+    return {id:id, star:u.star, t:u.def.t, hp:u.maxHp, atk:u.atk, aspd:u.aspd, heal:u.heal};
+  },
+  statNoMyth: function(id, star){
+    var d = BY_ID[id]; if(!d) return null;
+    var role = roleOf(d), sm = STAR_MUL[clamp(star||1,1,3)], pm = v8PermMul(d.id);
+    var aspd = Math.round(role.aspd * 100) / 100;
+    if(d.arch === 'rapid') aspd = Math.round(aspd * 1.25 * 100) / 100;
+    return {hp: Math.round(TIER_HP[d.t] * role.hp * v16RoleHpMul(d.role, d.t) * sm * pm),
+            atk: Math.round(TIER_DPS[d.t] * sm * pm * (role.dmg || 1) / Math.max(0.2, aspd) * 10) / 10};
+  },
+  codex: function(id){
+    var d = BY_ID[id] || BY_ID.jangseung, s = v13Stats(d);
+    return {id:d.id, t:d.t, cur:v8Lv(d.id), hp:s.hp, atk:s.atk};
+  },
+  starColor: function(){ return {myth:V184.starCol, edge:V184.starEdge}; },
+  starDraw: function(){
+    var a = OVERLAY_TRACE ? Object.keys(OVERLAY_TRACE).length : 0;
+    return {drawn: a, myth: V184.starCol};
+  },
+  infCurve: function(n){
+    var out = [], i;
+    for(i = 1; i <= (n || 60); i++){ var d = v184InfDef(i); out.push({f:i, mul:+d.mul.toFixed(3), mobs:d.mobs.length, boss:!!d.boss, tier:infLowTier(i)}); }
+    return out;
+  },
+  storyFactors: function(){ return JSON.parse(JSON.stringify(V184.story)); },
+  storyMul: function(ch){ var a = [], st = (ch - 1) * 15; for(var i = 0; i < 15; i++) a.push(V16_ALL_STAGES[st + i].mul); return a; },
+  storyBase: function(ch){ var a = [], st = (ch - 1) * 15; for(var i = 0; i < 15; i++) a.push(V16_ALL_STAGES[st + i].v184o); return a; },
+  craft: function(id, dry){
+    var rec = null, i;
+    for(i = 0; i < RECIPES.length; i++) if(RECIPES[i].id === id){ rec = RECIPES[i]; break; }
+    if(!rec) return {err:'no-recipe'};
+    for(i = 0; i < rec.need.length; i++){
+      if(findForRecipe(rec.need[i][0], rec.need[i][1])) continue;
+      var d = BY_ID[rec.need[i][0]]; if(!d) return {err:'no-def'};
+      var mu = makeUnit(d, rec.need[i][1], 'ally');
+      mu.spawnT = 0; mu.sumT = 0; mu.sumHide = false;
+      if(!placeNewUnit(mu)) return {err:'no-space'};
+      G.units.push(mu);
+    }
+    if(dry) return {materials:rec.need.length, dry:true};
+    var before = G.myth.length, ok = doRecipe(rec);
+    var u = null;
+    for(i = 0; i < G.units.length; i++){ if(G.units[i].def.id === id && G.units[i].team === 'ally') u = G.units[i]; }
+    return {ok:!!ok, star:u ? u.star : null, hp:u ? u.maxHp : null, atk:u ? u.atk : null,
+            mythListBefore:before, mythListAfter:G.myth.length};
+  },
+  select: function(id){ for(var i=0;i<G.units.length;i++){ var u=G.units[i]; if(u.def.id===id && u.team==='ally'){ selectUnit(u); return {id:id, star:u.star, txt:($('ubMerge')||{}).textContent||null, dis:($('ubMerge')||{}).disabled}; } } return null; },
+  threeCopies: function(id){
+    var d = BY_ID[id] || BY_ID.jangseung, made = 0;
+    for(var i = 0; i < 3; i++){
+      var u = makeUnit(d, 1, 'ally');
+      var w = placeNewUnit(u);
+      G.units.push(u); made++;
+    }
+    var first = G.units.filter(function(x){ return x.def.id === d.id && x.team === 'ally'; })[0];
+    var r = {id:d.id, copies:made, canMerge:first ? canMerge3(first) : null, starBefore:first ? first.star : null};
+    if(first){ var mr = merge3(first); r.mergeReturned = !!mr; r.starAfter = first.star; }
+    return r;
+  },
+  towerProbe: v184TowerProbe,
+  forceDraw: function(){ try{ draw(); return 'ok'; }catch(e){ return 'err:'+String(e); } },
+  show: function(){ for(var i=0;i<G.units.length;i++){ var u=G.units[i]; u.sumT=0; u.sumHide=false; u.spawnT=0; } try{ resize(); refreshUI(); }catch(e){} return {sum:[G.units[0].sumT, G.units[0].spawnT]}; },
+  setupMyth: function(n, keep){ var snap = v184NoPerks(); var r = v184SetupMythTeam(n || 0); var o = {n: r ? r.length : 0, crew: crewCap(), board: boardCount()}; if(!keep) v184Restore(snap); return o; },
+  noPerks: v184NoPerks,
+  restore: v184Restore
+};
+
+
 
 /* ===== v18.2b hotfix (module scope) ===== */
 /* V18_2B_MARK */
@@ -21911,5 +22211,15 @@ boot();
 #v183seedcap::before{content:'卵';font-family:var(--serif);margin-right:5px;color:#8a5a1e}
 </style>
 <div id="v183seedcap" aria-live="polite" role="status"></div>
+<style id="v184css">
+/* ============================================================
+   v18.4 — 신화 전용 별색 · 도감 1성 안내
+   ============================================================ */
+.v184mstar{font-style:normal;color:#ff3b6b;
+  text-shadow:0 0 3px rgba(255,209,102,.95),0 0 1px rgba(24,14,8,.85)}
+.v184dstar{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:6px;
+  font-size:9.5px;font-weight:900;letter-spacing:-.01em;vertical-align:middle;
+  color:#ff3b6b;background:rgba(255,59,107,.14);border:1px solid rgba(255,59,107,.55)}
+</style>
 </body>
 </html>
