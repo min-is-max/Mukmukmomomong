@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#EDE4D1">
-<title>먹먹모모몽 · v18.5 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환 · 32종 궁극</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
+<title>먹먹모모몽 · v18.6 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환 · 32종 궁극</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
 <style>
 :root{
   --ink:#1b140d; --ink2:#120d08; --paper:#efe6d3; --paper2:#c9bda6;
@@ -3147,7 +3147,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
         <div class="v13stage" id="stageCard">
           <img class="v13bgimg" id="v13lobbyBg" alt="" aria-hidden="true" draggable="false">
           <div class="v13mist"></div>
-          <i id="v185ver" aria-hidden="true">v18.5</i>
+          <i id="v185ver" aria-hidden="true">v18.6</i>
 
           <div class="v13chap" id="v12rib">
             <span class="k"><i></i><em id="oChapKick">제1장</em></span>
@@ -3307,7 +3307,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
           <button id="lTest">테스트 +재화</button>
           <button id="lReset" class="ghost">진행 초기화</button>
         </div>
-        <div class="vfoot">MUKMUK MOMOMONG v18.5 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · CC0 SOUND BANK</div>
+        <div class="vfoot">MUKMUK MOMOMONG v18.6 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · CC0 SOUND BANK</div>
       </div>
     </div>
 
@@ -15228,9 +15228,9 @@ function v16RefreshBoss(){
    H. UI 부팅
    ------------------------------------------------------------ */
 function v16Title(){
-  try{ document.title = '먹먹모모몽 · v18.5 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환/32종 궁극'; }catch(e){}
+  try{ document.title = '먹먹모모몽 · v18.6 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환/32종 궁극'; }catch(e){}
   var f = document.querySelector('#vset .vfoot');
-  if(f) f.textContent = 'MUKMUK MOMOMONG v18.5 · 3D ROLE DICE · CC0 SOUND · ID CLOUD SAVE';
+  if(f) f.textContent = 'MUKMUK MOMOMONG v18.6 · 3D ROLE DICE · CC0 SOUND · ID CLOUD SAVE';
 }
 function v16Brand(){
   var sc = $('stageCard');
@@ -22264,6 +22264,894 @@ v8Sanitize = function(o){
 };
 window.__V182B__ = { ver: '18.2b', sanitizeWrapped: true };
 
+/* V18_6_MARK */
+/* ============================================================
+   v18.6 — 영수/유물 뽑기권 지갑(1시간 1장 · 각 10장) ·
+           계정 최초 영수 10연 손오공 확정 ·
+           스토리 150문 / 무한의 탑 10층 최초 보상권
+   ============================================================ */
+var V186 = {
+  ver: '18.6',
+  interval: 3600000,
+  cap: 10,
+  summonPay: 'ticket',
+  relicPay: 'ticket',
+  timer: 0,
+  migrated: 0,
+  shown: {},
+  busy: false
+};
+/* 동봉 JSON stageRewards 의 5·10·15문 보상권(영수, 유물) — 총 영수 85장 / 유물 33장 */
+var V186_STORY_TICKETS = {"1":{"5":[2,0],"10":[2,1],"15":[3,1]},"2":{"5":[2,0],"10":[2,1],"15":[3,1]},"3":{"5":[2,0],"10":[2,1],"15":[3,2]},"4":{"5":[2,0],"10":[2,1],"15":[3,2]},"5":{"5":[2,0],"10":[2,1],"15":[3,2]},"6":{"5":[3,1],"10":[3,1],"15":[4,2]},"7":{"5":[3,1],"10":[3,1],"15":[4,2]},"8":{"5":[3,1],"10":[3,1],"15":[4,2]},"9":{"5":[3,1],"10":[3,1],"15":[4,2]},"10":{"5":[3,1],"10":[3,1],"15":[4,2]}};
+
+function v186Now(){ return Date.now(); }
+function v186N(v, a, b){ v = Math.round(+v || 0); return v < a ? a : (v > b ? b : v); }
+function v186Prof(){ try{ return (typeof prof === 'function') ? prof() : null; }catch(e){ return null; } }
+function v186Key(kind){ return (kind === 'relic') ? 'relicTicket' : 'summonTicket'; }
+
+/* ---------------- 0. 저장 필드 보장(1회 마이그레이션) ---------------- */
+function v186EnsureP(p){
+  p = p || v186Prof(); if(!p) return null;
+  var now = v186Now(), i, k;
+  if(!p.items || typeof p.items !== 'object') p.items = {summonTicket:0, relicTicket:0};
+  p.items.summonTicket = Math.max(0, Math.round(+p.items.summonTicket || 0));
+  p.items.relicTicket = Math.max(0, Math.round(+p.items.relicTicket || 0));
+  if(!p.ticketRewardClaims || typeof p.ticketRewardClaims !== 'object' || p.ticketRewardClaims.length != null) p.ticketRewardClaims = {};
+  if(typeof p.guaranteedWukongTenUsed !== 'boolean') p.guaranteedWukongTenUsed = false;   /* 기존 계정도 1회 제공 */
+  p.infHighestCleared = Math.max(0, Math.round(+p.infHighestCleared || 0));
+  if(!p.freeTickets || typeof p.freeTickets !== 'object' || p.freeTickets.length != null) p.freeTickets = {};
+  for(i = 0; i < 2; i++){
+    k = (i === 0) ? 'summon' : 'relic';
+    var w = p.freeTickets[k];
+    if(!w || typeof w !== 'object' || w.length != null){
+      p.freeTickets[k] = {count:0, anchorMs:now};       /* 최초 도입 0/10 · 기준 시각 = 지금 */
+    }else{
+      w.count = v186N(w.count, 0, V186.cap);
+      if(!isFinite(+w.anchorMs) || +w.anchorMs <= 0) w.anchorMs = now;
+      else w.anchorMs = +w.anchorMs;
+    }
+  }
+  if(p.ticketSystemVersion !== 1) p.ticketSystemVersion = 1;
+  p.saveRev = Math.max(0, Math.round(+p.saveRev || 0));
+  return p;
+}
+
+/* ---------------- 1. 충전 시계 ---------------- */
+/* 저장된 anchorMs 와 현재 시간의 차이로만 계산한다(setInterval 누적 금지). */
+function v186Sync(kind, now, p){
+  p = p || v186EnsureP(); if(!p) return null;
+  var w = p.freeTickets && p.freeTickets[kind]; if(!w) return null;
+  now = (isFinite(+now) && +now > 0) ? +now : v186Now();
+  w.count = v186N(w.count, 0, V186.cap);
+  var anchor = +w.anchorMs;
+  if(!isFinite(anchor) || anchor <= 0) anchor = now;
+  if(now < anchor) anchor = now;                        /* 시간 역행 — 음수 충전 금지 */
+  w.anchorMs = anchor;
+  if(w.count >= V186.cap){ w.anchorMs = now; return w; }  /* 만충전 — 비축 정지 */
+  var steps = Math.floor((now - anchor) / V186.interval);
+  if(steps > 0){
+    var nc = Math.min(V186.cap, w.count + steps);
+    w.count = nc;
+    w.anchorMs = (nc >= V186.cap) ? now : (anchor + steps * V186.interval);   /* 잔여분 보존 */
+  }
+  return w;
+}
+function v186SyncAll(save){
+  var p = v186EnsureP(); if(!p) return 0;
+  var now = v186Now(), n = 0, i, k;
+  for(i = 0; i < 2; i++){
+    k = (i === 0) ? 'summon' : 'relic';
+    var w = p.freeTickets[k]; if(!w) continue;
+    var before = w.count, ba = w.anchorMs;
+    v186Sync(k, now, p);
+    if(w.count !== before || w.anchorMs !== ba) n++;
+  }
+  if(n && save){ try{ v8Save(); }catch(e){} }
+  return n;
+}
+/* 표시용(저장하지 않음) */
+function v186Preview(kind, now){
+  var p = v186Prof();
+  var out = {count:0, reward:0, total:0, full:false, nextIn:V186.interval};
+  if(!p) return out;
+  var w = (p.freeTickets && p.freeTickets[kind]) || {count:0, anchorMs:now || v186Now()};
+  now = (isFinite(+now) && +now > 0) ? +now : v186Now();
+  var count = v186N(w.count, 0, V186.cap), anchor = +w.anchorMs;
+  if(!isFinite(anchor) || anchor <= 0) anchor = now;
+  if(now < anchor) anchor = now;
+  if(count < V186.cap){
+    var steps = Math.floor((now - anchor) / V186.interval);
+    if(steps > 0){
+      count = Math.min(V186.cap, count + steps);
+      anchor = (count >= V186.cap) ? now : (anchor + steps * V186.interval);
+    }
+  }
+  out.count = count;
+  out.reward = Math.max(0, Math.round(+((p.items || {})[v186Key(kind)]) || 0));
+  out.total = count + out.reward;
+  out.full = count >= V186.cap;
+  out.nextIn = out.full ? 0 : Math.max(0, anchor + V186.interval - now);
+  return out;
+}
+function v186HMS(ms){
+  var s = Math.max(0, Math.floor((+ms || 0) / 1000));
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  return ('0' + h).slice(-2) + ':' + ('0' + m).slice(-2) + ':' + ('0' + ss).slice(-2);
+}
+/* 소비 직전 sync 후 무료충전권 우선, 부족분 보상권 */
+function v186Take(kind, n, now){
+  var p = v186EnsureP(); if(!p) return {ok:false, total:0};
+  now = (isFinite(+now) && +now > 0) ? +now : v186Now();
+  var w = v186Sync(kind, now, p); if(!w) return {ok:false, total:0};
+  var wasFull = w.count >= V186.cap;
+  var key = v186Key(kind);
+  var total = w.count + Math.max(0, Math.round(+p.items[key] || 0));
+  if(total < n) return {ok:false, total:total, need:n};
+  var freeUse = Math.min(n, w.count);
+  w.count -= freeUse;
+  /* 만충전이었다면 소비 시점부터 새 1시간. 10 미만이면 진행 중 잔여 시간 보존 */
+  if(wasFull && freeUse > 0) w.anchorMs = now;
+  var rest = n - freeUse;
+  if(rest > 0) p.items[key] = Math.max(0, Math.round(+p.items[key] || 0) - rest);
+  return {ok:true, freeUse:freeUse, rewardUse:rest, totalBefore:total};
+}
+
+/* ---------------- 2. 보상권 지급 · claim ---------------- */
+function v186GrantPair(claim, summon, relic){
+  var p = v186EnsureP(); if(!p) return null;
+  if(claim && p.ticketRewardClaims[claim]) return null;
+  var rs = 0, rr = 0;
+  if(summon > 0){ p.items.summonTicket = Math.max(0, Math.round(+p.items.summonTicket || 0)) + Math.round(summon); rs = Math.round(summon); }
+  if(relic > 0){ p.items.relicTicket = Math.max(0, Math.round(+p.items.relicTicket || 0)) + Math.round(relic); rr = Math.round(relic); }
+  if(claim) p.ticketRewardClaims[claim] = v186Now();
+  return {summon:rs, relic:rr};
+}
+function v186StoryReward(ch, door){
+  var t = V186_STORY_TICKETS[String(ch)];
+  if(!t) return null;
+  var r = t[String(door)];
+  if(!r) return null;
+  return {summon:+r[0] || 0, relic:+r[1] || 0};
+}
+function v186TowerReward(f){
+  f = Math.round(+f || 0);
+  if(f < 10 || f % 10 !== 0) return null;
+  if(f % 100 === 0) return {summon:5, relic:3};          /* 100층·100의 배수 — 3/2를 5/3으로 교체 */
+  if(f === 10 || f === 20) return {summon:1, relic:1};
+  if(f === 30 || f === 40) return {summon:2, relic:1};
+  if(f >= 50) return {summon:3, relic:2};
+  return null;
+}
+
+/* ---------------- 3. 계정 최초 영수 10연 손오공 확정 ---------------- */
+function v186RollTen(){
+  var rolls = [], i;
+  for(i = 0; i < 10; i++) rolls.push(v8RollOne(0));
+  /* 기존 전설 이상 1기 보장은 그대로 */
+  var hasHigh = false;
+  for(i = 0; i < rolls.length; i++) if(+rolls[i].def.t >= PULL_MIN_TIER10) hasHigh = true;
+  if(!hasHigh) rolls[rolls.length - 1] = v8RollOne(PULL_MIN_TIER10);
+  return rolls;
+}
+function v186GuaranteeWukong(rolls, p){
+  if(!rolls || rolls.length !== 10) return {applied:false};
+  if(!p || p.guaranteedWukongTenUsed === true) return {applied:false};
+  var wd = BY_ID ? BY_ID['wukong'] : null;
+  var i, has = false, lowI = -1, lowT = 99;
+  for(i = 0; i < rolls.length; i++){
+    if(rolls[i].def && rolls[i].def.id === 'wukong'){ has = true; break; }
+    var t = +rolls[i].def.t || 1;
+    if(t <= lowT){ lowT = t; lowI = i; }                 /* 동률이면 뒤쪽 인덱스 */
+  }
+  if(has) return {applied:false, natural:true};
+  if(!wd) return {applied:false, noUnit:true};
+  if(lowI < 0) return {applied:false};
+  rolls[lowI] = {def:wd, guaranteed:true};
+  return {applied:true, index:lowI};
+}
+
+/* ---------------- 4. 영수 뽑기 — 지갑 결제 + 확정 + 커밋 ---------------- */
+function v186Pack(out){
+  var a = [], i;
+  for(i = 0; i < out.length; i++){
+    var r = out[i] || {};
+    a.push({id:r.id, name:r.name, t:r.t, grade:r.grade, isNew:!!r.isNew, dup:r.dup || 0, guaranteed:!!r.guaranteed});
+  }
+  return a;
+}
+function v186SetPending(type, n, pay, results){
+  var p = v186EnsureP(); if(!p) return null;
+  var now = v186Now();
+  p.pendingPull = {requestId:'pull-' + now + '-' + Math.floor(Math.random() * 1e7),
+                   type:type, count:n, paymentSource:pay, results:results, seen:false,
+                   at:new Date().toISOString()};
+  return p.pendingPull;
+}
+function v186MarkPullSeen(){
+  var p = v186Prof(); if(!p || !p.pendingPull) return;
+  p.pendingPull.seen = true;
+  try{ v8Save(); }catch(e){}
+}
+function v186SummonPull(n, pay){
+  if(!P) return null;
+  n = (n >= 10) ? 10 : 1;
+  pay = (pay === 'jade') ? 'jade' : 'ticket';
+  if(PULL_LOCK){ return null; }                          /* 연출 중 중복 입력 차단 */
+  var p = v186EnsureP(); if(!p) return null;
+  var now = v186Now(), cost = (n === 10) ? PULL_COST10 : PULL_COST1, i;
+  if(pay === 'ticket'){
+    var take = v186Take('summon', n, now);
+    if(!take || !take.ok){
+      v8Toast('영수 뽑기권이 부족하다 · ' + n + '장 필요 (보유 ' + (take ? take.total : 0) + '장)', 'bad');
+      v186PaintAll();
+      return null;
+    }
+  }else{
+    if(p.jade < cost){ v8Toast('옥패가 부족하다 · ' + cost + ' 필요', 'bad'); return null; }
+    p.jade -= cost;
+  }
+  var rolls = (n === 10) ? v186RollTen() : [v8RollOne(0)];
+  var wk = null;
+  if(n === 10){
+    wk = v186GuaranteeWukong(rolls, p);
+    p.guaranteedWukongTenUsed = true;                    /* 성공 커밋된 10연 1회에만 소비 */
+  }
+  P.pulls = (P.pulls || 0) + n;
+  var out = [];
+  for(i = 0; i < rolls.length; i++){
+    var r = v8ApplyPull(rolls[i].def);
+    if(rolls[i].guaranteed) r.guaranteed = true;
+    out.push(r);
+  }
+  v186SetPending('summon', n, pay, v186Pack(out));
+  v8Save();                                              /* 결제·플래그·추첨·인벤토리 동일 저장 */
+  v8RenderAll();
+  var show = function(){
+    try{ v8ShowPull(out, n); }catch(e){}
+    try{ v186MarkPullSeen(); }catch(e){}
+  };
+  try{ summonBrushFx(out, n, show); }catch(e){ show(); }
+  if(wk && wk.applied){
+    try{ v8Toast('계정 최초 영수 10연 · 손오공 확정 획득', 'gold'); }catch(e){}
+  }
+  return out;
+}
+
+/* ---------------- 5. 유물 뽑기 — 지갑 결제 ---------------- */
+function v186RelicTicketPull(n){
+  var p = v186EnsureP(); if(!p) return null;
+  n = (n >= 10) ? 10 : 1;
+  var now = v186Now();
+  if(typeof RLFX_ON !== 'undefined' && RLFX_ON){ try{ v185RelicFxClose(); }catch(e){} }
+  var take = v186Take('relic', n, now);
+  if(!take || !take.ok){
+    v8Toast('유물 뽑기권이 부족하다 · ' + n + '장 필요 (보유 ' + (take ? take.total : 0) + '장)', 'bad');
+    v186PaintAll();
+    return null;
+  }
+  var got = [], refund = 0, i;
+  for(i = 0; i < n; i++){
+    var d = v18RelicPullOnce();
+    var r = v18RelicGrant(d.id);
+    if(r && r.jade) refund += r.jade;
+    got.push(r);
+  }
+  if(refund) p.jade += refund;
+  v186SetPending('relic', n, 'ticket', v186Pack(got));
+  v8Save();
+  v8RenderRes();
+  if(typeof v18RenderRelic === 'function') v18RenderRelic();
+  var last = got[got.length - 1];
+  v8Toast((n > 1 ? n + '회 유물 뽑기 · ' : '유물 · ') + (relicDef(last.id) ? relicDef(last.id).n : '') +
+    (last.isNew ? ' 획득!' : (last.max ? ' (만렙 Lv.' + relicMaxLv(last.id) + ' → 玉 +40)' : ' Lv.' + last.lv)), 'gold');
+  try{ SFX.play('summon'); }catch(e){}
+  try{ if(typeof v185RelicFx === 'function') v185RelicFx(got); }catch(e){}
+  try{ v186MarkPullSeen(); }catch(e){}
+  return got;
+}
+function v186RelicFromUI(n){
+  n = (n >= 10) ? 10 : 1;
+  if(typeof RLFX_ON !== 'undefined' && RLFX_ON) return null;
+  if(V186.relicPay !== 'ticket') return v18RelicPull(n, false);
+  return v186RelicTicketPull(n);
+}
+
+/* ---------------- 6. 스토리 / 무한의 탑 최초 보상 ---------------- */
+function v186StoryDoor(ch, door){
+  var p = v186EnsureP(); if(!p) return null;
+  ch = Math.round(+ch || ((typeof v16Chapter === 'function') ? v16Chapter() : 1));
+  door = Math.round(+door || (G ? G.stage : 0));
+  var rw = v186StoryReward(ch, door);
+  if(!rw) return null;
+  var claim = 'story:' + ch + ':' + door + ':tickets-v1';
+  if(p.ticketRewardClaims[claim]) return null;
+  var got = v186GrantPair(claim, rw.summon, rw.relic);
+  try{ v8Save(); }catch(e){}
+  try{ v8Toast('최초 클리어 ' + ch + '-' + door + ' · 영수권 +' + rw.summon + ' · 유물권 +' + rw.relic, 'gold'); }catch(e){}
+  try{ v186PaintAll(); }catch(e){}
+  return got;
+}
+function v186TowerFloor(f){
+  var p = v186EnsureP(); if(!p) return null;
+  f = Math.round(+f || (G ? G.stage : 0));
+  if(!(f >= 10 && f % 10 === 0)) return null;
+  var claim = 'tower:' + f + ':tickets-v1';
+  p.infHighestCleared = Math.max(p.infHighestCleared || 0, f);
+  var rw = v186TowerReward(f);
+  if(!rw){ try{ v8Save(); }catch(e){} return null; }
+  if(p.ticketRewardClaims[claim]){ try{ v8Save(); }catch(e){} return null; }
+  var got = v186GrantPair(claim, rw.summon, rw.relic);
+  try{ v8Save(); }catch(e){}
+  try{ v8Toast('무한의 탑 ' + f + '층 최초 클리어 · 영수권 +' + rw.summon + ' · 유물권 +' + rw.relic, 'gold'); }catch(e){}
+  try{ v186PaintAll(); }catch(e){}
+  return got;
+}
+/* 기존 저장 소급 — 장별 chStages 의 확정 clear/first 만 증거로 쓴다 */
+function v186MigrateClaims(save){
+  var p = v186EnsureP(); if(!p) return 0;
+  var n = 0, ch, di, door, cs, clears, first, rw, claim, rec, cur = 0, i;
+  try{ cur = (typeof v16Chapter === 'function') ? v16Chapter() : 0; }catch(e){ cur = 0; }
+  for(ch = 1; ch <= 10; ch++){
+    cs = p.chStages && p.chStages[String(ch)];
+    clears = (cs && cs.clears) ? cs.clears : null;
+    first = (cs && cs.first) ? cs.first : null;
+    if(ch === cur){
+      if(p.clears && typeof p.clears === 'object') clears = p.clears;
+      if(p.firstDone && typeof p.firstDone === 'object') first = p.firstDone;
+    }
+    if(!clears && !first) continue;
+    for(di = 0; di < 3; di++){
+      door = (di === 0) ? 5 : ((di === 1) ? 10 : 15);
+      rw = v186StoryReward(ch, door);
+      if(!rw || (!rw.summon && !rw.relic)) continue;
+      claim = 'story:' + ch + ':' + door + ':tickets-v1';
+      if(p.ticketRewardClaims[claim]) continue;
+      rec = (clears && +clears['s' + door] > 0) || (first && first['s' + door]);
+      if(!rec) continue;                                 /* live/pending·maxStage 는 증거가 아니다 */
+      if(v186GrantPair(claim, rw.summon, rw.relic)) n++;
+    }
+  }
+  V186.migrated = n;
+  if(n && save){ try{ v8Save(); }catch(e){} }
+  return n;
+}
+
+/* ---------------- 7. 화면 ---------------- */
+function v186MountSummon(){
+  var page = $('pgSummon'); if(!page) return null;
+  var el = $('v186sumW');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'v186sumW'; el.className = 'v186w';
+    el.innerHTML = '<div class="v186wrow top"><b>로비 영수 무료충전권</b><span id="v186sumCd">0/10</span></div>'
+      + '<div class="v186wrow"><span>보상권 <b id="v186sumRw">0</b>장</span><span>총 사용 가능 <b id="v186sumTot">0</b>장</span></div>'
+      + '<div class="v186wpay" id="v186sumPay">'
+      + '<button type="button" data-v186pay="ticket" data-kind="summon">뽑기권</button>'
+      + '<button type="button" data-v186pay="jade" data-kind="summon">옥패</button></div>'
+      + '<div class="v186wguar" id="v186sumGuar"></div>';
+    var pulls = page.querySelector('.v13pulls');
+    if(pulls && pulls.parentNode) pulls.parentNode.insertBefore(el, pulls);
+    else page.appendChild(el);
+  }
+  return el;
+}
+function v186SetPullBtn(b, html, dis){
+  if(!b) return;
+  b.disabled = !!dis;
+  if(b.getAttribute('data-v186h') !== html){
+    b.innerHTML = html;
+    b.setAttribute('data-v186h', html);
+  }
+}
+function v186PaintSummonBtns(){
+  var p = v186Prof(); if(!p) return;
+  var pre = v186Preview('summon'), pay = V186.summonPay, jade = +p.jade || 0;
+  var b1 = $('sPull1'), b10 = $('sPull10');
+  if(pay === 'ticket'){
+    v186SetPullBtn(b1, '<b>1회</b><em>권 1장 · 총 ' + pre.total + '장</em>', pre.total < 1);
+    var need = Math.max(0, 10 - pre.total);
+    v186SetPullBtn(b10, '<b>10회</b><em>' + (need > 0 ? ('10연권 ' + need + '장 부족 · 총 ' + pre.total + '장') : ('권 10장 · 총 ' + pre.total + '장')) + '</em>', pre.total < 10);
+  }else{
+    v186SetPullBtn(b1, '<b>1회</b><em>옥패 ' + fmtComma(PULL_COST1) + '</em>', jade < PULL_COST1);
+    v186SetPullBtn(b10, '<b>10회</b><em>옥패 ' + fmtComma(PULL_COST10) + '</em>', jade < PULL_COST10);
+  }
+}
+function v186PaintSummon(){
+  var p = v186Prof(); if(!p) return;
+  var el = v186MountSummon(); if(!el) return;
+  var pre = v186Preview('summon');
+  var cd = $('v186sumCd'), rw = $('v186sumRw'), tot = $('v186sumTot'), guar = $('v186sumGuar'), payBox = $('v186sumPay');
+  if(cd){
+    cd.textContent = pre.full ? (V186.cap + '/' + V186.cap + ' · 충전 정지') : (pre.count + '/' + V186.cap + ' · 다음 충전 ' + v186HMS(pre.nextIn));
+    cd.className = pre.full ? 'wfull' : '';
+  }
+  if(rw) rw.textContent = String(pre.reward);
+  if(tot) tot.textContent = String(pre.total);
+  if(guar){
+    guar.innerHTML = (p.guaranteedWukongTenUsed === true)
+      ? '계정 최초 손오공 확정 <b>완료</b> · 다음 10연부터 확률대로'
+      : '계정 최초 영수 10연 · <b>손오공 1기 확정</b>(10개 결과 중 포함) · 이미 보유 시 중복 조각';
+  }
+  if(payBox){
+    var bs = payBox.querySelectorAll('[data-v186pay]');
+    for(var i = 0; i < bs.length; i++) bs[i].className = (bs[i].getAttribute('data-v186pay') === V186.summonPay) ? 'on' : '';
+  }
+  v186PaintSummonBtns();
+}
+function v186PaintRelic(){
+  var p = v186Prof(); if(!p) return;
+  var box = $('pgRelic'); if(!box) return;
+  var pg = box.querySelector('.v18pg'); if(!pg) return;
+  var pre = v186Preview('relic'), pay = V186.relicPay, jade = +p.jade || 0;
+  var w = $('v186relicW');
+  if(!w){
+    w = document.createElement('div');
+    w.id = 'v186relicW'; w.className = 'v186w';
+    w.innerHTML = '<div class="v186wrow top"><b>로비 유물 무료충전권</b><span id="v186relicCd">0/10</span></div>'
+      + '<div class="v186wrow"><span>보상권 <b id="v186relicRw">0</b>장</span><span>총 사용 가능 <b id="v186relicTot">0</b>장</span></div>'
+      + '<div class="v186wpay" id="v186relicPay">'
+      + '<button type="button" data-v186pay="ticket" data-kind="relic">뽑기권</button>'
+      + '<button type="button" data-v186pay="jade" data-kind="relic">옥패</button></div>';
+    var pl = pg.querySelector('.pulls');
+    if(pl && pl.parentNode) pl.parentNode.insertBefore(w, pl);
+    else pg.appendChild(w);
+  }
+  var cd = $('v186relicCd'), rw = $('v186relicRw'), tot = $('v186relicTot'), payBox = $('v186relicPay');
+  if(cd){
+    cd.textContent = pre.full ? (V186.cap + '/' + V186.cap + ' · 충전 정지') : (pre.count + '/' + V186.cap + ' · 다음 충전 ' + v186HMS(pre.nextIn));
+    cd.className = pre.full ? 'wfull' : '';
+  }
+  if(rw) rw.textContent = String(pre.reward);
+  if(tot) tot.textContent = String(pre.total);
+  if(payBox){
+    var bs = payBox.querySelectorAll('[data-v186pay]');
+    for(var i = 0; i < bs.length; i++) bs[i].className = (bs[i].getAttribute('data-v186pay') === pay) ? 'on' : '';
+  }
+  var pulls = pg.querySelector('.pulls');
+  if(pulls){
+    var rsig = pay + '|' + pre.total + '|' + jade;
+    if(pulls.getAttribute('data-sig') !== rsig){
+    pulls.setAttribute('data-sig', rsig);
+    var need = Math.max(0, 10 - pre.total);
+    var d1 = (pay === 'ticket') ? (pre.total < 1) : (jade < 150);
+    var d10 = (pay === 'ticket') ? (pre.total < 10) : (jade < 1350);
+    pulls.innerHTML = '<button type="button" data-v186rp="1" class="' + (pay === 'ticket' ? 'ticket' : '') + '"' + (d1 ? ' disabled' : '') + '>'
+      + '<b>1회</b><em>' + (pay === 'ticket' ? '권 1장 · 총 ' + pre.total + '장' : '玉 ' + fmtComma(150)) + '</em></button>'
+      + '<button type="button" data-v186rp="10" class="' + (pay === 'ticket' ? 'ticket' : '') + '"' + (d10 ? ' disabled' : '') + '>'
+      + '<b>10회</b><em>' + (pay === 'ticket' ? (need > 0 ? ('10연권 ' + need + '장 부족') : ('권 10장 · 총 ' + pre.total + '장')) : '玉 ' + fmtComma(1350)) + '</em></button>';
+    }
+  }
+}
+function v186PaintStoryTk(){
+  var prog = $('lProg'); if(!prog || !v186Prof()) return;
+  var segs = prog.querySelectorAll('.v13seg'); if(!segs.length) return;
+  var ch = (typeof v16Chapter === 'function') ? v16Chapter() : 1;
+  var p = v186Prof();
+  var doors = [5, 10, 15], ix = [1, 2, 3], i;
+  for(i = 0; i < 3; i++){
+    var seg = segs[ix[i]]; if(!seg) continue;
+    var old = seg.querySelector('.v186tk'); if(old && old.parentNode) old.parentNode.removeChild(old);
+    var rw = v186StoryReward(ch, doors[i]); if(!rw || (!rw.summon && !rw.relic)) continue;
+    var claim = 'story:' + ch + ':' + doors[i] + ':tickets-v1';
+    var done = !!(p.ticketRewardClaims && p.ticketRewardClaims[claim]);
+    var b = document.createElement('b');
+    b.className = 'v186tk' + (done ? ' done' : '');
+    b.textContent = done ? '券 ✓' : ('券 +' + rw.summon + '/' + rw.relic);
+    b.title = doors[i] + '문 최초 클리어 · 영수권 ' + rw.summon + '장 · 유물권 ' + rw.relic + '장' + (done ? ' (수령 완료)' : '');
+    seg.appendChild(b);
+  }
+}
+function v186PaintInfTk(){
+  var prog = $('lProg'); if(!prog || !prog.parentNode) return;
+  var el = $('v186infTk');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'v186infTk'; el.className = 'v186inf';
+    prog.parentNode.insertBefore(el, prog.nextSibling);
+  }
+  var on = !!(typeof V181 !== 'undefined' && V181.iv);
+  el.style.display = on ? 'flex' : 'none';
+  if(!on) return;
+  var p = v186Prof(); if(!p) return;
+  var floors = [10, 20, 30, 40, 50, 100], h = '<em>10층마다 최초 클리어 보상권 · 계정 1회</em>', i;
+  var best = p.infHighestCleared || 0;
+  for(i = 0; i < floors.length; i++){
+    var f = floors[i], rw = v186TowerReward(f);
+    if(!rw) continue;
+    var done = !!(p.ticketRewardClaims && p.ticketRewardClaims['tower:' + f + ':tickets-v1']);
+    var next = !done && best < f;
+    h += '<b class="' + (done ? 'done' : '') + (next ? ' next' : '') + '">' + f + '층 <i>券 ' + rw.summon + '/' + rw.relic + '</i>' + (done ? ' ✓' : '') + '</b>';
+  }
+  el.innerHTML = h;
+}
+function v186PaintAll(){
+  try{ v186PaintSummon(); }catch(e){}
+  try{ v186PaintRelic(); }catch(e){}
+  try{ v186PaintStoryTk(); }catch(e){}
+  try{ v186PaintInfTk(); }catch(e){}
+}
+
+/* ---------------- 8. 입력 ---------------- */
+function v186OnOutClick(ev){
+  var t = ev.target; if(!t || !t.closest) return;
+  var pay = t.closest('[data-v186pay]');
+  if(pay){
+    if(ev.preventDefault) ev.preventDefault();
+    if(ev.stopPropagation) ev.stopPropagation();
+    var kind = pay.getAttribute('data-kind') || 'summon';
+    var v = pay.getAttribute('data-v186pay');
+    if(kind === 'relic'){ V186.relicPay = v; v186PaintRelic(); }
+    else { V186.summonPay = v; v186PaintSummon(); }
+    return;
+  }
+  var sp = t.closest('#sPull1, #sPull10');
+  if(sp){
+    if(ev.preventDefault) ev.preventDefault();
+    if(ev.stopPropagation) ev.stopPropagation();
+    if(PULL_LOCK) return;
+    var n = (sp.id === 'sPull10') ? 10 : 1;
+    v186SummonPull(n, V186.summonPay);
+    return;
+  }
+  var rp = t.closest('[data-v186rp]');
+  if(rp){
+    if(ev.preventDefault) ev.preventDefault();
+    if(ev.stopPropagation) ev.stopPropagation();
+    v186RelicFromUI(+rp.getAttribute('data-v186rp'));
+    return;
+  }
+}
+function v186Bind(){
+  var out = $('out');
+  if(out && out.addEventListener && !out.__v186click){
+    out.__v186click = 1;
+    out.addEventListener('click', v186OnOutClick, true);
+  }
+  if(window.addEventListener && !V186.focusBound){
+    V186.focusBound = 1;
+    window.addEventListener('focus', function(){ try{ v186SyncAll(1); v186PaintAll(); v186RestorePending(); }catch(e){} });
+  }
+  if(document.addEventListener && !V186.visBound){
+    V186.visBound = 1;
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden) return;
+      try{ v186SyncAll(1); v186PaintAll(); v186RestorePending(); }catch(e){}
+    });
+  }
+  if(!V186.timer){
+    V186.timer = setInterval(function(){
+      try{
+        if($('pgSummon') && $('pgSummon').classList.contains('on')) v186PaintSummon();
+        else if($('pgRelic') && $('pgRelic').classList.contains('on')) v186PaintRelic();
+      }catch(e){}
+    }, 1000);
+  }
+  return true;
+}
+
+/* ---------------- 9. 부팅 · 재개 ---------------- */
+function v186RestorePending(){
+  try{
+    var p = v186Prof();
+    if(!p || !p.pendingPull) return false;
+    var q = p.pendingPull;
+    if(q.seen || !q.results || !q.results.length) return false;
+    if(q.requestId && V186.shown[q.requestId]) return false;
+    if(q.requestId) V186.shown[q.requestId] = 1;
+    if(q.type === 'summon' && typeof v8ShowPull === 'function'){
+      var res = [], i;
+      for(i = 0; i < q.results.length; i++){
+        var r = q.results[i], d = BY_ID ? BY_ID[r.id] : null;
+        res.push({id:r.id, name:(d ? d.name : r.name), t:(d ? d.t : r.t), grade:(d ? d.grade : r.grade),
+                  isNew:!!r.isNew, dup:r.dup || 0, guaranteed:!!r.guaranteed});
+      }
+      v8ShowPull(res, q.count || res.length);
+    }
+    v186MarkPullSeen();
+    return true;
+  }catch(e){ return false; }
+}
+function v186OnProfile(save){
+  var p = v186Prof(); if(!p) return;
+  v186EnsureP(p);
+  var ch = v186SyncAll(0);
+  var m = v186MigrateClaims(0);
+  if(save && (ch || m)){ try{ v8Save(); }catch(e){} }
+  v186PaintAll();
+  setTimeout(function(){ try{ v186RestorePending(); }catch(e){} }, 380);
+}
+
+/* ---------------- 10. 기존 경로 연결 ---------------- */
+/* 영수 뽑기(옥패) — '다시 뽑기' 포함. 확정 로직을 공통으로 태운다. */
+v8Pull = function(n, fromUI){
+  return v186SummonPull(n, 'jade');
+};
+var _v186RenderSummon = v8RenderSummon;
+v8RenderSummon = function(){
+  var r = _v186RenderSummon.apply(null, arguments);
+  try{ v186PaintSummon(); }catch(e){}
+  return r;
+};
+var _v186RenderRes = v8RenderRes;
+v8RenderRes = function(){
+  var r = _v186RenderRes.apply(null, arguments);
+  try{ v186PaintSummonBtns(); }catch(e){}
+  return r;
+};
+var _v186RenderRelic = v18RenderRelic;
+v18RenderRelic = function(){
+  var r = _v186RenderRelic.apply(null, arguments);
+  try{ v186PaintRelic(); }catch(e){}
+  return r;
+};
+var _v186RenderLobby = v8RenderLobby;
+v8RenderLobby = function(){
+  var r = _v186RenderLobby.apply(null, arguments);
+  try{ v186PaintStoryTk(); v186PaintInfTk(); }catch(e){}
+  return r;
+};
+var _v186PaintInfLobby = v181PaintInfLobby;
+v181PaintInfLobby = function(){
+  var r = _v186PaintInfLobby.apply(null, arguments);
+  try{ v186PaintInfTk(); }catch(e){}
+  return r;
+};
+var _v186InfView = v181InfView;
+v181InfView = function(){
+  var r = _v186InfView.apply(null, arguments);
+  try{ v186PaintInfTk(); }catch(e){}
+  return r;
+};
+var _v186RenderInf = v18RenderInf;
+v18RenderInf = function(){
+  var r = _v186RenderInf.apply(null, arguments);
+  try{ v186PaintInfTk(); }catch(e){}
+  return r;
+};
+/* 문/층 클리어 확정 시점에만 지급 */
+var _v186DoorClear = v8RunDoorClear;
+v8RunDoorClear = function(){
+  var r = _v186DoorClear.apply(null, arguments);
+  try{ if(typeof infOn === 'function' && !infOn()) v186StoryDoor(); }catch(e){}
+  return r;
+};
+var _v186InfClear = v18InfFloorClear;
+v18InfFloorClear = function(){
+  var r = _v186InfClear.apply(null, arguments);
+  try{ v186TowerFloor(); }catch(e){}
+  return r;
+};
+/* 탭 진입 · 포커스 복귀 시 sync */
+var _v186Tab = v8Tab;
+v8Tab = function(name){
+  var r = _v186Tab.apply(null, arguments);
+  try{ if(name === 'summon' || name === 'relic'){ v186SyncAll(1); v186PaintAll(); } }catch(e){}
+  return r;
+};
+var _v186V8Save = v8Save;
+v8Save = function(){
+  try{ var p = v186Prof(); if(p){ v186EnsureP(p); p.saveRev = Math.max(0, Math.round(+p.saveRev || 0)) + 1; } }catch(e){}
+  return _v186V8Save.apply(null, arguments);
+};
+
+/* ---------------- 11. 저장 정합 — sanitize/기본값 ---------------- */
+var _v186San = v8Sanitize;
+v8Sanitize = function(o){
+  var p = _v186San.apply(null, arguments);
+  try{
+    var raw = (o && typeof o === 'object') ? o : null;
+    if(raw){
+      /* v18.6 — 기존 sanitize 는 chStages 1~5만 통과시켜 6~10장 진행도가 사라졌다. 원본에서 복원한다. */
+      if(raw.chStages && typeof raw.chStages === 'object'){
+        if(!p.chStages || typeof p.chStages !== 'object') p.chStages = {};
+        for(var ck in raw.chStages){
+          var cn = Math.round(+ck);
+          if(!(cn >= 1 && cn <= V16_CHAPTERS.length)) continue;
+          var cs = raw.chStages[ck];
+          if(!cs || typeof cs !== 'object') continue;
+          var cc = {}, ff = {}, a, b;
+          if(cs.clears && typeof cs.clears === 'object') for(a in cs.clears){ if(/^s\d+$/.test(a)) cc[a] = Math.max(0, Math.round(+cs.clears[a]) || 0); }
+          if(cs.first && typeof cs.first === 'object') for(b in cs.first){ if(/^s\d+$/.test(b) && cs.first[b]) ff[b] = 1; }
+          p.chStages[String(cn)] = {clears:cc, first:ff, max:Math.max(1, Math.min(STAGE_MAX, Math.round(+cs.max) || 1)), done:cs.done ? 1 : 0};
+        }
+      }
+      if(isFinite(+raw.chapter)) p.chapter = Math.max(1, Math.min(V16_CHAPTERS.length, Math.round(+raw.chapter)));
+      var pc = p.chapter || 1, k;
+      for(k = 1; k < pc; k++){
+        if(!p.chStages[String(k)]) p.chStages[String(k)] = {clears:{}, first:{}, max:p.maxStage, done:0};
+        p.chStages[String(k)].done = 1;
+      }
+      if(p.chapterDone && p.chStages[String(pc)]) p.chStages[String(pc)].done = 1;
+      /* 지갑 */
+      if(raw.freeTickets && typeof raw.freeTickets === 'object'){
+        p.freeTickets = p.freeTickets || {};
+        ['summon', 'relic'].forEach(function(kk){
+          var rw = raw.freeTickets[kk];
+          if(!rw || typeof rw !== 'object') return;
+          p.freeTickets[kk] = {count:v186N(rw.count, 0, V186.cap),
+                               anchorMs:(isFinite(+rw.anchorMs) && +rw.anchorMs > 0) ? +rw.anchorMs : Date.now()};
+        });
+      }
+      if(typeof raw.guaranteedWukongTenUsed === 'boolean') p.guaranteedWukongTenUsed = raw.guaranteedWukongTenUsed;
+      if(raw.ticketRewardClaims && typeof raw.ticketRewardClaims === 'object' && raw.ticketRewardClaims.length == null){
+        p.ticketRewardClaims = {};
+        for(var rk in raw.ticketRewardClaims){
+          var rv = +raw.ticketRewardClaims[rk];
+          if(isFinite(rv)) p.ticketRewardClaims[rk] = rv;
+        }
+      }
+      if(isFinite(+raw.infHighestCleared)) p.infHighestCleared = Math.max(0, Math.round(+raw.infHighestCleared));
+      if(isFinite(+raw.saveRev)) p.saveRev = Math.max(0, Math.round(+raw.saveRev));
+      if(raw.pendingPull && typeof raw.pendingPull === 'object' && raw.pendingPull.results && raw.pendingPull.results.length != null){
+        p.pendingPull = {requestId:String(raw.pendingPull.requestId || ''), type:(raw.pendingPull.type === 'relic' ? 'relic' : 'summon'),
+                         count:Math.round(+raw.pendingPull.count || 0), paymentSource:String(raw.pendingPull.paymentSource || 'ticket'),
+                         results:[], seen:!!raw.pendingPull.seen, at:String(raw.pendingPull.at || '')};
+        for(var qi = 0; qi < raw.pendingPull.results.length && qi < 20; qi++){
+          var qr = raw.pendingPull.results[qi] || {};
+          p.pendingPull.results.push({id:String(qr.id || ''), name:String(qr.name || ''), t:Math.round(+qr.t || 1),
+                                      grade:Math.round(+qr.grade || 1), isNew:!!qr.isNew, dup:Math.max(0, Math.round(+qr.dup || 0)),
+                                      guaranteed:!!qr.guaranteed});
+        }
+      }
+    }
+  }catch(e){}
+  try{ v186EnsureP(p); }catch(e){}
+  return p;
+};
+var _v186Default = v8Default;
+v8Default = function(){
+  var p = _v186Default.apply(null, arguments);
+  try{ v186EnsureP(p); }catch(e){}
+  return p;
+};
+var _v186EnsureP = v18EnsureP;
+v18EnsureP = function(){
+  var p = _v186EnsureP.apply(null, arguments);
+  try{ if(p) v186EnsureP(p); }catch(e){}
+  return p;
+};
+
+/* ---------------- 12. 검증 API ---------------- */
+window.__V186__ = {
+  ver: '18.6',
+  wallet: function(kind){
+    var p = v186EnsureP(); if(!p) return null;
+    var w = p.freeTickets[kind || 'summon'];
+    return {kind:kind || 'summon', count:w.count, anchorMs:w.anchorMs, reward:p.items[v186Key(kind || 'summon')],
+            guar:!!p.guaranteedWukongTenUsed, claims:Object.keys(p.ticketRewardClaims).length,
+            infHighestCleared:p.infHighestCleared || 0};
+  },
+  preview: function(kind, now){ return v186Preview(kind || 'summon', now); },
+  setWallet: function(kind, count, anchorMs){
+    var p = v186EnsureP(); if(!p) return null;
+    p.freeTickets[kind || 'summon'] = {count:v186N(count, 0, V186.cap), anchorMs:+anchorMs || v186Now()};
+    return p.freeTickets[kind || 'summon'];
+  },
+  setTickets: function(kind, n){
+    var p = v186EnsureP(); if(!p) return null;
+    p.items[v186Key(kind || 'summon')] = Math.max(0, Math.round(+n || 0));
+    try{ v8Save(); v8RenderAll(); }catch(e){}
+    return p.items[v186Key(kind || 'summon')];
+  },
+  setJade: function(n){ var p = v186EnsureP(); if(!p) return 0; p.jade = Math.max(0, Math.round(+n || 0)); try{ v8Save(); v8RenderAll(); }catch(e){} return p.jade; },
+  jade: function(){ var p = v186EnsureP(); return p ? p.jade : 0; },
+  tickets: function(kind){ var p = v186EnsureP(); return p ? p.items[v186Key(kind || 'summon')] : 0; },
+  own: function(id){ var p = v186EnsureP(); return !!(p && p.unlocked && p.unlocked[id]); },
+  shards: function(id){ var p = v186EnsureP(); return p && p.shard ? (+p.shard[id] || 0) : 0; },
+  guar: function(){ var p = v186EnsureP(); return p ? !!p.guaranteedWukongTenUsed : null; },
+  setGuar: function(v){ var p = v186EnsureP(); if(!p) return null; p.guaranteedWukongTenUsed = !!v; return p.guaranteedWukongTenUsed; },
+  sync: function(kind, now){ return v186Sync(kind || 'summon', now); },
+  syncAll: function(save){ return v186SyncAll(!!save); },
+  take: function(kind, n, now){ return v186Take(kind || 'summon', n, now); },
+  pull: function(n, pay){ return v186SummonPull(n, pay); },
+  pullUI: function(n){ return v186SummonPull(n, V186.summonPay); },
+  relicPull: function(n, pay){ return v186RelicFromUI(n); },
+  pay: function(kind, v){ if(kind === 'relic') V186.relicPay = v; else V186.summonPay = v; v186PaintAll(); return V186; },
+  storyReward: v186StoryReward,
+  storyTable: function(){ return V186_STORY_TICKETS; },
+  storyTotals: function(){
+    var s = 0, r = 0, ch, d;
+    for(ch = 1; ch <= 10; ch++) for(d = 1; d <= 15; d++){
+      var rw = v186StoryReward(ch, d); if(!rw) continue; s += rw.summon; r += rw.relic;
+    }
+    return {summon:s, relic:r};
+  },
+  storyDoor: function(ch, door){ return v186StoryDoor(ch, door); },
+  towerReward: v186TowerReward,
+  towerFloor: function(f){ return v186TowerFloor(f); },
+  claims: function(){ var p = v186EnsureP(); return p ? p.ticketRewardClaims : {}; },
+  migrate: function(save){ return v186MigrateClaims(save !== false); },
+  sanitizeRound: function(){
+    var p = v186EnsureP(); if(!p) return null;
+    var raw = JSON.parse(JSON.stringify(p));
+    P = v8Sanitize(raw);
+    v186EnsureP(P);
+    try{ v8Save(); }catch(e){}
+    return P;
+  },
+  reload: function(){ try{ P = v8Load(); }catch(e){} return P; },
+  pending: function(){ var p = v186EnsureP(); return p ? p.pendingPull : null; },
+  markSeen: v186MarkPullSeen,
+  restorePending: v186RestorePending,
+  skipFx: function(){ try{ if(typeof v13FxEnd === 'function' && PULL_LOCK) v13FxEnd(); }catch(e){} try{ if(typeof RLFX_ON !== 'undefined' && RLFX_ON) v185RelicFxClose(); }catch(e){} return true; },
+  paint: v186PaintAll,
+  reset: function(){
+    P = v8Default();
+    V8_LASTPULL = null;
+    v186EnsureP(P);
+    try{ v8Save(); v8RenderAll(); }catch(e){}
+    try{ v186SyncAll(1); v186PaintAll(); }catch(e){}
+    return true;
+  },
+  debugStoryClear: function(ch, door){
+    /* 실제 클리어 경로(v8RunDoorClear 래퍼)를 태우는 시뮬레이션 — 저장 세이브는 테스트 계정만 */
+    try{
+      if(P){ P.chapter = ch; }
+      if(typeof v16StashChapter === 'function') v16StashChapter();
+      if(typeof v16LoadChapterProgress === 'function') v16LoadChapterProgress(ch);
+      if(typeof v16ApplyChapter === 'function') v16ApplyChapter(ch);
+      if(G){ G.mode = 'story'; G.stage = door; }
+      var r = v8RunDoorClear();
+      return {granted:!!r, tickets:{summon:v186EnsureP().items.summonTicket, relic:v186EnsureP().items.relicTicket}, claims:v186EnsureP().ticketRewardClaims};
+    }catch(e){ return {err:String(e)}; }
+  },
+  debugFloorClear: function(f){
+    try{
+      if(!G || !G.run){
+        if(typeof v18StartInfinite === 'function') v18StartInfinite();
+      }
+      if(G){ G.mode = 'infinite'; G.stage = f; if(G.run){ G.run.inf = true; } }
+      v18InfFloorClear();
+      return {summon:v186EnsureP().items.summonTicket, relic:v186EnsureP().items.relicTicket,
+              highest:v186EnsureP().infHighestCleared, claims:v186EnsureP().ticketRewardClaims};
+    }catch(e){ return {err:String(e)}; }
+  },
+  debugFloorLose: function(f){
+    try{
+      if(!G || !G.run){ if(typeof v18StartInfinite === 'function') v18StartInfinite(); }
+      if(G){ G.mode = 'infinite'; G.stage = f; if(G.run) G.run.inf = true; }
+      var res = v18InfSettle();
+      return {settled:!!res, summon:v186EnsureP().items.summonTicket, relic:v186EnsureP().items.relicTicket,
+              highest:v186EnsureP().infHighestCleared};
+    }catch(e){ return {err:String(e)}; }
+  },
+  errors: function(){ return window.__V186_ERR__ || []; },
+  toLobby: function(tab){
+    try{ if(typeof closeAugList === 'function') closeAugList(); }catch(e){}
+    try{ if(typeof v8HidePull === 'function') v8HidePull(); }catch(e){}
+    try{ if(typeof v8HideClear === 'function') v8HideClear(); }catch(e){}
+    try{ ['augment','pullres','defeat','v13detail','v13rate','v182exitbox','v181set'].forEach(function(id){
+      var e = document.getElementById(id); if(e) e.classList.remove('on');
+    }); }catch(e){}
+    try{ if(G){ G.augOpen = false; G.defeatOpen = false; } }catch(e){}
+    try{ if(typeof v8ToLobby === 'function') v8ToLobby(tab || 'lobby', true); }catch(e){}
+    return true;
+  },
+  rates: function(){ return {summon:PULL_RATE.slice(), relic:PULL_RATE_R.slice(), minTier10:PULL_MIN_TIER10, cost1:PULL_COST1, cost10:PULL_COST10}; },
+  dump: function(){ var p = v186EnsureP(); return p ? JSON.parse(JSON.stringify(p)) : null; },
+  oldSave: function(raw){
+    /* 테스트 전용 — 구형 저장을 v8Sanitize 에 그대로 통과시켜 P 로 삼는다 */
+    try{ P = v8Sanitize(raw || {}); v186EnsureP(P); v8Save(); v8RenderAll(); }catch(e){ return {err:String(e)}; }
+    return {tickets:{summon:v186EnsureP(P).items.summonTicket, relic:v186EnsureP(P).items.relicTicket}, claims:v186EnsureP(P).ticketRewardClaims};
+  },
+  story: function(){ return {migrated:V186.migrated, claims:Object.keys(v186EnsureP().ticketRewardClaims).length}; }
+};
+try{ v186Bind(); }catch(e){}
+try{ if(typeof v18Boot === 'function'){
+  var _v186Boot = v18Boot;
+  v18Boot = function(){ var r = _v186Boot.apply(null, arguments); try{ v186Bind(); v186OnProfile(1); }catch(e){} return r; };
+} }catch(e){}
+try{ if(typeof mmEnter === 'function'){
+  var _v186Enter = mmEnter;
+  mmEnter = function(){ var r = _v186Enter.apply(null, arguments); try{ v186OnProfile(1); }catch(e){} return r; };
+} }catch(e){}
+try{ if(typeof v8Load === 'function'){
+  var _v186Load = v8Load;
+  v8Load = function(){ var r = _v186Load.apply(null, arguments); try{ v186OnProfile(1); }catch(e){} return r; };
+} }catch(e){}
+try{ if(typeof document !== 'undefined' && document.readyState !== 'loading') setTimeout(function(){ try{ v186OnProfile(1); }catch(e){} }, 200); }catch(e){}
+
+
 })();
 
 
@@ -23116,6 +24004,41 @@ boot();
 .v184dstar{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:6px;
   font-size:9.5px;font-weight:900;letter-spacing:-.01em;vertical-align:middle;
   color:#ff3b6b;background:rgba(255,59,107,.14);border:1px solid rgba(255,59,107,.55)}
+</style>
+<style id="v186css">
+/* ============================================================
+   v18.6 — 영수/유물 뽑기권 지갑 · 첫 10연 손오공 확정 · 최초 보상권 배지
+   ============================================================ */
+.v186w{margin:10px 16px 0;padding:8px 10px;border-radius:9px;border:1px solid rgba(150,120,70,.5);
+  background:linear-gradient(180deg,rgba(255,249,234,.96),rgba(243,230,203,.94));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 2px 7px -4px rgba(60,40,15,.45);
+  font-family:var(--kr);color:#3a2c1a}
+#pgRelic .v186w{margin:0}
+.v186w .v186wrow{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;color:#5c4a32}
+.v186w .v186wrow.top{font-family:var(--serif)}
+.v186w .v186wrow.top b{font-size:11.5px;font-weight:900;color:#241a10;letter-spacing:.01em}
+.v186w .v186wrow.top span{margin-left:auto;font-family:var(--mono);font-size:10px;font-weight:900;color:#8a5a1c}
+.v186w .v186wrow.top span.wfull{color:#a8382a}
+.v186w .v186wrow b{font-family:var(--mono);font-size:11px;font-weight:900;color:#1b140d;margin:0 1px}
+.v186w .v186wpay{display:flex;gap:5px;margin-top:6px}
+.v186w .v186wpay button{flex:1;height:24px;border-radius:6px;border:1px solid rgba(120,92,50,.55);
+  background:rgba(255,250,238,.72);font-family:var(--kr);font-size:9.5px;font-weight:900;color:#6b5a42;cursor:pointer}
+.v186w .v186wpay button.on{background:linear-gradient(180deg,#5a3f22,#2a1c0e);color:#ffe9b6;border-color:#8f6a2a}
+.v186w .v186wguar{margin-top:5px;font-size:8.5px;line-height:1.45;font-weight:700;color:#7b5a2a}
+.v186w .v186wguar b{color:#a8382a}
+.v186tk{display:inline-block;margin-left:3px;padding:0 3px;border-radius:4px;
+  font-family:var(--mono);font-size:7px;font-weight:900;line-height:1.5;
+  color:#fff6e2;background:#8a5a1c;vertical-align:2px}
+.v186tk.done{background:#3f7a4a}
+.v186inf{display:none;gap:5px;flex-wrap:wrap;margin:2px 12px 0;padding:6px 8px;border-radius:8px;
+  font-family:var(--kr);background:rgba(255,250,238,.82);border:1px solid rgba(179,154,115,.55)}
+.v186inf em{font-style:normal;font-size:8.5px;font-weight:900;color:#8a6a2e;width:100%;letter-spacing:.02em}
+.v186inf b{display:inline-flex;gap:3px;align-items:center;font-family:var(--mono);font-size:8px;font-weight:900;
+  color:#5c4a32;padding:2px 5px;border-radius:5px;border:1px solid rgba(150,120,70,.45);background:rgba(255,252,244,.7)}
+.v186inf b i{font-style:normal;color:#8a5a1c}
+.v186inf b.done{color:#2f6b3c;border-color:rgba(63,122,74,.5);background:rgba(219,242,222,.6)}
+.v186inf b.done i{color:#2f6b3c}
+.v186inf b.next{border-color:#b8862b;background:rgba(246,201,108,.28);color:#6b4a1c}
 </style>
 </body>
 </html>
