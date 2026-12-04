@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#EDE4D1">
-<title>먹먹모모몽 · v18.1 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환 · 32종 궁극</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
+<title>먹먹모모몽 · v18.2 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환 · 32종 궁극</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
 <style>
 :root{
   --ink:#1b140d; --ink2:#120d08; --paper:#efe6d3; --paper2:#c9bda6;
@@ -2949,6 +2949,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
     <button id="btlSet" aria-label="전투 설정" title="전투 설정">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"></circle><path d="M19.4 13.6a7.6 7.6 0 0 0 0-3.2l1.7-1.3-1.9-3.2-2 .8a7.4 7.4 0 0 0-2.8-1.6L14 3h-4l-.4 2.1a7.4 7.4 0 0 0-2.8 1.6l-2-.8L2.9 9.1l1.7 1.3a7.6 7.6 0 0 0 0 3.2L2.9 14.9l1.9 3.2 2-.8a7.4 7.4 0 0 0 2.8 1.6L10 21h4l.4-2.1a7.4 7.4 0 0 0 2.8-1.6l2 .8 1.9-3.2-1.7-1.3Z"></path></svg>
     </button>
+    <button id="v182exit" aria-label="로비로 나가기" title="전투를 끝내고 로비로 나가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 3.4h3.7a1.6 1.6 0 0 1 1.6 1.6v14a1.6 1.6 0 0 1-1.6 1.6h-3.7"/><path d="M10.2 8.1 6 12l4.2 3.9"/><path d="M6.2 12h8.6"/></svg></button>
     <div id="v181hearts" aria-hidden="true"><span id="lives" aria-label="목숨 3 / 3"><u>목숨</u><b class="on">&#9829;</b><b class="on">&#9829;</b><b class="on">&#9829;</b></span></div>
     <div id="runChip"></div>
     <div id="bossbar"><b>문지기 · —</b><u><i></i></u></div>
@@ -3017,9 +3018,9 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
       <span id="slotsLeft">출전 0/3</span>
     </div>
     <div id="inkbar" class="inkbar" aria-live="polite">
-      <span class="inknow"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4c4.1 4.3 7.2 7.4 7.2 11.3A7.2 7.2 0 0 1 12 20.9a7.2 7.2 0 0 1-7.2-7.2c0-3.9 3.1-7 7.2-11.3Z" fill="#14100b" stroke="#3a2a18" stroke-width="1.1"/><path d="M9.1 12.4c.3-1.7 1.4-3.2 2.6-4.6" fill="none" stroke="#6e6252" stroke-width="1.1" stroke-linecap="round"/><path d="M3.6 21.1h16.8" stroke="#2a1c10" stroke-width="1.7" stroke-linecap="round"/></svg></i><u>먹물</u><b id="cur">30</b></span>
+      <span class="inknow"><i class="inkic" id="inkIconBox"></i><u>먹물</u><b id="cur">30</b></span>
       <span class="inksep"></span>
-      <span class="inknext"><em>다음</em> +<b id="curNext">0</b></span><span class="inkdet" id="curBreak">(+0 이자 +0 보수)</span>
+      <span class="inknext" aria-label="다음 층 먹물 예상"><span class="ir a"><em>+이자</em><b id="curInt">0</b></span><span class="ir b"><em>+보수</em><b id="curBonus">0</b></span><b id="curNext" class="srnext">0</b></span><span class="inkdet" id="curBreak">(+0 이자 +0 보수)</span>
       <span class="crew" id="inkInf" style="display:none"></span>
     </div>
     <div class="btns">
@@ -3300,7 +3301,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
           <button id="lTest">테스트 +재화</button>
           <button id="lReset" class="ghost">진행 초기화</button>
         </div>
-        <div class="vfoot">MUKMUK MOMOMONG v18.1 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · CC0 SOUND BANK</div>
+        <div class="vfoot">MUKMUK MOMOMONG v18.2 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · CC0 SOUND BANK</div>
       </div>
     </div>
 
@@ -5019,16 +5020,16 @@ function recalc(u){
   var ally = (u.team === 'ally');
   u.aspd = Math.round(role.aspd * 100) / 100;
   if(d.arch === 'rapid') u.aspd = Math.round(u.aspd * 1.25 * 100) / 100;
-  if(ally && augLv('aspd12')) u.aspd = Math.round(u.aspd * (1 + 0.04 * augLv('aspd12')) * 100) / 100;
+  if(ally && augLv('aspd12')) u.aspd = Math.round(u.aspd * (1 + 0.10 * augLv('aspd12')) * 100) / 100;
   var hpm = role.hp * v16RoleHpMul(d.role, d.t);   /* v16.0 — 탱커 튼튼/딜러 물몸 */
-  if(ally && augLv('fronthp') && role.front) hpm *= (1 + 0.06 * augLv('fronthp'));
+  if(ally && augLv('fronthp') && role.front) hpm *= (1 + 0.15 * augLv('fronthp'));
   u.maxHp = Math.round(TIER_HP[d.t] * hpm * sm * lmul * pmul);
   /* DPS(=공격력×공속)가 등급 밴드에 맞도록 공격력을 역산 — 역할별 피해 계수(dmg)를 곱한다 */
   u.atk = Math.round(TIER_DPS[d.t] * sm * lmul * pmul * (role.dmg || 1) / Math.max(0.2, u.aspd) * 10) / 10;
   u.rng = role.rng;
   u.rangeCells = role.rng >= 2.4 ? 3 : 1;          // 육각 칸 단위 사거리(근접 1 · 원거리/술사/힐러 3)
   u.spd = 118 * role.spd * (d.arch === 'charger' ? 1.35 : 1);
-  u.heal = (d.role === 'healer') ? Math.round(u.atk * role.heal * (1 + (ally ? (0.08 * augLv('heal25') + relicSum('healPct') / 100) : 0))) : 0;
+  u.heal = (d.role === 'healer') ? Math.round(u.atk * role.heal * (1 + (ally ? (0.20 * augLv('heal25') + relicSum('healPct') / 100) : 0))) : 0;
   u.grade = d.grade;
   u.arch = d.arch || null;
   u.myth = d.myth || null;
@@ -5667,7 +5668,9 @@ function doAttack(u){
     dmg *= 1.8;
     G.texts.push({x:u.x, y:u.y - unitH(u)*1.05, s:'치명', t:0, life:0.5, col:'#7C48B8', size:9, vy:-26});
   }
-  if(u.team === 'ally' && augLv('rdmg') && (u.def.role === 'archer' || u.def.role === 'mage')) dmg *= (1 + 0.04 * augLv('rdmg'));
+  if(u.team === 'ally' && augLv('rdmg') && (u.def.role === 'archer' || u.def.role === 'mage')) dmg *= (1 + 0.11 * augLv('rdmg'));
+  if(u.team === 'ally' && +u.def.t >= 5 && augLv('mythdmg')) dmg *= (1 + 0.25 * augLv('mythdmg'));      /* v18.2 — 신화 영수 피해 */
+  if(u.team === 'ally' && t.boss && augLv('bossdmg')) dmg *= (1 + 0.20 * augLv('bossdmg'));              /* v18.2 — 층지기 사냥 */
   var shot = (u.def.role === 'ranged' || u.def.role === 'mage' || u.def.role === 'archer' || u.def.role === 'healer');
   if(shot){
     var bow = (u.def.role === 'archer');
@@ -5753,7 +5756,7 @@ function damage(t, dmg, from, opts){
   }
   if(t.arch === 'taunt') dmg = Math.round(dmg * 0.82);                 // 수호형 — 받는 피해 18% 감소
   dmg = Math.round(v14DamageMul(t, dmg));                            // v14.0 — 설계서 패시브(방벽·취약)
-  if(t.team === 'ally' && t.def.role === 'tanker' && augLv('tankdr')) dmg = Math.round(dmg * Math.max(0.55, 1 - 0.03 * augLv('tankdr')));
+  if(t.team === 'ally' && t.def.role === 'tanker' && augLv('tankdr')) dmg = Math.round(dmg * Math.max(0.32, 1 - 0.085 * augLv('tankdr')));
   if(t.team === 'ally' && hasAura(t.team, 'golden')) dmg = Math.round(dmg * 0.88);   // 황룡 오라
   if(t.team === 'ally'){ var _dp = v18DefPct(); if(_dp > 0) dmg = Math.round(dmg * (1 - Math.min(0.6, _dp / 100))); }   /* v18.0 — 유물 방어력 */
   if(t.myth && t.myth !== 'jangseung'){ /* 신화는 기본 맷집 */ }
@@ -5843,7 +5846,7 @@ function killUnit(t, from){
   if(t.team === 'foe'){
     G.kills++;
     G.totalKills++;
-    if(G.phase === 'battle' && !G.gate) earnCur(KILL_DROP);
+    if(G.phase === 'battle' && !G.gate) earnCur((G.mode === 'infinite' ? (window.__V182_INF ? window.__V182_INF.killDrop : 2) : KILL_DROP) + (augLv('killink') || 0));
     G.score += 10 + t.def.t * 6;
     /* v7.6 패시브 — 금두꺼비 재물 / 염라대왕 명부 누적 */
     if(from && from.team === 'ally' && from.myth === 'sansin'){          /* 산신령 — 처치 시 먹물 +5 · 다친 아군 회복 */
@@ -8903,7 +8906,7 @@ function rollFace(){
   var b = null;
   if(augLv('face12')) b = [1, 2];
   else if(augLv('face45')) b = [4, 5];
-  if(b && Math.random() < Math.min(0.62, 0.08 * augLv(b[0] === 1 ? 'face12' : 'face45') + 0.18)) return b[(Math.random() * 2) | 0];
+  if(b && Math.random() < Math.min(0.62, 0.05 * augLv(b[0] === 1 ? 'face12' : 'face45') + 0.18)) return b[(Math.random() * 2) | 0];
   return 1 + ((Math.random() * 6) | 0);
 }
 function rollDice(idxs, cb){
@@ -9549,7 +9552,7 @@ function upCostNow(){
   if(G.lv >= LVL_GAME_MAX) return null;
   var base = UP_BASE[clamp(G.lv, 1, LVL_GAME_MAX - 1)];
   var c = base - (G.upDisc || 0);
-  if(augLv('lv20')) c = Math.round(c * (1 - 0.03 * augLv('lv20')));
+  if(augLv('lv20')) c = Math.round(c * Math.max(0.35, 1 - 0.09 * augLv('lv20')));
   c -= v18RelicLvCost();                     /* v18.0 — 유물 '서책' */
   return Math.max(0, c);
 }
@@ -9577,7 +9580,7 @@ function onDoorEndEconomy(){
     earnCur(it);
     inkGainFloat(it);                        // v10.1 — 문구 없이 먹물 HUD 옆 +N
   }
-  if(augLv('ink6')){ earnCur(2 * augLv('ink6')); }   /* v18.0 — 1회 +2 · 중첩 */
+  if(augLv('ink6')){ earnCur(4 * augLv('ink6')); }   /* v18.2 — 1회 +4 · 중첩 */
   G.upDisc = (G.upDisc || 0) + UP_DISC_PER_DOOR;
   G.freeReroll = augHas('freeroll');
   return {interest:it};
@@ -15154,7 +15157,7 @@ function v16RefreshBoss(){
    H. UI 부팅
    ------------------------------------------------------------ */
 function v16Title(){
-  try{ document.title = '먹먹모모몽 · v18.1 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환/32종 궁극'; }catch(e){}
+  try{ document.title = '먹먹모모몽 · v18.2 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환/32종 궁극'; }catch(e){}
   var f = document.querySelector('#vset .vfoot');
   if(f) f.textContent = 'MUKMUK MOMOMONG v18.1 · 3D ROLE DICE · CC0 SOUND · ID CLOUD SAVE';
 }
@@ -17325,7 +17328,7 @@ function v18DefPct(){ return relicSum('defPct'); }
 function v18CritChance(){ return relicSum('critPct') / 100; }
 function v18AllyCritChance(u){
   var c = v18CritChance();
-  if(u && u.def && u.def.role === 'assassin') c += 0.06 * augLv('crit20');
+  if(u && u.def && u.def.role === 'assassin') c += 0.13 * augLv('crit20');
   return c;
 }
 function v18RelicIntCap(){ return relicSum('intCap'); }
@@ -20021,6 +20024,794 @@ window.__V181__ = {
   }
 };
 
+/* ===== v18.2 patch (module scope) ===== */
+/* V18_2_MARK */
+/* ============================================================
+   v18.2 — 개편 패치 (9항목)
+   1) 전투 중 [로비로 나가기] + 확인창
+   2) 무한의 탑 밸런스 · 먹물 경제 (엔진 시뮬레이터 검증)
+   3) 먹물 옆 예상치 분리 표기 (+이자 N · +보수 M) · 전투 중 고정
+   4) 3합성/신화 퀵 버튼 상향 · 출진 네모 외곽 제거
+   5) 유물 뽑기/구매/장착 즉시 저장(v8Save) + 클라우드(mmPush)
+   6) 증강 대개편 (너프/2~3배 상향/신규 5종)
+   7) 레벨업·리롤·Lv.N 뒤 검은 네모 배경 제거
+   8) 먹물 아이콘 수묵 먹병 (RELIC_IMGS['relic_01'] · window.INK_ICON_IMG 슬롯)
+   9) 공유 랭킹 실제 런 레벨 표시
+   ============================================================ */
+window.INK_ICON_IMG = window.INK_ICON_IMG || '';
+var V182 = {
+  ver: '18.2',
+  inf: {
+    base: 0.53, grow: 1.06, bossEvery: 10,
+    bosses: ['baihu', 'haetae', 'asura', 'yeomra', 'xiangliu'],
+    mobsBase: 3, mobsStep: 8, mobsMax: 7,
+    clearA: 8, clearB: 1.0,      /* 층 클리어 보수 = 8 + 1.0 × 층 */
+    killDrop: 2,                 /* 무한 모드 처치 1당 먹물 */
+    intRate: 0.08, intInkCap: 260, intCapBase: 12
+  },
+  inkIcon: '',
+  saveLog: []
+};
+function v182El(id){ return document.getElementById(id); }
+function v182R(n){ return Math.round(+n || 0); }
+
+/* ---------------- 2. 무한의 탑 — 난이도 커브 · 먹물 경제 ---------------- */
+function v182InfMobs(f){ return Math.min(V182.inf.mobsMax, V182.inf.mobsBase + Math.floor((Math.max(1, f) - 1) / V182.inf.mobsStep)); }
+function v182InfDef(f){
+  f = clampN(f, 1, INF_MAX);
+  var mobs = v182InfMobs(f);
+  var t = infLowTier(f);
+  var ids = ['rat','rabbit','sheep','chicken','dog','pig','ox','tiger','imoogi','snake','horse','monkey','taotie','qiongqi','taowu','hundun','gumiho','xiangliu','wukong','asura','yeomra','haetae'];
+  var pool = [], i;
+  for(i = 0; i < ids.length; i++){ var fd = v16FoeSafe(ids[i]); if(fd && +fd.t <= t + 1 && +fd.t >= Math.max(1, t - 1)) pool.push(ids[i]); }
+  if(!pool.length) pool = ['rat', 'dog', 'pig', 'sheep'];
+  var arr = [];
+  for(i = 0; i < mobs; i++) arr.push(pool[(i * 3 + f) % pool.length]);
+  var def = {n:'무한의 탑 ' + f + '층', mobs:arr, mul:V182.inf.base * Math.pow(V182.inf.grow, f - 1), star:1};
+  if(f % V182.inf.bossEvery === 0){
+    if(arr.length > 3) arr.length = Math.max(3, arr.length - 2);   /* v18.2 — 층지기 층은 잡몹 2기 감소 */
+    var bosses = V182.inf.bosses;
+    def.boss = bosses[(f / V182.inf.bossEvery - 1) % bosses.length];
+    def.bossName = '층지기';
+    def.bossHp = 1.70 + Math.min(1.30, f / 60);
+    def.bossAtk = 1.05 + Math.min(0.55, f / 90);
+  }
+  return def;
+}
+infStageDef = v182InfDef;
+function v182InfInk(f){ return Math.round(V182.inf.clearA + V182.inf.clearB * Math.max(1, f)); }
+/* 다음 층 클리어 보수 예상치 — 전투 중에도 같은 값(고정 계산식) */
+function v182BonusPreview(){
+  if(!G) return 0;
+  if(G.mode === 'infinite') return v182InfInk(G.stage);
+  return Math.round((STAGE_BONUS_MIN + STAGE_BONUS_MAX) / 2);
+}
+/* 이자 — 무한 모드는 보유 먹물 8% · 상한은 intCapNow() */
+var _v182InterestNow = interestNow;
+interestNow = function(){
+  if(!G) return 0;
+  if(G.mode !== 'infinite') return _v182InterestNow.apply(null, arguments);
+  return Math.min(intCapNow(), Math.floor(Math.min(G.cur, V182.inf.intInkCap) * V182.inf.intRate));
+};
+/* 무한 모드 이자 상한 기본값 12 (스토리 5 유지) */
+var _v182IntCapNow = intCapNow;
+intCapNow = function(){
+  var cap = _v182IntCapNow.apply(null, arguments);
+  if(G && G.mode === 'infinite') cap = Math.max(cap, V182.inf.intCapBase + augLv('int2') * 2 + v18RelicIntCap());
+  return cap;
+};
+v18InfFloorClear = function(){
+  if(!G || !G.run) return;
+  var r = G.run, f = G.stage;
+  r.doorDone = true; r.door = f;
+  if(r.cleared.indexOf(f) < 0) r.cleared.push(f);
+  var ink = v182InfInk(f);
+  gainInk(ink, true);
+  r.gold += 20 + 10 * f;
+  r.jade += 4 + 2 * f;
+  if(f > (P.infBest || 0)) P.infBest = f;
+  if(f > (r.top || 0)) r.top = f;
+  /* 신규 증강 — 탑 등반 시너지: 층 클리어마다 아군 전체 회복 */
+  var tl = augLv('towerdr');
+  if(tl){
+    var pct = 0.10 * tl;
+    for(var i = 0; i < G.units.length; i++){
+      var u = G.units[i];
+      if(!u || u.team !== 'ally' || u.state === 'dead') continue;
+      u.hp = Math.min(u.maxHp, Math.round(u.hp + u.maxHp * pct));
+    }
+  }
+  v8SaveLive();
+  lbPush();
+  v8RunChip();
+  v18RenderInf();
+  return {gold:0, jade:0, ink:ink};
+};
+
+/* 무한 모드 층 클리어 — 스토리 보수(55~70)를 끄고 v182InfInk 만 지급한다 */
+var _v182StageClear = stageClear;
+stageClear = function(){
+  if(G && G.mode === 'infinite'){
+    var a = STAGE_BONUS_MIN, b = STAGE_BONUS_MAX;
+    STAGE_BONUS_MIN = 0; STAGE_BONUS_MAX = 0;
+    var r = _v182StageClear.apply(null, arguments);
+    STAGE_BONUS_MIN = a; STAGE_BONUS_MAX = b;
+    return r;
+  }
+  return _v182StageClear.apply(null, arguments);
+};
+
+/* ---------------- 3. 먹물 HUD — +이자 / +보수 분리 ---------------- */
+var _v182HudInk = v18HudInk;
+v18HudInk = function(){
+  var r = _v182HudInk.apply(null, arguments);
+  try{
+    if(!G) return r;
+    var it = interestNow(), bn = v182BonusPreview();
+    var ib = v182El('curInt'), bb = v182El('curBonus'), nb = v182El('curNext');
+    if(ib && ib.textContent !== String(it)) ib.textContent = it;
+    if(bb && bb.textContent !== String(bn)) bb.textContent = bn;
+    if(nb) nb.textContent = String(G.cur + it + bn);
+    var kn = document.querySelector('#inkbar .inknow');
+    if(kn){
+      var tt = '보유 ' + G.cur + ' · 다음 층 +이자 ' + it + ' · +보수 ' + bn;
+      if(kn.getAttribute('title') !== tt) kn.setAttribute('title', tt);
+    }
+  }catch(e){}
+  return r;
+};
+
+/* ---------------- 하트(목숨) — 모모몽 우측 하단 · 유물 2슬롯 아래 ---------------- */
+v181PlaceHearts = function(){
+  var hb = v182El('v181hearts');
+  if(!hb) return;
+  try{
+    var stage = v182El('stage');
+    if(!stage) return;
+    var sr = stage.getBoundingClientRect();
+    var w = hb.offsetWidth || 54, h = hb.offsetHeight || 22;
+    var x = 0, y = 0, placed = false;
+    var row = document.querySelector('#v18R .relrow');
+    if(row){
+      var rr = row.getBoundingClientRect();
+      x = (rr.right - sr.left) - w;
+      y = (rr.bottom - sr.top) + 5;
+      placed = true;
+    }
+    if(!placed){
+      if(typeof L === 'undefined' || !L || !L.sumY) return;
+      x = L.sumX + 55;
+      y = L.sumY - Math.round((L.sumH || 60) * 0.12);
+    }
+    /* 신화 퀵 버튼이 떠 있으면 그 아래로 (겹침 방지) */
+    var mp = v182El('mythpop');
+    if(mp && mp.offsetWidth && mp.offsetHeight){
+      var mr = mp.getBoundingClientRect();
+      var mx = (mr.left - sr.left), my = (mr.top - sr.top), mw = mr.width, mh = mr.height;
+      if(x < mx + mw && x + w > mx && y < my + mh && y + h > my) y = my + mh + 4;
+    }
+    var maxX = sr.width - w - 4, maxY = sr.height - h - 4;
+    if(x > maxX) x = maxX;
+    if(x < 4) x = 4;
+    if(y > maxY) y = maxY;
+    if(y < 4) y = 4;
+    hb.style.left = Math.round(x) + 'px';
+    hb.style.top = Math.round(y) + 'px';
+  }catch(e){}
+};
+var _v182RenderMythPop = renderMythPop;
+renderMythPop = function(){
+  var r = _v182RenderMythPop.apply(null, arguments);
+  try{ v181PlaceHearts(); }catch(e){}
+  return r;
+};
+try{ v181SyncHud(); }catch(e){}
+
+/* ---------------- 5. 유물 즉시 저장 (v8Save + 클라우드 mmPush) ---------------- */
+function v182SaveNow(tag){
+  var ok = false;
+  try{ v8Save(); ok = true; }catch(e){}
+  var cloud = false;
+  try{
+    if(typeof MM_USER !== 'undefined' && MM_USER){ mmPush(); cloud = true; }
+  }catch(e){}
+  V182.saveLog.push({tag:tag || '', at:Date.now(), save:ok, cloud:cloud});
+  if(V182.saveLog.length > 80) V182.saveLog.shift();
+  window.__V182_SAVE = (window.__V182_SAVE || 0) + 1;
+  if(cloud) window.__V182_CLOUD = (window.__V182_CLOUD || 0) + 1;
+  return ok && cloud;
+}
+var _v182Pull = v18RelicPull;
+v18RelicPull = function(){
+  var r = _v182Pull.apply(null, arguments);
+  if(r) v182SaveNow('relicPull');
+  return r;
+};
+var _v182Grant = v18RelicGrant;
+v18RelicGrant = function(){
+  var r = _v182Grant.apply(null, arguments);
+  if(r) v182SaveNow('relicGrant');
+  return r;
+};
+var _v182Equip = v18RelicEquipToggle;
+v18RelicEquipToggle = function(){
+  var r = _v182Equip.apply(null, arguments);
+  if(r) v182SaveNow('relicEquip');
+  return r;
+};
+var _v182BuyRelic = v18ShopBuyRelic;
+v18ShopBuyRelic = function(){
+  var r = _v182BuyRelic.apply(null, arguments);
+  if(r) v182SaveNow('relicBuy');
+  return r;
+};
+var _v182BuyItem = v18ShopBuyItem;
+v18ShopBuyItem = function(){
+  var r = _v182BuyItem.apply(null, arguments);
+  if(r) v182SaveNow('shopItem');
+  return r;
+};
+var _v182UseTicket = v18UseSummonTicket;
+v18UseSummonTicket = function(){
+  var r = _v182UseTicket.apply(null, arguments);
+  if(r) v182SaveNow('summonTicket');
+  return r;
+};
+
+/* ---------------- 1. 전투 중 [로비로 나가기] ---------------- */
+function v182ExitOpen(on){
+  var el = v182El('v182exitbox');
+  if(!el) return false;
+  if(on){ el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); }
+  else{ el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); }
+  return el.classList.contains('on');
+}
+function v182LeaveRun(){
+  var r = null;
+  try{ r = (G && G.run) || null; }catch(e){}
+  var inf = false;
+  try{ inf = v181InfRun(); }catch(e){}
+  if(G){
+    G.defeatOpen = false; G.gate = 0; G.augOpen = false; G.phase = 'prep';
+    if(G.run){ G.run.on = false; G.run.ended = true; G.run.left = true; }
+    G.run = null;
+    G.mode = 'story';
+    G.stage = 1; G.cycle = 1; G.chapter = (P && P.chapter) || 1;
+  }
+  try{ if(P){ P.live = null; } }catch(e){}
+  try{ v8Save(); }catch(e){}
+  try{ v182SaveNow('runExit'); }catch(e){}
+  var aug = v182El('augment'); if(aug) aug.classList.remove('on');
+  var df = v182El('defeat'); if(df) df.classList.remove('on');
+  var cls = v182El('clear'); if(cls) cls.classList.remove('on');
+  try{ SND.bgm('lobby'); }catch(e){}
+  try{ v8ToLobby('lobby', true); }catch(e){ }
+  try{ resize(); refreshUI(); }catch(e){}
+  try{ v8Toast(inf ? '무한의 탑에서 나왔다 · 로비로 복귀' : '전투를 나왔다 · 로비로 복귀', 'gold'); }catch(e){}
+  return true;
+}
+function v182ExitAsk(){
+  try{ v181SetOpen(false); }catch(e){}
+  return v182ExitOpen(true);
+}
+function v182BindExit(){
+  var top = v182El('v182exit'), setx = v182El('v182setExit');
+  var yes = v182El('v182exYes'), no = v182El('v182exNo'), sc = v182El('v182exSc');
+  if(top && !top.__v182){ top.__v182 = 1; top.addEventListener('click', function(ev){ if(ev && ev.preventDefault) ev.preventDefault(); v182ExitAsk(); }); }
+  if(setx && !setx.__v182){ setx.__v182 = 1; setx.addEventListener('click', function(ev){ if(ev && ev.preventDefault) ev.preventDefault(); v182ExitAsk(); }); }
+  if(yes && !yes.__v182){ yes.__v182 = 1; yes.addEventListener('click', function(){ v182ExitOpen(false); v182LeaveRun(); }); }
+  if(no && !no.__v182){ no.__v182 = 1; no.addEventListener('click', function(){ v182ExitOpen(false); }); }
+  if(sc && !sc.__v182){ sc.__v182 = 1; sc.addEventListener('click', function(){ v182ExitOpen(false); }); }
+}
+
+/* ---------------- 6. 증강 대개편 ---------------- */
+/* 너프 — 1주사위(1·2눈·4·5눈) 8% → 5% : 엔진 계수 패치(aug 8면)에서 처리 */
+/* 2~3배 상향 — 엔진 계수 패치 */
+var AUG_BUFF = {
+  int2:   {per:'이자 상한 +2',            desc:'층마다 받는 이자 상한이 +2 늘어난다'},
+  ink6:   {per:'층 클리어 먹물 +4',        desc:'층을 하나 끝낼 때마다 먹물 +4 를 더 받는다'},
+  lv20:   {per:'레벨업 비용 -9%',          desc:'모든 레벨업 비용이 9% 싸진다'},
+  aspd12: {per:'아군 공속 +10%',           desc:'아군 전원의 공격속도가 10% 빨라진다'},
+  heal25: {per:'힐러 치유량 +20%',          desc:'힐러 역할군의 치유량이 20% 늘어난다'},
+  crit20: {per:'암살자 치명타 +13%',        desc:'암살자 평타가 1.8배 치명타로 들어갈 확률이 크게 오른다'},
+  fronthp:{per:'전열 체력 +15%',           desc:'탱커·전사·암살자(전열)의 최대 체력이 크게 늘어난다'},
+  tankdr: {per:'탱커 피해 -8.5%',          desc:'탱커가 받는 피해가 크게 줄어든다'},
+  rdmg:   {per:'원딜·마법 피해 +11%',       desc:'원거리·마법사 역할군의 피해가 크게 늘어난다'},
+  face12: {per:'1·2눈 확률 +5%',           desc:'리롤·소환 시 1·2눈(힐러·탱커)이 나올 확률이 오른다'},
+  face45: {per:'4·5눈 확률 +5%',           desc:'리롤·소환 시 4·5눈(암살자·원딜)이 나올 확률이 오른다'},
+  freeroll:{per:'무료 리롤 +1',            desc:'층이 바뀔 때마다 무료 리롤이 한 번 더 생긴다'}
+};
+var AUG_NEW = [
+  {id:'mythdmg',    short:'신화피해', kind:'전투', icon:'神', col:'#B7332A', name:'신화 영수 피해',
+   per:'신화 피해 +25%',      desc:'신화 등급 영수의 모든 피해가 25% 늘어난다'},
+  {id:'mythrefund', short:'신화환급', kind:'경제', icon:'返', col:'#2E8B57', name:'신화 소환 페이백',
+   per:'신화 소환 시 먹물 +10', desc:'신화를 조합할 때마다 먹물 10 을 돌려받는다'},
+  {id:'towerdr',    short:'탑회복',   kind:'전투', icon:'塔', col:'#2858A8', name:'탑 등반 회복',
+   per:'층 클리어 체력 +10%', desc:'층을 하나 끝낼 때마다 아군 전원이 최대 체력의 10%를 회복한다'},
+  {id:'bossdmg',    short:'층지기',   kind:'전투', icon:'擊', col:'#C0392B', name:'층지기 사냥',
+   per:'층지기 피해 +20%',    desc:'층지기(보스)에게 주는 피해가 20% 늘어난다'},
+  {id:'killink',    short:'처치먹물', kind:'경제', icon:'獲', col:'#5D4A33', name:'처치 먹물',
+   per:'적 처치 먹물 +1',     desc:'적을 하나 처치할 때마다 먹물을 1 더 얻는다'}
+];
+(function(){
+  for(var i = 0; i < AUGS_V18.length; i++){
+    var a = AUGS_V18[i], b = AUG_BUFF[a.id];
+    if(b){ a.per = b.per; a.desc = b.desc; }
+  }
+  for(var k = 0; k < AUG_NEW.length; k++){
+    var n = AUG_NEW[k], has = false;
+    for(var j = 0; j < AUGS_V18.length; j++) if(AUGS_V18[j].id === n.id) has = true;
+    if(!has) AUGS_V18.push(n);
+  }
+})();
+function augDef3(id){
+  for(var i = 0; i < AUGS_V18.length; i++) if(AUGS_V18[i].id === id) return AUGS_V18[i];
+  return null;
+}
+/* 신화 소환 먹물 페이백 */
+var _v182DoRecipe = doRecipe;
+doRecipe = function(rec){
+  var ok = _v182DoRecipe.apply(null, arguments);
+  if(ok){
+    var lv = augLv('mythrefund');
+    if(lv){
+      var back = 8 + 2 * (lv - 1);
+      gainInk(back, false);
+    }
+  }
+  return ok;
+};
+
+/* ---------------- 8. 먹물 아이콘 — 수묵 먹병 ---------------- */
+function v182InkSvg(){
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'
+    + '<path d="M9.7 2.4h4.6l-.45 2.05c-.09.44.06.86.42 1.13l1.5 1.1c.68.5 1.08 1.29 1.08 2.13v9.3c0 1.5-1.22 2.72-2.72 2.72H9.87a2.72 2.72 0 0 1-2.72-2.72v-9.3c0-.84.4-1.63 1.08-2.13l1.5-1.1c.36-.27.51-.69.42-1.13L9.7 2.4Z" fill="#15100a" stroke="#2c1d11" stroke-width="1.05" stroke-linejoin="round"/>'
+    + '<path d="M8.3 9.9c1.95-.72 5.65-.72 7.6 0" fill="none" stroke="#8a7a62" stroke-width=".95" stroke-linecap="round" opacity=".85"/>'
+    + '<path d="M8.5 12.6c1.6-.5 5.4-.5 7 0" fill="none" stroke="#4d4236" stroke-width=".85" stroke-linecap="round" opacity=".75"/>'
+    + '<path d="M9.2 3.1c.55 1.1.35 2.05-.3 2.8" fill="none" stroke="#9c8b6f" stroke-width=".8" stroke-linecap="round" opacity=".7"/>'
+    + '<path d="M12 17.3c-.95-1.35-2.1-2.6-2.1-.55 0 1.25 1 2.2 2.1 2.2s2.1-.95 2.1-2.2c0-2.05-1.15-.8-2.1.55Z" fill="#0b0704"/>'
+    + '</svg>';
+}
+function v182InkIcon(force){
+  var box = v182El('inkIconBox');
+  if(!box) return false;
+  var src = '';
+  try{
+    if(window.INK_ICON_IMG) src = window.INK_ICON_IMG;
+    else if(window.RELIC_IMGS && window.RELIC_IMGS['relic_01']) src = window.RELIC_IMGS['relic_01'];
+  }catch(e){}
+  var sig = src ? ('img:' + src.length) : 'svg';
+  if(!force && box.getAttribute('data-sig') === sig) return false;
+  box.setAttribute('data-sig', sig);
+  if(src){
+    box.innerHTML = '<img alt="" src="' + src + '">';
+    box.className = 'inkic hasimg';
+  }else{
+    box.innerHTML = v182InkSvg();
+    box.className = 'inkic';
+  }
+  V182.inkIcon = window.INK_ICON_IMG ? 'custom' : (src ? 'relic_01' : 'svg');
+  return true;
+}
+
+/* ---------------- 9. 랭킹 — 실제 런 레벨 ---------------- */
+var _v182LbMe = lbMe;
+lbMe = function(){
+  var m = _v182LbMe.apply(null, arguments);
+  try{
+    var runLv = (G && G.lv) ? (+G.lv | 0) : 0;
+    if(runLv){ m.runLevel = runLv; if(runLv > (+m.level || 1)) m.level = runLv; }
+  }catch(e){}
+  return m;
+};
+v18RenderBoard = function(list){
+  var box = v182El('v18lbRows'), note = v182El('v18lbNote');
+  if(!box) return;
+  var me = lbMe();
+  var rows = list || lbMerge((lbLocal().scores || []), me);
+  if(!rows.length) rows = [me];
+  var h = '';
+  for(var i = 0; i < Math.min(50, rows.length); i++){
+    var r = rows[i], isMe = String(r.id).toLowerCase() === me.id.toLowerCase();
+    var lv = (+r.runLevel || +r.level || 1);
+    h += '<div class="row' + (isMe ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span>'
+      + '<span class="nm">' + String(r.id).replace(/[<>&]/g, '') + '</span>'
+      + '<span class="fl">' + (+r.bestFloor || 0) + '층</span>'
+      + '<span class="lv">Lv.' + lv + '</span></div>';
+  }
+  box.innerHTML = h;
+  if(note){
+    if(LB_STATE.online) note.innerHTML = '공유 랭킹 <b>' + rows.length + '</b>명 · 최고 <b>' + (+rows[0].bestFloor || 0) + '층</b>';
+    else note.innerHTML = '오프라인 · 이 기기에 저장된 기록만 표시한다 (온라인이 되면 자동으로 합쳐진다)';
+  }
+};
+
+/* ---------------- 엔진 시뮬레이터 (일반 vs 이자 극한) ---------------- */
+function v182PickAug(pref){
+  if(!G || !G.augOpen) return false;
+  var pick = G.augOffer && G.augOffer.length ? G.augOffer : null;
+  var id = null;
+  if(pref){
+    for(var i = 0; i < pick.length; i++){ if(pref.indexOf(pick[i].id) >= 0){ id = pick[i].id; break; } }
+  }
+  if(!id) id = pick ? pick[(Math.random() * pick.length) | 0].id : null;
+  if(!id) return false;
+  return pickAugment(id);
+}
+/* 가장 가까운 신화 레시피의 재료만 남긴다 (나머지는 판매) */
+function v182KeepIds(){
+  var best = null, bestGot = -1, r, i;
+  var m = {};
+  for(r = 0; r < RECIPES.length; r++){
+    var st = recipeState(RECIPES[r]);
+    if(st.locked) continue;
+    if(st.ok) return null;
+    var got = 0;
+    for(i = 0; i < st.rows.length; i++) if(st.rows[i].have) got++;
+    if(got > bestGot){ bestGot = got; best = RECIPES[r]; }
+  }
+  if(best) for(i = 0; i < best.need.length; i++) m[best.need[i][0]] = 1;
+  return m;
+}
+function v182HasOther(u){
+  for(var i = 0; i < G.units.length; i++){
+    var v = G.units[i];
+    if(v !== u && v.team === 'ally' && v.def.id === u.def.id) return true;
+  }
+  return false;
+}
+function v182ReadyRecipe(){
+  for(var i = 0; i < RECIPES.length; i++){
+    var st = recipeState(RECIPES[i]);
+    if(!st.locked && st.ok) return RECIPES[i];
+  }
+  return null;
+}
+function v182Prep(bank, maxSteps){
+  var acts = {summon:0, merge:0, lv:0, recipe:0, sell:0, aug:0};
+  var steps = 0;
+  while(steps++ < (maxSteps || 220)){
+    if(G.augOpen){ v182PickAug(['mythdmg', 'bossdmg', 'aspd12', 'rdmg', 'fronthp', 'towerdr', 'mythrefund']); acts.aug++; continue; }
+    var rec = v182ReadyRecipe();
+    if(rec && doRecipe(rec)){ acts.recipe++; continue; }
+    /* 대기석 → 전장 배치 */
+    if(boardCount() < crewCap()){
+      var b0 = null, bu = benchUnits();
+      for(var b = 0; b < bu.length; b++){ if(!b0 || bu[b].def.t > b0.def.t || (bu[b].def.t === b0.def.t && bu[b].star > b0.star)) b0 = bu[b]; }
+      if(b0){
+        var spot = freeAllyCell(false);
+        if(spot && deployFromBench(b0, spot.c, spot.r)){ acts.deploy = (acts.deploy || 0) + 1; continue; }
+      }
+    }
+    /* 3합성 — 자리도 비우고 화력도 올린다 */
+    var merged = false;
+    for(var i = 0; i < G.units.length; i++){
+      var u = G.units[i];
+      if(u.team !== 'ally' || !canMerge3(u)) continue;
+      merge3(u); acts.merge++; merged = true; break;
+    }
+    if(merged) continue;
+    /* 전장이 비었으면 자금 관리 없이 소환부터 */
+    var needUnits = boardCount() < crewCap();
+    var keep = needUnits ? 0 : bank;
+    if((G.cur - DRAW_COST) >= keep && canAcceptUnit() && benchUnits().length < (BENCH_N - 2)){
+      if(window.__V18__.simSummon()){ acts.summon++; continue; }
+    }
+    if(boardCount() >= crewCap() && G.lv < LVL_GAME_MAX){
+      var lc = upCostNow();
+      if(lc != null && (G.cur - lc) >= keep){ if(doLevelUp()){ acts.lv++; continue; } }
+    }
+    /* 강화 — 남는 먹물의 주된 소비처 (신화·고등급 우선) */
+    var upT = null, upC = null;
+    for(var q = 0; q < G.units.length; q++){
+      var qu = G.units[q];
+      if(qu.team !== 'ally' || !qu.cell) continue;
+      var qc = upgradeCostOf(qu);
+      if(!qc || (G.cur - qc.val) < keep) continue;
+      if(!upT || qu.def.t > upT.def.t || (qu.def.t === upT.def.t && (qu.lvl || 1) < (upT.lvl || 1))){ upT = qu; upC = qc; }
+    }
+    if(upT && doUpgrade(upT)){ acts.up = (acts.up || 0) + 1; continue; }
+    /* 자리가 없고 합성도 불가 — 가장 약한 대기석 유닛 정리 */
+    if(!canAcceptUnit() && benchUnits().length >= BENCH_N){
+      var victim = null, keepM2 = v182KeepIds();
+      for(var v = 0; v < G.units.length; v++){
+        var vu = G.units[v];
+        if(vu.team !== 'ally' || vu.cell) continue;
+        if(keepM2 && keepM2[vu.def.id] && !v182HasOther(vu)) continue;
+        if(!victim || vu.def.t < victim.def.t) victim = vu;
+      }
+      if(victim){ sellUnit(victim); acts.sell++; continue; }
+    }
+    break;
+  }
+  return acts;
+}
+function v182MythCount(){
+  var n = 0;
+  for(var i = 0; G && i < G.units.length; i++){ var u = G.units[i]; if(u && u.team === 'ally' && +u.def.t >= 5) n++; }
+  return n;
+}
+function v182SimRun(opts){
+  opts = opts || {};
+  var policy = opts.policy || 'normal';
+  var floors = opts.floors || 60;
+  var bankF = (policy === 'greed') ? function(f){ return Math.min(220, 12 * f); } : function(){ return 0; };
+  var res = {policy:policy, floors:[], mythsAt:[], end:null, inkIn:0, inkSpent:0};
+  V182.income = {earn:0, gain:0};
+  try{ if(P) P.live = null; }catch(e){}
+  if(opts.unlockMyths !== false){
+    try{ for(var um = 0; um < RECIPES.length; um++) P.unlocked[RECIPES[um].id] = 1; }catch(e){}
+  }
+  if(!v18StartInfinite()) return res;
+  if(G){ G.defeatOpen = false; G.augOpen = false; }
+  var dfe = v182El('defeat'); if(dfe) dfe.classList.remove('on');
+  var clr = v182El('clear'); if(clr) clr.classList.remove('on');
+  var guard = 0;
+  while((G.stage <= floors) && guard++ < 400){
+    if(!G || G.defeatOpen || (G.run && G.run.ended)) break;
+    if(G.augOpen){ v182PickAug(['mythdmg', 'bossdmg', 'aspd12', 'rdmg', 'fronthp', 'towerdr', 'mythrefund']); continue; }
+    var ink0 = G.cur;
+    var acts = v182Prep(bankF(G.stage), 220);
+    res.acts = res.acts || {summon:0, merge:0, lv:0, recipe:0, sell:0, up:0, deploy:0};
+    for(var ak in acts) res.acts[ak] = (res.acts[ak] || 0) + (acts[ak] || 0);
+    var rec = {floor:G.stage, inkBefore:G.cur, ink0:ink0, lv:G.lv, units:G.units.length,
+               myth:v182MythCount(), mul:+stageDef(G.stage).mul.toFixed(2), foes:0};
+    if(!beginBattle()){ res.noBattle = (res.noBattle || 0) + 1; break; }
+    rec.foes = G.enemies.length;
+    var t = 0;
+    while(G.phase === 'battle' && t++ < 1600) update(1 / 30);
+    var g2 = 0;
+    while(G.gate > 0 && g2++ < 400) update(1 / 30);
+    rec.secs = +(t / 30).toFixed(1);
+    rec.win = (G.stage > rec.floor);
+    rec.inkAfter = G.cur;
+    rec.lives = G.lives;
+    res.floors.push(rec);
+    if(opts.lives) G.lives = Math.max(G.lives, opts.lives);   /* 경제 측정용 — 층 재도전 가정 */
+    res.mythsAt.push({floor:rec.floor, myth:rec.myth});
+    if(!rec.win){
+      res.retries = (res.retries || 0) + 1;
+      res.streak = (res.streak || 0) + 1;
+      if(!res.wall) res.wall = rec.floor;
+      if(opts.maxRetries && res.streak >= opts.maxRetries){
+        res.streak = 0;
+        res.skipped = (res.skipped || 0) + 1;
+        v18InfNextFloor();                                   /* 재도전 한도 초과 → 다음 층 진행(가정) */
+        if(G.lives <= 0) G.lives = LIVES_MAX;
+      }
+    }else{
+      res.streak = 0;
+    }
+    if(G.defeatOpen) G.defeatOpen = false;
+    if(G.run && G.run.ended) break;
+    if(!opts.lives && G.lives <= 0) break;
+  }
+  res.end = {floor:G ? G.stage : 0, lives:G ? G.lives : 0, lv:G ? G.lv : 0,
+             ink:G ? G.cur : 0, myth:v182MythCount(), units:G ? G.units.length : 0,
+             best:(P && P.infBest) || 0, defeat:!!(G && G.defeatOpen)};
+  var maxF = 0;
+  for(var k = 0; k < res.floors.length; k++) if(res.floors[k].win && res.floors[k].floor > maxF) maxF = res.floors[k].floor;
+  res.maxFloor = maxF;
+  res.finalMyth = res.end.myth;
+  res.income = {earn:V182.income.earn, gain:V182.income.gain, total:V182.income.earn + V182.income.gain};
+  res.interestSum = 0;
+  res.clearSum = 0;
+  for(var q = 0; q < res.floors.length; q++){
+    res.clearSum += v182InfInk(res.floors[q].floor);
+  }
+  return res;
+}
+
+/* 풀 신화 팀 구성 · 층 전투 프로브 (밸런스 실측) */
+function v182BuildMythTeam(){
+  var made = 0;
+  for(var i = 0; i < RECIPES.length && made < 10; i++){
+    var rec = RECIPES[i], need = rec.need, okAll = true;
+    for(var k = 0; k < need.length; k++){
+      if(findForRecipe(need[k][0], need[k][1])) continue;
+      var d = BY_ID[need[k][0]]; if(!d){ okAll = false; break; }
+      var u = makeUnit(d, need[k][1], 'ally');
+      if(!placeNewUnit(u)){ okAll = false; break; }
+      u.spawnT = 0; u.sumHide = false; u.sumT = 0;
+      G.units.push(u);
+    }
+    if(okAll && doRecipe(rec)) made++;
+  }
+  return made;
+}
+function v182UpgradeAll(times){
+  var n = 0;
+  for(var k = 0; k < (times || 1); k++){
+    for(var i = 0; i < G.units.length; i++){
+      var u = G.units[i];
+      if(u.team !== 'ally' || !u.cell) continue;
+      var c = upgradeCostOf(u); if(!c) continue;
+      if(G.cur < c.val) continue;
+      if(doUpgrade(u)) n++;
+    }
+  }
+  return n;
+}
+function v182FightFloor(){
+  if(!beginBattle()) return null;
+  var t = 0;
+  while(G.phase === 'battle' && t++ < 1600) update(1 / 30);
+  var g2 = 0;
+  while(G.gate > 0 && g2++ < 400) update(1 / 30);
+  return {secs:+(t / 30).toFixed(1), stage:G.stage, lives:G.lives};
+}
+function v182MythProbe(opts){
+  opts = opts || {};
+  var up = opts.upgrades || 0;
+  var maxF = opts.floors || 80;
+  var out = {upgrades:up, floors:[], maxFloor:0, end:null};
+  try{ if(P) P.live = null; }catch(e){}
+  if(!v18StartInfinite()) return out;
+  if(G){ G.defeatOpen = false; G.augOpen = false; }
+  var dfe = v182El('defeat'); if(dfe) dfe.classList.remove('on');
+  try{
+    for(var um = 0; um < RECIPES.length; um++) P.unlocked[RECIPES[um].id] = 1;
+    if(opts.unitLv){ for(var ul = 0; ul < UDEFS.length; ul++) P.lvl[UDEFS[ul].id] = Math.max(opts.unitLv, P.lvl[UDEFS[ul].id] || 1); }
+    if(opts.relics){ P.relics = P.relics || {}; for(var rk in opts.relics) P.relics[rk] = opts.relics[rk]; P.relicSlots = opts.slots || P.relicSlots; }
+  }catch(e){}
+  G.cur += 3000;
+  for(var l = 0; l < 9; l++){
+    G.augOpen = false;
+    if(!doLevelUp()) break;
+  }
+  G.augOpen = false;
+  var augEl = v182El('augment'); if(augEl) augEl.classList.remove('on');
+  /* 10기 전장 배치 — 대기석 유닛을 전장으로 */
+  for(var dp = 0; dp < 20 && boardCount() < crewCap(); dp++){
+    var bu = benchUnits(); if(!bu.length) break;
+    var best = bu[0];
+    for(var bi = 1; bi < bu.length; bi++) if(bu[bi].def.t > best.def.t) best = bu[bi];
+    var sp = freeAllyCell(false);
+    if(!sp || !deployFromBench(best, sp.c, sp.r)) break;
+  }
+  G.cur = 0;
+  var built = v182BuildMythTeam();
+  out.built = built;
+  if(up){ G.cur += 6000; v182UpgradeAll(up); }
+  G.cur = 0;
+  out.team = {units:G.units.length, board:boardCount(), myth:v182MythCount(), lv:G.lv, crew:crewCap()};
+  var guard = 0;
+  while(guard++ < 200 && G.stage <= maxF){
+    if(G.augOpen){ v182PickAug(['mythdmg', 'bossdmg', 'aspd12', 'rdmg', 'fronthp', 'towerdr']); continue; }
+    if(G.phase !== 'prep'){ update(1 / 60); continue; }
+    if(!G.run) break;
+    var f = G.stage;
+    var rec = {floor:f, myth:v182MythCount(), lv:G.lv, mul:+stageDef(f).mul.toFixed(2), lives:G.lives};
+    var r = v182FightFloor();
+    if(!r) break;
+    rec.secs = r.secs; rec.win = (r.stage > f); rec.livesAfter = r.lives;
+    out.floors.push(rec);
+    if(rec.win && f > out.maxFloor) out.maxFloor = f;
+    if(r.lives <= 0 || G.defeatOpen || (G.run && G.run.ended)) break;
+  }
+  out.end = {floor:G ? G.stage : 0, lives:G ? G.lives : 0, myth:v182MythCount()};
+  out.finalMyth = out.end.myth;
+  return out;
+}
+
+/* 먹물 수입 계측 (시뮬레이션 리포트용) */
+V182.income = {earn:0, gain:0};
+var _v182EarnCur = earnCur;
+earnCur = function(n, silent){
+  if(n > 0) V182.income.earn += n;
+  return _v182EarnCur.apply(null, arguments);
+};
+var _v182GainInk = gainInk;
+gainInk = function(n, silent){
+  if(n > 0) V182.income.gain += n;
+  return _v182GainInk.apply(null, arguments);
+};
+
+/* 신화 10마리 조합 비용 실측 (무한 먹물 샌드박스 · 실엔진 소환/합성/조합) */
+function v182MythCost(maxSummons){
+  var out = {summons:0, made:0, merges:0, sells:0, ink:0};
+  try{ if(P) P.live = null; }catch(e){}
+  if(!v18StartInfinite()) return out;
+  if(G){ G.defeatOpen = false; G.augOpen = false; }
+  try{ for(var um = 0; um < RECIPES.length; um++) P.unlocked[RECIPES[um].id] = 1; }catch(e){}
+  G.cur = 100000;
+  var guard = 0;
+  while(out.summons < (maxSummons || 400) && out.made < 10 && guard++ < 4000){
+    var rec = v182ReadyRecipe();
+    if(rec){ if(doRecipe(rec)) out.made++; continue; }
+    var merged = false;
+    for(var i = 0; i < G.units.length; i++){
+      var u = G.units[i];
+      if(u.team !== 'ally' || !canMerge3(u)) continue;
+      merge3(u); out.merges++; merged = true; break;
+    }
+    if(merged) continue;
+    if(!canAcceptUnit()){
+      var victim = null, keepM = v182KeepIds();
+      for(var v = 0; v < G.units.length; v++){
+        var vu = G.units[v];
+        if(vu.team !== 'ally' || vu.cell) continue;
+        if(keepM && keepM[vu.def.id] && !v182HasOther(vu)) continue;
+        if(!victim || vu.def.t < victim.def.t || (vu.def.t === victim.def.t && vu.star < victim.star)) victim = vu;
+      }
+      if(victim){ sellUnit(victim); out.sells++; continue; }
+      break;
+    }
+    if(!window.__V18__.simSummon()) break;
+    out.summons++;
+  }
+  out.ink = out.summons * 15;
+  out.units = G ? G.units.length : 0;
+  return out;
+}
+window.__V182_MYTHCOST = v182MythCost;
+
+/* ---------------- 검증 API ---------------- */
+window.__V182__ = {
+  ver: '18.2',
+  inf: function(){ return V182.inf; },
+  infCurve: function(n){
+    var a = [], i;
+    for(i = 1; i <= (n || 60); i++){
+      var d = v182InfDef(i);
+      a.push({floor:i, mul:+d.mul.toFixed(2), clear:v182InfInk(i), mobs:d.mobs.length, boss:!!d.boss});
+    }
+    return a;
+  },
+  bonusPreview: v182BonusPreview,
+  econ: function(){
+    return {mode:G ? G.mode : null, cur:G ? G.cur : 0, interest:interestNow(), intCap:intCapNow(),
+            bonus:v182BonusPreview(), killDrop:V182.inf.killDrop};
+  },
+  exitOpen: v182ExitOpen,
+  exitAsk: v182ExitAsk,
+  leaveRun: v182LeaveRun,
+  saveLog: function(){ return V182.saveLog.slice(); },
+  augs: function(){ return AUGS_V18.map(function(a){ return {id:a.id, name:a.name, per:a.per, kind:a.kind}; }); },
+  inkIcon: function(v){ if(v === undefined) return V182.inkIcon; window.INK_ICON_IMG = v; v182InkIcon(true); return V182.inkIcon; },
+  inkIconRefresh: function(){ return v182InkIcon(true); },
+  mythCount: v182MythCount,
+  simRun: v182SimRun,
+  mythCost: v182MythCost,
+  mythProbe: v182MythProbe,
+  upgradeAll: v182UpgradeAll,
+  fightFloor: v182FightFloor,
+  simBoth: function(trials, floors){
+    var out = {normal:[], greed:[]}, i;
+    for(i = 0; i < (trials || 2); i++){
+      out.normal.push(v182SimRun({policy:'normal', floors:floors || 60}));
+      out.greed.push(v182SimRun({policy:'greed', floors:floors || 60}));
+    }
+    return out;
+  },
+  hud: function(){
+    var ib = v182El('curInt'), bb = v182El('curBonus'), nb = v182El('curNext');
+    function rect(e){ if(!e) return null; var r = e.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; }
+    return {curInt: ib ? ib.textContent : null, curBonus: bb ? bb.textContent : null,
+            curNext: nb ? nb.textContent : null, inkRect: rect(v182El('inkbar')),
+            nextRect: rect(document.querySelector('#inkbar .inknext')),
+            iconImg: !!(v182El('inkIconBox') && v182El('inkIconBox').querySelector('img')),
+            exitRect: rect(v182El('v182exit')), exitVis: (function(){ var e = v182El('v182exit'); if(!e) return null; var s = getComputedStyle(e); return s.display + '/' + s.opacity + '/' + s.visibility; })(),
+            exitBoxOn: !!(v182El('v182exitbox') && v182El('v182exitbox').classList.contains('on'))};
+  },
+  panels: function(){
+    function r(id){ var e = v182El(id); if(!e) return null; var b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)]; }
+    return {sortie:r('sortie'), merge:r('mergepop'), myth:r('mythpop'), board:r('board'), stage:r('stage'),
+            lvlChip:r('lvlChip'), levelup:r('levelup'), reroll:r('reroll')};
+  },
+  hitAt: function(id){
+    var e = v182El(id); if(!e) return null;
+    var b = e.getBoundingClientRect();
+    if(!b.width || !b.height) return null;
+    var t = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+    return t ? (t.id || String(t.className).slice(0, 40)) : null;
+  }
+};
+v182BindExit();
+v182InkIcon(true);
+setTimeout(function(){ try{ v182InkIcon(); v182BindExit(); }catch(e){} }, 900);
+setTimeout(function(){ try{ v182InkIcon(); v182BindExit(); }catch(e){} }, 2600);
+
 })();
 
 
@@ -20638,6 +21429,110 @@ boot();
 #runChip{display:none!important}
 
 </style>
+<div id="v182exitbox" aria-hidden="true">
+  <div class="sc" id="v182exSc"></div>
+  <div class="box" role="dialog" aria-modal="true" aria-label="전투 나가기 확인">
+    <h4>전투를 나갈까요?</h4>
+    <p>전투를 종료하고 로비로 돌아갈까요?<br><s>이번 도전의 층 보상은 정산되지 않는다</s></p>
+    <div class="btns"><button type="button" class="no" id="v182exNo">계속하기</button><button type="button" class="yes" id="v182exYes">로비로 나가기</button></div>
+  </div>
+</div>
+<style id="v182css">
+/* ============================================================
+   v18.2 — 개편 패치 스타일
+   ============================================================ */
+
+/* ---------- 1) 전투 중 [로비로 나가기] ---------- */
+#v182exit{position:absolute;right:6px;top:102px;z-index:12;width:26px;height:26px;border-radius:50%;cursor:pointer;
+  display:grid;place-items:center;padding:0;color:#7d1f18;
+  border:1px solid rgba(150,54,42,.55);
+  background:radial-gradient(circle at 38% 30%,#fdf2e6,#f0dccb 62%,#dcb9a8);
+  box-shadow:0 2px 6px -2px rgba(40,16,10,.55),inset 0 1px 0 rgba(255,255,255,.85)}
+#v182exit svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#v182exit:active{transform:scale(.93);filter:brightness(1.05)}
+#app.battle #v182exit{border-color:rgba(190,70,54,.65);color:#8a2b22}
+#v182exitbox{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;padding:22px}
+#v182exitbox.on{display:flex}
+#v182exitbox .sc{position:absolute;inset:0;background:rgba(10,6,3,.58)}
+#v182exitbox .box{position:relative;width:min(300px,calc(100vw - 40px));padding:16px 16px 13px;border-radius:14px;
+  background:linear-gradient(180deg,#fdf6e6,#efe1c2);border:1px solid #b39a73;color:#241a10;
+  box-shadow:0 22px 46px -18px rgba(0,0,0,.8)}
+#v182exitbox h4{margin:0 0 7px;font-family:var(--serif);font-size:17px;font-weight:900;letter-spacing:.02em;color:#3a1a12}
+#v182exitbox p{margin:0 0 13px;font-family:var(--kr);font-size:12px;font-weight:700;line-height:1.55;color:#3a2a18}
+#v182exitbox p s{text-decoration:none;color:#8a5a2a;font-weight:800}
+#v182exitbox .btns{display:flex;gap:7px}
+#v182exitbox .btns button{flex:1;height:38px;border-radius:9px;cursor:pointer;
+  font-family:var(--kr);font-size:12px;font-weight:900;letter-spacing:.01em}
+#v182exitbox .no{color:#2a1c0e;border:1px solid rgba(120,92,50,.6);background:linear-gradient(180deg,#fff6e0,#e6d2a8)}
+#v182exitbox .yes{color:#fff0dc;border:1px solid rgba(120,24,16,.75);background:linear-gradient(180deg,#b7362c,#7d1f18)}
+#v182exitbox .btns button:active{transform:translateY(1px) scale(.995)}
+
+/* 설정 팝업 안 [로비로 나가기] */
+#v181set .xv182exit{width:100%;height:36px;margin-top:10px;border-radius:8px;cursor:pointer;
+  font-family:var(--kr);font-size:12px;font-weight:900;color:#fff0dc;
+  border:1px solid rgba(120,24,16,.7);background:linear-gradient(180deg,#a9382c,#7d1f18)}
+#v181set .xv182exit:active{transform:translateY(1px) scale(.996)}
+
+/* ---------- 2) 출진 네모 외곽 제거 (수묵 배너 실루엣만) ---------- */
+#sortie{box-shadow:none!important;border:0!important;outline:0!important;background-color:transparent!important}
+#sortie:active,#sortie.fx{box-shadow:none!important}
+#sortie{filter:drop-shadow(0 6px 11px rgba(8,5,2,.5))}
+
+/* ---------- 3) 3합성 / 신화 퀵 버튼 상향 (출진 위로) ---------- */
+#v18L .v18quick,#mythpop{margin-bottom:46px;position:relative;z-index:17}
+#v18L .v18quick{margin-bottom:46px}
+#v18R #mythpop{margin-bottom:46px}
+
+/* ---------- 4) 먹물 예상치 — +이자 / +보수 2단 배지 ---------- */
+#v181top #inkbar{max-width:64%}
+#inkbar .inknext{display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;
+  line-height:1;min-width:54px;padding-left:2px}
+#inkbar .inknext .ir{display:flex;align-items:baseline;gap:3px}
+#inkbar .inknext em{font-style:normal;font-family:var(--kr);font-size:6.8px;font-weight:800;letter-spacing:.02em;
+  color:rgba(246,226,184,.55)}
+#inkbar .inknext b{font-family:var(--mono);font-size:10.5px;font-weight:900;color:#8ff0b0;
+  text-shadow:0 0 7px rgba(120,220,150,.35)}
+#inkbar .inknext .ir.b b{color:#f3dda8;text-shadow:0 0 7px rgba(246,201,108,.35)}
+#inkbar .inknext b.srnext{display:none!important}
+
+/* ---------- 5) 레벨업 · 리롤 · Lv.N 뒤 검은 네모 배경 제거 ---------- */
+#v181top #inkbar .crew,#inkbar .crew{display:none}
+#v18L .lvbig,#v18L .lvchip.lvbig{background:none!important;background-image:none!important;background-color:transparent!important;
+  border:0!important;box-shadow:none!important;border-radius:0!important;height:auto;padding:0 1px;
+  font-family:var(--serif);font-style:italic;font-size:15px;font-weight:900;letter-spacing:.01em;
+  color:#2a1c0e;text-shadow:0 1px 0 rgba(255,250,236,.85),0 0 7px rgba(255,250,236,.55)}
+.btns .btn.ghost,.btns .btn.lvl{background-image:none!important;background-color:transparent!important;border:0!important;
+  box-shadow:none!important;color:#f8ecd2!important;position:relative;isolation:isolate;
+  text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.5)!important}
+.btns .btn.ghost::before,.btns .btn.lvl::before{content:'';position:absolute;z-index:-1;
+  left:9%;right:9%;bottom:4px;height:3px;border-radius:50%;
+  background:linear-gradient(90deg,rgba(246,226,184,0),rgba(246,226,184,.42) 14%,rgba(246,226,184,.72) 50%,rgba(246,226,184,.34) 86%,rgba(246,226,184,0));
+  transform:rotate(-.8deg)}
+.btns .btn.ghost .sub,.btns .btn.lvl .sub{color:#e2c79a!important;opacity:1}
+.btns .btn.ghost:disabled,.btns .btn.lvl:disabled{opacity:.6;filter:saturate(.5)}
+#reroll{filter:none!important}
+#reroll:active{filter:brightness(1.08)}
+#reroll:disabled{filter:none;opacity:.62}
+
+/* ---------- 6) 먹물 아이콘 — 수묵 먹병 ---------- */
+#inkbar .inknow i.inkic{width:19px;height:19px;display:grid;place-items:center;overflow:visible}
+#inkbar .inknow i.inkic svg{width:19px;height:19px;display:block}
+#inkbar .inknow i.inkic.hasimg img{width:19px;height:19px;object-fit:contain;display:block;
+  filter:drop-shadow(0 1px 1px rgba(30,18,8,.5))}
+
+/* ---------- 7) 신화 증강 색 ---------- */
+#augList .augcard[data-id="mythdmg"] .ico,#augList .augcard[data-id="mythrefund"] .ico{border-color:rgba(183,51,42,.9)}
+
+/* ---------- 8) 하트 — 모모몽 우측 하단(유물 슬롯 아래) ---------- */
+#v181hearts{transform:translate(0,-0%)!important;pointer-events:none}
+#v181hearts #lives{position:relative;display:inline-flex;align-items:center;gap:2px;
+  padding:2px 7px 2px 6px;border-radius:10px;
+  background:radial-gradient(120% 150% at 30% -10%,rgba(255,250,238,.30),rgba(28,20,12,.60) 74%);
+  border:1px solid rgba(223,184,124,.42);
+  box-shadow:0 3px 9px -4px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,246,214,.22)}
+#v181hearts #lives u{display:none}
+#v181hearts #lives b{font-size:14px}
+</style>
 <div id="v181set" aria-hidden="true">
   <div class="sc" id="v181setSc"></div>
   <div class="box" role="dialog" aria-modal="true" aria-label="전투 설정">
@@ -20646,6 +21541,7 @@ boot();
       <div class="seg" id="v181spd"><button type="button" data-s="1" class="on">1×</button><button type="button" data-s="2">2×</button></div>
     </div>
     <div class="row"><span>효과음</span><button type="button" id="v181sfx" class="sw">켜짐</button></div>
+    <button type="button" class="xv182exit" id="v182setExit">전투를 끝내고 로비로 나가기</button>
     <button type="button" class="x" id="v181setX">닫기</button>
   </div>
 </div>
