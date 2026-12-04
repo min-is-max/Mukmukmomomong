@@ -2750,6 +2750,11 @@ body{font-family:var(--kr);color:var(--ink);user-select:none;-webkit-user-select
   font:700 10.5px/1.4 var(--kr);color:#4a3823;background:rgba(223,184,124,.26)}
 #v13rate .gline b{color:#7d1f18}
 </style>
+
+<style id="v182bcss">
+/* v18.2b — 신화 원클릭 소환 버튼 탭 가능하게 (v18R 의 pointer-events:none 상속 차단) */
+#mythpop{pointer-events:auto!important}
+</style>
 </head>
 <body>
 <div id="mmboot" aria-hidden="true">
@@ -20811,6 +20816,41 @@ v182BindExit();
 v182InkIcon(true);
 setTimeout(function(){ try{ v182InkIcon(); v182BindExit(); }catch(e){} }, 900);
 setTimeout(function(){ try{ v182InkIcon(); v182BindExit(); }catch(e){} }, 2600);
+
+/* ===== v18.2b hotfix (module scope) ===== */
+/* V18_2B_MARK */
+/* 프로필 재로드(v8Load·mmEnter) 때 v18 필드가 v8Sanitize 에서 버려지던 문제 */
+var _v182bSan = v8Sanitize;
+v8Sanitize = function(o){
+  var p = _v182bSan.apply(null, arguments);
+  try{
+    if(o && typeof o === 'object'){
+      if(o.relics && typeof o.relics === 'object'){
+        p.relics = {};
+        for(var rk in o.relics){
+          var rlv = Math.round(+o.relics[rk] || 0);
+          if(rlv > 0) p.relics[rk] = Math.max(1, Math.min((typeof RELIC_MAX === 'number' ? RELIC_MAX : 5), rlv));
+        }
+      }
+      if(o.relicSlots && typeof o.relicSlots.length === 'number'){
+        p.relicSlots = [];
+        for(var si = 0; si < 2; si++){
+          var rid = o.relicSlots[si];
+          p.relicSlots.push((rid && p.relics && p.relics[rid]) ? rid : null);
+        }
+      }
+      if(o.items && typeof o.items === 'object'){
+        p.items = { relicTicket: Math.max(0, Math.round(+o.items.relicTicket || 0)),
+                    summonTicket: Math.max(0, Math.round(+o.items.summonTicket || 0)) };
+      }
+      if(isFinite(+o.infBest)) p.infBest = Math.max(0, Math.round(+o.infBest));
+      if(isFinite(+o.infRuns)) p.infRuns = Math.max(0, Math.round(+o.infRuns));
+      if(o.shop && typeof o.shop === 'object') p.shop = o.shop;
+    }
+  }catch(e){}
+  return p;
+};
+window.__V182B__ = { ver: '18.2b', sanitizeWrapped: true };
 
 })();
 
