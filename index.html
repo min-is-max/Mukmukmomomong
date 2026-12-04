@@ -21630,7 +21630,10 @@ function v185BindSwipe(){
     card.addEventListener('pointerup', function(ev){
       v185SwipeEnd(ev.clientX, ev.clientY);
     }, {passive:true});
-    card.addEventListener('pointercancel', function(){ V185_SW.on = false; }, {passive:true});
+    card.addEventListener('pointermove', function(ev){
+      v185SwipeMove(ev.clientX);
+    }, {passive:true});
+    card.addEventListener('pointercancel', function(){ V185_SW.on = false; V188.dragged = 0; try{ v188Sync(true, true); }catch(e){} }, {passive:true});
   }else{
     card.addEventListener('touchstart', function(ev){
       var t0 = ev.touches && ev.touches[0]; if(!t0) return;
@@ -21640,6 +21643,10 @@ function v185BindSwipe(){
       var t0 = ev.changedTouches && ev.changedTouches[0]; if(!t0) return;
       v185SwipeEnd(t0.clientX, t0.clientY);
     }, {passive:true});
+    card.addEventListener('touchmove', function(ev){
+      var t0 = ev.touches && ev.touches[0]; if(!t0) return;
+      v185SwipeMove(t0.clientX);
+    }, {passive:true});
   }
   /* 마우스 드래그(포인터 미지원 브라우저 대비) */
   card.addEventListener('mousedown', function(ev){
@@ -21647,6 +21654,7 @@ function v185BindSwipe(){
     v185SwipeStart(ev.clientX, ev.clientY, ev.target);
   });
   card.addEventListener('mouseup', function(ev){ v185SwipeEnd(ev.clientX, ev.clientY); });
+  card.addEventListener('mousemove', function(ev){ if(ev.buttons) v185SwipeMove(ev.clientX); });
   return true;
 }
 var _v185RenderLobby = v8RenderLobby;
@@ -24019,6 +24027,175 @@ window.__V187__ = {
 };
 
 
+/* ============================================================================
+   v18.7-bg11 — 11칸 연속 배경 (work/bg_11_v4 산출물)
+   ─ eleven-stage-continuous.svg : 6435×705, 논리 4290×470 (390×470 화면 11칸)
+   ─ 순서: 0 무한의 탑 / 1 청석의 문 / 2 먹안개 늪 / 3 흉수의 계곡 / 4 사신의 전당
+   5 천룡의 왕좌 / 6 업화의 산맥 / 7 명부의 강 / 8 혼돈의 심연 / 9 제천의 누각 / 10 치우의 하늘
+   ─ 배경은 하나의 긴 그림으로 움직이고, 화면 비율이 달라지면 같은 배율로 확대한다.
+   ============================================================================ */
+var V188 = { ver: '18.7-bg11', bg: null, host: null, last: null, dragBase: 0, dragged: 0 };
+
+/* --- continuous-background.js (bg_11_v4 원본, 인라인) --- */
+(function(){
+  function create(host,{basePath='',index=0}={}){
+    const img=document.createElement('img');img.alt='';img.draggable=false;img.src=basePath+'eleven-stage-continuous.svg';img.style.cssText='position:absolute;max-width:none;pointer-events:none;user-select:none;z-index:0;transform-origin:0 0;';host.prepend(img);
+    let position=Math.max(0,Math.min(10,index));
+    function paint(animate=false){const w=host.clientWidth,h=host.clientHeight,k=Math.max(w/390,h/470);img.style.width=4290*k+'px';img.style.height=470*k+'px';img.style.left='0';img.style.top='0';img.style.transition=animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'transform 320ms ease-out':'none';img.style.transform=`translate3d(${w/2-(195+position*390)*k}px,${(h-470*k)*.8}px,0)`;}
+    const observer=new ResizeObserver(()=>paint());observer.observe(host);paint();
+    function setPosition(p,animate=false){position=Math.max(0,Math.min(10,p));paint(animate);}
+    return {setPosition,setIndex:(i,animate=true)=>setPosition(Math.round(i),animate),get position(){return position;},destroy(){observer.disconnect();img.remove();}};
+  }
+  window.ContinuousStageBackground={create};
+})();
+
+/* 현재 선택 상태 → 배경 인덱스 (무한의 탑 0 · 1장 1 … 10장 10) */
+function v188Index(){
+  var iv = 0;
+  try{ iv = (typeof V181 !== 'undefined' && V181.iv) ? 1 : 0; }catch(e){ iv = 0; }
+  if(iv) return 0;
+  var ch = 1;
+  try{ ch = Math.round(v16Chapter()); }catch(e){ ch = 1; }
+  if(!(ch >= 1)) ch = 1;
+  if(ch > 10) ch = 10;
+  return ch;
+}
+/* 한 번만 초기화한다 */
+function v188Init(){
+  if(V188.bg) return V188.bg;
+  if(!window.ContinuousStageBackground) return null;
+  var host = document.querySelector('#pgLobby .v13stage') || document.getElementById('stageCard');
+  if(!host) return null;
+  V188.host = host;
+  try{
+    V188.bg = window.ContinuousStageBackground.create(host, { basePath: 'assets/stages/', index: v188Index() });
+    V188.last = v188Index();
+  }catch(e){ V188.bg = null; }
+  return V188.bg;
+}
+/* 상태가 바뀐 뒤 실제 배경을 맞춘다. force 면 같은 인덱스라도 다시 앉힌다(드래그 복귀). */
+function v188Sync(animate, force){
+  var bg = v188Init();
+  if(!bg) return null;
+  var i = v188Index();
+  if(force || i !== V188.last || V188.dragged){
+    bg.setIndex(i, animate !== false);
+    V188.last = i;
+    V188.dragged = 0;
+  }
+  return i;
+}
+function v188Img(){
+  return document.querySelector('#pgLobby .v13stage > img[src*="eleven-stage-continuous"]');
+}
+
+/* --- 1) 장/무한의 탑 전환 지점에 연결 ---------------------------------------
+   v16SwitchChapter · v16SwitchChapterTo · v17AutoAdvanceChapter · v181InfView 가
+   모두 v16ApplyChapter + v8RenderLobby 를 지나므로 이 두 곳과 v181InfView 를 감싼다. */
+var _v188ApplyChapter = v16ApplyChapter;
+v16ApplyChapter = function(ch){
+  var r = _v188ApplyChapter.apply(null, arguments);
+  try{ v188Sync(true); }catch(e){}
+  return r;
+};
+var _v188InfView = v181InfView;
+v181InfView = function(on){
+  var r = _v188InfView.apply(null, arguments);
+  try{ v188Sync(true); }catch(e){}
+  return r;
+};
+var _v188RenderLobby = v8RenderLobby;
+v8RenderLobby = function(){
+  var r = _v188RenderLobby.apply(null, arguments);
+  try{ v188Sync(true); }catch(e){}
+  return r;
+};
+
+/* --- 2) 기존 스와이프 핸들러 연동 (중복 핸들러 없음) ------------------------
+   v185SwipeStart 에서 기준 인덱스를 잡고, v185BindSwipe 가 붙인 
+   pointermove/touchmove/mousemove 가 v185SwipeMove 로 배경을 실시간으로 끌고 간다.
+   손가락 기준으로 한 칸 = 390*k 픽셀이므로 dx/(390*k) 로 환산한다. */
+function v185SwipeMove(x){
+  if(!V185_SW.on || V185_SW.block) return false;
+  if(!V188.bg || !V188.host) return false;
+  var w = V188.host.clientWidth || 390, h = V188.host.clientHeight || 470;
+  var k = Math.max(w / 390, h / 470);
+  if(!(k > 0)) k = 1;
+  var p = V188.dragBase - (x - V185_SW.x) / (390 * k);
+  V188.bg.setPosition(p, false);
+  V188.dragged = 1;
+  return true;
+}
+var _v188SwipeStart = v185SwipeStart;
+v185SwipeStart = function(x, y, target){
+  var r = _v188SwipeStart.apply(null, arguments);
+  try{ V188.dragBase = v188Index(); V188.dragged = 0; }catch(e){}
+  return r;
+};
+var _v188SwipeEnd = v185SwipeEnd;
+v185SwipeEnd = function(x, y){
+  var r = false;
+  try{ r = _v188SwipeEnd.apply(null, arguments); }catch(e){ r = false; }
+  /* 실제로 허용된 인덱스로 되돌린다 — 잠긴 장/전환 거부면 원래 자리로 부드럽게 복귀 */
+  try{ v188Sync(true, true); }catch(e){}
+  return r;
+};
+
+/* --- 3) 첫 페인트 · 복귀 시 안전망 ---------------------------------------- */
+try{ v188Sync(false); }catch(e){}
+try{
+  setTimeout(function(){ try{ v188Sync(false); }catch(e){} }, 0);
+  setTimeout(function(){ try{ v188Sync(false); }catch(e){} }, 1200);
+  window.addEventListener('load', function(){ try{ v188Sync(false); }catch(e){} });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden){ try{ v188Sync(false); }catch(e){} } });
+}catch(e){}
+
+/* --- 4) 검수용 훅 ---------------------------------------------------------- */
+window.__V188__ = {
+  ver: V188.ver,
+  init: v188Init,
+  sync: function(animate, force){ return v188Sync(animate !== false, !!force); },
+  index: function(){ return V188.last; },
+  target: v188Index,
+  img: v188Img,
+  move: function(x){ return v185SwipeMove(x); },
+  /* 드래그 시뮬레이션: 시작점 200 → 200-dx 까지 끌고, dx<0 이면 다음 장 */
+  drag: function(dx){
+    v185SwipeStart(200, 300, null);
+    var r = v185SwipeMove(200 + dx);
+    return {moved: !!r, base: V188.dragBase, pos: (V188.bg ? +V188.bg.position.toFixed(3) : null)};
+  },
+  end: function(dx){ return {moved: v185SwipeEnd(200 + dx, 300), index: V188.last, inf: !!V181.iv}; },
+  state: function(){
+    var img = v188Img(), host = V188.host || document.querySelector('#pgLobby .v13stage');
+    if(!img || !host) return null;
+    var tr = img.style.transform || '';
+    var m = tr.match(/translate3d\(([-\d.]+)px,\s*([-\d.]+)px/);
+    return { src: img.getAttribute('src'), complete: !!img.complete, naturalW: img.naturalWidth, naturalH: img.naturalHeight,
+             stageW: host.clientWidth, stageH: host.clientHeight, imgW: parseFloat(img.style.width) || 0,
+             k: +(Math.max(host.clientWidth / 390, host.clientHeight / 470)).toFixed(5),
+             tx: m ? +m[1] : null, ty: m ? +m[2] : null, transition: img.style.transition || '',
+             position: V188.bg ? +V188.bg.position.toFixed(3) : null, index: V188.last, target: v188Index() };
+  },
+  boss: function(){
+    var host = V188.host || document.querySelector('#pgLobby .v13stage');
+    var card = host ? host.getBoundingClientRect() : null;
+    var box = document.getElementById('v13bossbox');
+    var img = document.getElementById('v12boss');
+    var b = box ? box.getBoundingClientRect() : null;
+    var feet = b ? b.bottom : null;
+    var i = img ? img.getBoundingClientRect() : null;
+    return { cardTop: card ? +card.top.toFixed(1) : null, cardH: card ? +card.height.toFixed(1) : null,
+             cardW: card ? +card.width.toFixed(1) : null,
+             groundY: card ? +(card.top + card.height * 0.8).toFixed(1) : null,
+             feetY: feet == null ? null : +feet.toFixed(1),
+             gap: (feet == null || !card) ? null : +((card.top + card.height * 0.8) - feet).toFixed(1),
+             bossX: i ? +((i.left + i.width / 2) - (card.left + card.width / 2)).toFixed(1) : null,
+             bossW: i ? +i.width.toFixed(1) : null, bossH: i ? +i.height.toFixed(1) : null,
+             shown: !!(img && img.offsetParent) };
+  }
+};
+
 
 
 })();
@@ -24977,6 +25154,19 @@ boot();
   box-shadow:0 8px 18px -14px rgba(0,0,0,.9)}
 /* 시너지 칩이 떠 있을 때는 첫 배치 안내 문구를 잠시 감춰 겹침을 없앤다 */
 #stage.v187has #hint{display:none}
+
+/* ============================================================
+   v18.7-bg11 — 11칸 연속 배경 (work/bg_11_v4 · eleven-stage-continuous.svg)
+   무대(#pgLobby .v13stage)는 position:relative;overflow:hidden 유지.
+   연속 배경 img 는 z-index:0, 보스·버튼·HUD(z-index 1 이상)는 그대로 위에 뜬다.
+   ============================================================ */
+/* 옛 단일 로비 배경은 연속 배경과 겹치지 않게 숨긴다 */
+#pgLobby .v13stage .v13bgimg#v13lobbyBg{display:none!important}
+/* 이음매 없는 한 장(6435×705) — 크기·transform 은 인라인 스크립트가 계산한다 */
+#pgLobby .v13stage > img[src*="eleven-stage-continuous"]{position:absolute;left:0;top:0;max-width:none;z-index:0;
+  pointer-events:none;-webkit-user-select:none;user-select:none;transform-origin:0 0}
+/* 사진 배경 위에서 옛 안개 레이어가 과하게 뜨지 않게 */
+#pgLobby.v14lobby .v13mist{opacity:.62}
 </style>
 </body>
 </html>
