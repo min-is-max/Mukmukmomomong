@@ -24257,6 +24257,351 @@ window.__V188__ = {
 };
 
 
+/* ===== v18.9 lobby-ui-fix (apply_lobby_ui_fix.py) =====
+   1) 스와이프 드래그 중 보스도 배경과 같은 dx 로 실시간 이동 · 놓으면 320ms 탄성 복귀,
+      장이 실제로 넘어가면 새 장 보스가 배경과 같은 쪽에서 들어와 앉는다.
+   2) 보스 발바닥을 바닥 석판 중앙에 앉힌다. 예전에는 bottom 을 px 로 굳혀 두어
+      화면 높이가 한 번이라도 바뀌면(주소창·회전·첫 레이아웃) 발이 석판 위로 떠올랐다.
+      → 무대 높이 비율(%)로 잡고 ResizeObserver 로 다시 앉힌다.
+   3) 보스 이름/서브타이틀 후광 판은 CSS(v18.9 블록) 담당.
+   4) 무한의 탑 인라인 보상 카드를 없애고 '보상 보기' 버튼 + 층별 보상 모달을 붙인다.
+   ===== */
+var LUI = { ver: '18.9', ground: 0.20, drag: null, relT: 0 };
+function luiEl(id){ return document.getElementById(id); }
+function luiStage(){ return luiEl('stageCard') || document.querySelector('#pgLobby .v13stage'); }
+function luiBox(){ return luiEl('v13bossbox'); }
+
+/* ---------- (2) 보스 발 위치: 무대 높이 비율 고정 ---------- */
+function luiAnchorBoss(){
+  var st = luiStage(), box = luiBox();
+  if(!st || !box) return false;
+  var h = st.clientHeight || 0, w = st.clientWidth || 0;
+  if(!(h > 40 && w > 40)) return false;
+  box.style.top = 'auto';
+  box.style.bottom = (LUI.ground * 100).toFixed(2) + '%';
+  var img = luiEl('v12boss');
+  if(img) img.style.width = (w * 0.47).toFixed(1) + 'px';
+  return true;
+}
+var _luiPlaceBoss = v13PlaceBoss;
+v13PlaceBoss = function(){
+  var r = null;
+  try{ r = _luiPlaceBoss.apply(null, arguments); }catch(e){}
+  try{ luiAnchorBoss(); }catch(e){}
+  return r;
+};
+function luiWatchStage(){
+  var st = luiStage();
+  if(!st || st.__luiRo) return false;
+  try{
+    st.__luiRo = new ResizeObserver(function(){ try{ v13PlaceBoss(); }catch(e){} });
+    st.__luiRo.observe(st);
+  }catch(e){ return false; }
+  return true;
+}
+
+/* ---------- (1) 드래그 중 보스 동반 이동 ---------- */
+function luiBossTf(dx, animate, ms, ease){
+  var box = luiBox();
+  if(!box) return false;
+  var d = +dx || 0;
+  if(animate) box.style.transition = 'transform ' + (ms || 320) + 'ms ' + (ease || 'cubic-bezier(.22,.9,.28,1)');
+  else box.style.transition = 'none';
+  box.style.transform = 'translateX(-50%) translate3d(' + d.toFixed(2) + 'px,0,0)';
+  return true;
+}
+function luiBossHome(){
+  var box = luiBox();
+  if(LUI.relT){ clearTimeout(LUI.relT); LUI.relT = 0; }
+  LUI.drag = null;
+  if(!box) return false;
+  box.style.transition = '';
+  box.style.transform = 'translateX(-50%)';
+  return true;
+}
+function luiBossRelease(stepped, dx, dir){
+  var box = luiBox(), st = luiStage();
+  if(!box){ LUI.drag = null; return false; }
+  var w = st ? (st.clientWidth || 390) : 390;
+  var start = +dx || 0;
+  if(stepped) start = start + (dir > 0 ? w : -w);   /* 넘어간 장 쪽에서 들어온다 */
+  luiBossTf(start, false);
+  void box.offsetWidth;
+  luiBossTf(0, true, 320, stepped ? 'cubic-bezier(.22,.9,.28,1)' : 'cubic-bezier(.34,1.56,.64,1)');
+  LUI.drag = null;
+  if(LUI.relT) clearTimeout(LUI.relT);
+  LUI.relT = setTimeout(function(){
+    var b = luiBox();
+    LUI.relT = 0;
+    if(!b) return;
+    b.style.transition = '';
+    b.style.transform = 'translateX(-50%)';
+  }, 380);
+  return true;
+}
+var _luiSwipeMove = v185SwipeMove;
+v185SwipeMove = function(x){
+  var r = false;
+  try{ r = _luiSwipeMove.apply(null, arguments); }catch(e){ r = false; }
+  try{
+    if(V185_SW && V185_SW.on && !V185_SW.block && typeof x === 'number'){
+      var st = luiStage(), w = st ? (st.clientWidth || 390) : 390;
+      var dx = x - V185_SW.x, lim = w * 1.1;
+      if(dx > lim) dx = lim;
+      if(dx < -lim) dx = -lim;
+      if(Math.abs(dx) > 2){ luiBossTf(dx, false); LUI.drag = dx; }
+    }
+  }catch(e){}
+  return r;
+};
+var _luiSwipeEnd = v185SwipeEnd;
+v185SwipeEnd = function(x, y){
+  var r = false;
+  try{ r = _luiSwipeEnd.apply(null, arguments); }catch(e){ r = false; }
+  try{
+    if(LUI.drag != null && typeof x === 'number'){
+      var dx = (V185_SW && typeof V185_SW.x === 'number') ? (x - V185_SW.x) : LUI.drag;
+      if(Math.abs(dx) > 2) luiBossRelease(!!r, dx, dx < 0 ? 1 : -1);
+      else luiBossHome();
+    }
+  }catch(e){}
+  return r;
+};
+var _luiSwipeStart = v185SwipeStart;
+v185SwipeStart = function(){
+  var r = _luiSwipeStart.apply(null, arguments);
+  try{ LUI.drag = null; }catch(e){}
+  return r;
+};
+function luiBindCancel(){
+  var st = luiStage();
+  if(!st || st.__luiCancel) return false;
+  st.__luiCancel = 1;
+  var t = ['pointercancel', 'touchcancel'];
+  for(var i = 0; i < t.length; i++){
+    st.addEventListener(t[i], function(){
+      if(LUI.drag != null) luiBossRelease(false, LUI.drag, LUI.drag < 0 ? 1 : -1);
+    }, {passive:true});
+  }
+  return true;
+}
+
+/* ---------- (4) 무한의 탑 — 보상 보기 버튼 + 모달 ---------- */
+function luiMakeBtns(){
+  var rk = luiEl('lInfRank2'), cta = luiEl('lEnter');
+  if(!rk || !cta || !cta.parentNode) return false;
+  var row = luiEl('lInfBtns');
+  if(!row){
+    row = document.createElement('div');
+    row.id = 'lInfBtns';
+    row.className = 'v189row';
+    row.style.display = 'none';
+    if(rk.parentNode) rk.parentNode.insertBefore(row, rk);
+    else cta.parentNode.insertBefore(row, cta.nextSibling);
+  }
+  if(rk.parentNode !== row) row.appendChild(rk);
+  var rw = luiEl('lInfRew2');
+  if(!rw){
+    rw = document.createElement('button');
+    rw.id = 'lInfRew2';
+    rw.type = 'button';
+    rw.className = 'v181rank';
+    rw.setAttribute('aria-label', '무한의 탑 층 보상 보기');
+    rw.innerHTML = '<b>券</b><span>보상 보기</span>';
+    rw.addEventListener('click', function(ev){
+      if(ev && ev.stopPropagation) ev.stopPropagation();
+      if(ev && ev.preventDefault) ev.preventDefault();
+      luiOpenRewards();
+    });
+  }
+  if(rw.parentNode !== row) row.appendChild(rw);
+  return true;
+}
+function luiPaintBtns(){
+  var row = luiEl('lInfBtns');
+  var on = !!(typeof V181 !== 'undefined' && V181 && V181.iv);
+  if(row){
+    row.style.display = on ? 'flex' : 'none';
+    if(on) row.classList.add('on'); else row.classList.remove('on');
+  }
+  if(on){
+    var rk = luiEl('lInfRank2'); if(rk) rk.style.display = '';
+    var rw = luiEl('lInfRew2'); if(rw) rw.style.display = '';
+  }
+  return on;
+}
+function luiHideInfTk(){
+  var el = luiEl('v186infTk');
+  if(el){
+    el.style.display = 'none';
+    if(el.parentNode) el.parentNode.removeChild(el);
+  }
+  return !el;
+}
+function luiRewardInfo(){
+  var p = null;
+  try{ p = (typeof v186Prof === 'function') ? v186Prof() : null; }catch(e){ p = null; }
+  var claims = (p && p.ticketRewardClaims) || {};
+  var cleared = (p && p.infHighestCleared) || 0;
+  var reached = cleared;
+  try{
+    if(typeof P !== 'undefined' && P){
+      reached = Math.max(reached, +P.infHighestCleared || 0, +P.infBest || 0);
+    }
+  }catch(e){}
+  return {claims:claims, cleared:cleared, reached:reached};
+}
+function luiPaintRewards(){
+  var rows = luiEl('v189rwRows'), bestEl = luiEl('v189rwBest');
+  if(!rows) return false;
+  var info = luiRewardInfo();
+  var floors = [10, 20, 30, 40, 50, 100], h = '', n = 0, got = 0, i;
+  for(i = 0; i < floors.length; i++){
+    var f = floors[i], rw = null;
+    try{ rw = v186TowerReward(f); }catch(e){ rw = null; }
+    if(!rw) continue;
+    n++;
+    var done = !!info.claims['tower:' + f + ':tickets-v1'];
+    if(done) got++;
+    var reach = info.reached >= f;
+    var st = done ? '<b class="ok">수령 완료 ✓</b>'
+             : (reach ? '<b class="wait">수령 대기</b>' : '<b class="no">미도달</b>');
+    h += '<div class="rw' + (done ? ' done' : '') + (reach && !done ? ' near' : '') + '">'
+       + '<span class="fl">' + f + '층</span>'
+       + '<span class="tk"><i>券</i>영수권 ' + rw.summon + ' · 유물권 ' + rw.relic + '</span>'
+       + st + '</div>';
+  }
+  rows.innerHTML = h;
+  if(bestEl){
+    bestEl.innerHTML = '최고 도달 <b>' + (info.reached || 0) + '층</b> · 받은 보상 <b>' + got + '/' + n + '</b>';
+  }
+  return true;
+}
+function luiOpenRewards(){
+  var el = luiEl('v189rw');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'v189rw';
+    el.innerHTML = '<div class="sc"></div>'
+      + '<div class="box" role="dialog" aria-modal="true" aria-labelledby="v189rwT">'
+      + '<h3 id="v189rwT"><i>券</i>무한의 탑 층 보상'
+      + '<button id="v189rwX" type="button" aria-label="닫기">✕</button></h3>'
+      + '<div class="sub">10층마다 최초 클리어 · 계정 1회 지급</div>'
+      + '<div class="best" id="v189rwBest"></div>'
+      + '<div class="rows" id="v189rwRows"></div>'
+      + '<div class="note">보상은 해당 층을 처음 클리어할 때 자동으로 지급됩니다. 이미 받은 보상은 다시 지급되지 않습니다.</div>'
+      + '</div>';
+    document.body.appendChild(el);
+    el.querySelector('.sc').addEventListener('click', luiCloseRewards);
+    el.querySelector('#v189rwX').addEventListener('click', luiCloseRewards);
+    document.addEventListener('keydown', function(ev){
+      if(ev && (ev.key === 'Escape' || ev.key === 'Esc')){ try{ luiCloseRewards(); }catch(e){} }
+    });
+  }
+  luiPaintRewards();
+  el.classList.add('on');
+  return true;
+}
+function luiCloseRewards(){
+  var el = luiEl('v189rw');
+  if(el) el.classList.remove('on');
+  return true;
+}
+var _luiPaintInfLobby = v181PaintInfLobby;
+v181PaintInfLobby = function(){
+  var r = _luiPaintInfLobby.apply(null, arguments);
+  try{ luiMakeBtns(); luiPaintBtns(); }catch(e){}
+  return r;
+};
+var _luiRenderLobby2 = v8RenderLobby;
+v8RenderLobby = function(){
+  var r = _luiRenderLobby2.apply(null, arguments);
+  try{ luiMakeBtns(); luiPaintBtns(); }catch(e){}
+  return r;
+};
+var _luiPaintInfTk = v186PaintInfTk;
+v186PaintInfTk = function(){
+  var r = null;
+  try{ r = _luiPaintInfTk.apply(null, arguments); }catch(e){}
+  try{ luiHideInfTk(); }catch(e){}
+  return r;
+};
+
+/* ---------- 부팅 · 검수 훅 ---------- */
+function luiInit(){
+  try{ luiAnchorBoss(); }catch(e){}
+  try{ luiWatchStage(); }catch(e){}
+  try{ luiBindCancel(); }catch(e){}
+  try{ luiMakeBtns(); luiPaintBtns(); }catch(e){}
+  try{ luiHideInfTk(); }catch(e){}
+}
+luiInit();
+try{
+  setTimeout(function(){ try{ luiInit(); }catch(e){} }, 220);
+  setTimeout(function(){ try{ luiInit(); }catch(e){} }, 1400);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden){ try{ luiInit(); }catch(e){} } });
+  window.addEventListener('resize', function(){ try{ v13PlaceBoss(); }catch(e){} });
+}catch(e){}
+window.__LUI__ = {
+  ver: LUI.ver,
+  ground: function(v){ if(v != null){ LUI.ground = +v; try{ v13PlaceBoss(); }catch(e){} } return LUI.ground; },
+  boss: function(){
+    var st = luiStage(), box = luiBox(), img = luiEl('v12boss'), tag = luiEl('v12tag');
+    function R(e){ if(!e) return null; var r = e.getBoundingClientRect();
+      return {t:+r.top.toFixed(1), b:+r.bottom.toFixed(1), l:+r.left.toFixed(1), w:+r.width.toFixed(1), h:+r.height.toFixed(1)}; }
+    var s = R(st), b = R(box);
+    return {stage:s, box:b, img:R(img), tag:R(tag),
+      bottomPct:(b && s && s.h) ? +((s.b - b.b) / s.h * 100).toFixed(2) : null,
+      transform:(box ? getComputedStyle(box).transform : null),
+      transition:(box ? getComputedStyle(box).transition : null),
+      name:luiEl('v12bossName') ? luiEl('v12bossName').textContent : null,
+      sub:luiEl('v12tagSub') ? luiEl('v12tagSub').textContent : null};
+  },
+  btns: function(){
+    function R_(e){ var r = e.getBoundingClientRect(); return {t:+r.top.toFixed(1), b:+r.bottom.toFixed(1), w:+r.width.toFixed(1)}; }
+    var row = luiEl('lInfBtns'), rk = luiEl('lInfRank2'), rw = luiEl('lInfRew2');
+    return {row: !!row, rowDisplay: row ? getComputedStyle(row).display : null,
+      rankDisplay: rk ? getComputedStyle(rk).display : null,
+      rewDisplay: rw ? getComputedStyle(rw).display : null,
+      rewText: rw ? rw.innerText.replace(/\n+/g, ' ') : null,
+      infTk: luiEl('v186infTk') ? getComputedStyle(luiEl('v186infTk')).display : null,
+      rowH: row ? +row.getBoundingClientRect().height.toFixed(1) : null,
+      rew: rw ? R_(rw) : null};
+  },
+  open: function(){ return luiOpenRewards(); },
+  close: luiCloseRewards,
+  rows: function(){
+    return Array.prototype.map.call(document.querySelectorAll('#v189rw .rw'), function(r){
+      return r.innerText.replace(/\n+/g, ' ');
+    });
+  },
+  state: function(){
+    return {open: !!(luiEl('v189rw') && luiEl('v189rw').classList.contains('on')),
+      best: luiEl('v189rwBest') ? luiEl('v189rwBest').innerText.replace(/\n+/g, ' ') : null,
+      info: (function(){ var i = luiRewardInfo(); return {cleared:i.cleared, reached:i.reached, claims:Object.keys(i.claims).length}; })()};
+  },
+  setClaim: function(f, on){
+    var p = null; try{ p = v186EnsureP(); }catch(e){ p = null; }
+    if(!p) return false;
+    var k = 'tower:' + (Math.round(+f) || 0) + ':tickets-v1';
+    if(on === false) delete p.ticketRewardClaims[k];
+    else p.ticketRewardClaims[k] = true;
+    try{ v186PaintAll(); }catch(e){}
+    try{ luiPaintRewards(); }catch(e){}
+    return true;
+  },
+  setCleared: function(n){
+    var p = null; try{ p = v186EnsureP(); }catch(e){ p = null; }
+    if(!p) return false;
+    p.infHighestCleared = Math.max(0, Math.round(+n) || 0);
+    try{ v186PaintAll(); }catch(e){}
+    try{ luiPaintRewards(); }catch(e){}
+    return true;
+  },
+  home: luiBossHome,
+  init: luiInit
+};
+/* ===== v18.9 lobby-ui-fix 끝 ===== */
 
 })();
 
@@ -25227,6 +25572,77 @@ boot();
   pointer-events:none;-webkit-user-select:none;user-select:none;transform-origin:0 0}
 /* 사진 배경 위에서 옛 안개 레이어가 과하게 뜨지 않게 */
 #pgLobby.v14lobby .v13mist{opacity:.62}
+
+/* ============================================================
+   v18.9 — 로비 UI 4건 (apply_lobby_ui_fix.py)
+   (1) 보스 이름·서브타이틀 한지 후광 판
+   (2) 무한의 탑 인라인 '최초 클리어 보상권' 카드 제거 → '보상 보기' 버튼 자리
+   ============================================================ */
+/* (1) 보스 이름 / 서브타이틀 — 배경 돌·절벽 무늬와 무관하게 읽히는 밝은 한지 판 */
+#pgLobby .v13tag{isolation:isolate}
+#pgLobby .v13tag::before{
+  content:'';position:absolute;left:50%;top:48%;width:236px;height:calc(100% + 20px);
+  transform:translate(-50%,-50%);z-index:-1;pointer-events:none;
+  border-radius:50% 50% 44% 44%/44% 44% 56% 56%;
+  background:radial-gradient(60% 56% at 50% 44%,rgba(250,241,222,.95) 0%,rgba(247,236,212,.93) 38%,
+    rgba(242,227,199,.82) 62%,rgba(238,221,190,.42) 80%,rgba(238,221,190,0) 100%);
+  border:1px solid rgba(255,250,238,.4);
+  box-shadow:0 8px 20px -12px rgba(38,24,10,.55);
+  filter:blur(1px)}
+#pgLobby .v13tag .nm{color:#171008;text-shadow:0 1px 0 rgba(255,253,247,.86)}
+#pgLobby .v13tag .sub{color:#4a3a26;font-weight:800;text-shadow:0 1px 0 rgba(255,252,244,.85)}
+#pgLobby .v13tag .bd{box-shadow:0 2px 6px -3px rgba(60,20,12,.72)}
+/* 무한의 탑 — 배경 하단에 떠 있던 인라인 보상 카드 제거(스토리 로비와 같은 빈 하단) */
+#pgLobby .v186inf,#pgLobby #v186infTk{display:none!important}
+/* (2) 랭킹 + 보상 보기 — 일반 장 보상 줄(.v13rew: 6px 20px 0 · 24px)과 같은 높이·여백이라
+   1장 ↔ 무한의 탑 전환 때 성문·보스·버튼 세로 위치가 움직이지 않는다 */
+#pgLobby .v189row{display:none;gap:6px;margin:6px 20px 0;height:24px}
+#pgLobby .v189row.on{display:flex}
+#pgLobby .v189row>#lInfRank2.v181rank{flex:1 1 auto;width:auto;min-width:0;margin:0;height:24px;
+  border-radius:7px;font-size:11px;gap:5px}
+#pgLobby .v189row>#lInfRank2.v181rank b{width:18px;height:18px;border-radius:4px;font-size:10px}
+#pgLobby .v189row>#lInfRew2.v181rank{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:4px;
+  width:104px;margin:0;height:24px;border-radius:7px;letter-spacing:.03em;white-space:nowrap;
+  font-family:var(--serif);font-size:11px;font-weight:900;color:#2a1c0e;border:1px solid rgba(140,100,40,.55);
+  background:linear-gradient(120deg,#f8e5b8,#e4bf80 62%,#cba15c);
+  box-shadow:0 4px 10px -8px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,252,240,.72)}
+#pgLobby .v189row>#lInfRew2.v181rank b{flex:0 0 auto;display:grid;place-items:center;width:16px;height:16px;
+  border-radius:4px;font-family:var(--serif);font-size:9px;font-weight:900;color:#f8ecd2;
+  background:linear-gradient(180deg,#5a3f21,#2f2011)}
+#pgLobby .v189row>#lInfRew2.v181rank span{display:block;white-space:nowrap}
+#pgLobby .v189row>#lInfRew2.v181rank:active{transform:scale(.99)}
+/* 층별 보상 모달 */
+#v189rw{position:fixed;inset:0;z-index:98;display:none;align-items:center;justify-content:center;padding:16px}
+#v189rw.on{display:flex}
+#v189rw .sc{position:absolute;inset:0;background:rgba(8,5,2,.62)}
+#v189rw .box{position:relative;width:min(330px,calc(100vw - 30px));max-height:calc(100dvh - 40px);overflow:auto;
+  border-radius:12px;border:1px solid rgba(223,184,124,.55);color:#f6ead0;font-family:var(--kr);
+  background:linear-gradient(180deg,#241809,#160e05 62%,#120b04);
+  box-shadow:0 18px 44px -18px rgba(0,0,0,.95),inset 0 1px 0 rgba(246,226,184,.18)}
+#v189rw h3{margin:0;padding:12px 14px 8px;display:flex;align-items:center;gap:8px;
+  font-family:var(--serif);font-size:16px;font-weight:900;letter-spacing:.02em;color:#fff4d8}
+#v189rw h3 i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:4px;font-size:12px;
+  color:#2a1c0e;background:linear-gradient(180deg,#ffe9b6,#d8ab5d 62%,#a97e38)}
+#v189rw h3 button{margin-left:auto;width:28px;height:28px;border-radius:50%;cursor:pointer;line-height:1;font-size:13px;
+  border:1px solid rgba(223,184,124,.5);background:rgba(255,248,226,.08);color:#f3dda8}
+#v189rw .sub{padding:0 14px 6px;font-size:9px;font-weight:700;color:rgba(246,226,184,.55)}
+#v189rw .best{margin:2px 12px 8px;padding:6px 9px;border-radius:7px;font-size:10px;font-weight:800;color:#f3dda8;
+  background:linear-gradient(120deg,rgba(246,201,108,.16),rgba(246,201,108,.04));border:1px solid rgba(223,184,124,.32)}
+#v189rw .best b{color:#ffe9b6;font-weight:900}
+#v189rw .rows{padding:0 8px 2px}
+#v189rw .rw{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:6px;
+  padding:7px 8px;margin-bottom:4px;border-radius:7px;border:1px solid rgba(223,184,124,.16);
+  background:rgba(255,248,226,.045)}
+#v189rw .rw .fl{font-family:var(--mono);font-size:11px;font-weight:900;color:#ffe9b6}
+#v189rw .rw .tk{display:flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;color:rgba(246,226,184,.86)}
+#v189rw .rw .tk i{font-style:normal;display:grid;place-items:center;width:14px;height:14px;border-radius:3px;font-size:8px;
+  color:#2a1c0e;background:linear-gradient(180deg,#ffe9b6,#d8ab5d)}
+#v189rw .rw b{padding:2px 7px;border-radius:999px;border:1px solid transparent;font-size:9px;font-weight:900}
+#v189rw .rw b.ok{color:#8fe0a1;border-color:rgba(90,170,110,.55);background:rgba(50,120,70,.22)}
+#v189rw .rw b.wait{color:#ffd98a;border-color:rgba(223,184,124,.55);background:rgba(180,130,40,.2)}
+#v189rw .rw b.no{color:rgba(246,226,184,.42);border-color:rgba(246,226,184,.18)}
+#v189rw .rw.done{background:rgba(70,130,90,.16);border-color:rgba(90,170,110,.35)}
+#v189rw .note{padding:4px 14px 12px;font-size:8px;font-weight:700;line-height:1.5;color:rgba(246,226,184,.45)}
 </style>
 </body>
 </html>
