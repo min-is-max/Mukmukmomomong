@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#EDE4D1">
-<title>먹먹모모몽 · v18.6 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환 · 32종 궁극</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
+<title>먹먹모모몽 · v18.7 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
 <style>
 :root{
   --ink:#1b140d; --ink2:#120d08; --paper:#efe6d3; --paper2:#c9bda6;
@@ -3056,7 +3056,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
 
   <div id="upgrade" class="sheet">
     <h4>영수 강화 · 5단계 <i id="upCount">0기</i><button id="upX" aria-label="닫기">✕</button></h4>
-    <div class="snote"><b>먹물</b> 하나로 한 단계씩 올린다 · 단계마다 공격력·체력 <b>+10%</b> (등급이 높을수록 비싸다)</div>
+    <div class="snote"><b>먹물</b> 하나로 한 단계씩 올린다 · 단계마다 공격력·체력 <b>+13%</b> (등급이 높을수록 비싸다)</div>
     <div id="uplist"></div>
   </div>
 
@@ -3147,7 +3147,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
         <div class="v13stage" id="stageCard">
           <img class="v13bgimg" id="v13lobbyBg" alt="" aria-hidden="true" draggable="false">
           <div class="v13mist"></div>
-          <i id="v185ver" aria-hidden="true">v18.6</i>
+          <i id="v185ver" aria-hidden="true">v18.7</i>
 
           <div class="v13chap" id="v12rib">
             <span class="k"><i></i><em id="oChapKick">제1장</em></span>
@@ -3307,7 +3307,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
           <button id="lTest">테스트 +재화</button>
           <button id="lReset" class="ghost">진행 초기화</button>
         </div>
-        <div class="vfoot">MUKMUK MOMOMONG v18.6 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · CC0 SOUND BANK</div>
+        <div class="vfoot">MUKMUK MOMOMONG v18.7 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · SYNERGY · HARD MODE</div>
       </div>
     </div>
 
@@ -3383,7 +3383,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
           <div><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5 20.5 3.5 20.5 9.5 10 20 4 14 14.5 3.5Z"/><path d="M4 14l6 6"/><path d="M13 5l6 6"/></svg></i><span>공격력</span><b id="v13dAtk">—</b></div>
           <div><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.2-4.4-7.2-9.4A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.2 3C19.2 15.6 12 20 12 20Z"/></svg></i><span>체력</span><b id="v13dHp">—</b></div>
         </div>
-        <p class="v13dgrow">레벨당 공격력·체력 <b>+9%</b> · 영구 성장</p>
+        <p class="v13dgrow">레벨당 공격력·체력 <b>+13%</b> · 영구 성장</p>
         <div class="v14doc" id="v14dDoc"></div>
         <div class="v13drow"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 14.6 9l6 .9-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.9 9.4 9 12 3.5Z"/></svg>조각</span><b id="v13dShard">0 / 2</b></div>
         <div class="v13drow"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M9.2 10.2h5.6M9.2 13.8h5.6"/></svg>금화</span><b id="v13dGold">100</b></div>
@@ -3992,7 +3992,7 @@ function summonBrushFx(res, n, done){
 }
 
 /* ---------------- tuning ---------------- */
-var CUR_START   = 45;    /* v18.0 — 30 → 45 */    // v10.1 — 1-1 시작 먹물 30 (v9.0 은 60)
+var CUR_START   = 30;    /* v18.7 — 시작 먹물 30 고정(45 → 30) · 벼루 등 유물 보너스만 v18OnRunStart 에서 가산 */
 var DRAW_COST   = 15;    // v7.5 — 소환 1회 (20 → 15 먹물)
 /* v7.5 — 무료 리롤(REROLL 2) 폐지: 첫 리롤부터 유료.
    소환 1턴 안에서 5 → 10 → 20 → 40 → 80 … 매 리롤 2배, 소환을 마치면 다시 5먹물로 초기화. */
@@ -4458,7 +4458,7 @@ var TIER_HP  = [0, 286, 715, 1716, 4290, 8008, 14872];   // = TIER_DPS × 11초(
    같은 유닛 3기(3.0배) → ★2 1기 2.9배 + 비운 2칸 재소환 2.0배 = 4.9배(자리 3칸 그대로).
    ★3은 8.0배 — 3×★2(8.7배 자리 3칸)를 1칸으로 모으는 값. v7.6 확정값 [1.0, 2.2, 5.0] 에서 조정. */
 var STAR_MUL = [0, 1.00, 2.00, 5.00];   /* v18.4 — ★1 1배 · ★2 2배 · ★3 5배 */
-var LVL_GAIN = 0.10;                                // 강화 1단계 = +10% (공·체)
+var LVL_GAIN = 0.13;                                // v18.7 — 강화 1단계 = +13% (공·체)
 var LVL_MAX  = 5;
 /* v9.0 — 인게임 재화는 '먹물' 하나. 판매도 먹물로 돌려준다(등급별 기본 × 성급 배율). */
 var SELL_INK = [0, 3, 5, 8, 14, 22, 34];
@@ -5340,7 +5340,7 @@ function stageLabel(){ return '1-' + clamp(G.stage, 1, STAGE_MAX); }
 function enemyMulAt(s){
   var sd = stageDef(s);
   var base = (1 + 0.03*(s-1)) * (1 + 0.30*(G.cycle-1));   // v12.1 — 문당 11.5%→3% 완화: 난이도 곡선은 STAGES.mul 이 단조 상승으로 담당
-  return base * ((sd && sd.mul) ? sd.mul : 1);
+  return base * ((sd && sd.mul) ? sd.mul : 1) * ((typeof V11_DIFF !== 'undefined' && String(V11_DIFF) === 'hard') ? 1.5 : 1);   /* v18.7 — 어려움 = 적 체력·공격 1.5배 */
 }
 function enemyMul(){
   var v = enemyMulAt(G.stage);
@@ -5723,7 +5723,7 @@ function doAttack(u){
   if(u.arch === 'charger' && (u.chargeT || 0) > 0){ dmg *= 1.6; u.chargeT = 0; }
   /* v9.0 — 암살자 치명타·원딜/마법 피해 증강 */
   if(u.team === 'ally' && Math.random() < v18AllyCritChance(u)){
-    dmg *= 1.8;
+    dmg *= (1.8 + ((u.v187 && u.v187.critDmg) || 0));
     G.texts.push({x:u.x, y:u.y - unitH(u)*1.05, s:'치명', t:0, life:0.5, col:'#7C48B8', size:9, vy:-26});
   }
   if(u.team === 'ally' && augLv('rdmg') && (u.def.role === 'archer' || u.def.role === 'mage')) dmg *= (1 + 0.11 * augLv('rdmg'));
@@ -6203,7 +6203,7 @@ function addMana(u, n){
   if(!u || u.state === 'dead' || n <= 0) return;
   var k = 1, foes = u.team === 'ally' ? G.enemies : G.units;
   for(var i=0;i<foes.length;i++){ var v = foes[i]; if((v.myth === 'nebula' || v.myth === 'jegallyang') && v.state !== 'dead'){ k *= 0.6; break; } }
-  u.mana = clamp((u.mana || 0) + n * k, 0, 100);
+  u.mana = clamp((u.mana || 0) + n * k * ((u.v187 && u.v187.mana) || 1), 0, 100);
   if(u.mana >= 100) castSkill(u);
 }
 function stunUnit(v, dur){ if(!v || v.state === 'dead') return; v.stunT = Math.max(v.stunT || 0, dur); v.atkT = 0; }
@@ -12003,7 +12003,7 @@ var V8_SETTLED = null;                              // 부팅 시 자동 정산�
 
 /* ---- 영구 성장 수치 ---- */
 var PLVL_MAX = 10;
-var PLVL_GAIN = 0.09;                               // 레벨당 공격력·체력 +9%
+var PLVL_GAIN = 0.13;                               // v18.7 — 레벨당 공격력·체력 +13% (영구 강화)
 var PLVL_SHARD = [2, 4, 6, 10, 14, 18, 24, 30, 40]; // Lv1→2 … Lv9→10 필요 조각
 var PLVL_GOLD  = [100, 250, 500, 900, 1400, 2100, 3000, 4200, 5600];
 
@@ -12941,13 +12941,22 @@ function v11RenderTop(){
 function v11RenderDiff(){
   var hard = (V11_DIFF === 'hard');
   var nm = $('diffName'), sb = $('diffSub');
-  if(nm) nm.textContent = hard ? '어려움' : '일반';
+  if(nm){
+    nm.textContent = hard ? '어려움' : '일반';
+    if(nm.classList) nm.classList.toggle('hard', hard);
+  }
   if(sb){
-    sb.textContent = hard ? '준비 중' : '표준';
-    if(sb.classList) sb.classList.toggle('warn', hard);
+    sb.textContent = hard ? '적 1.5배' : '표준';
+    if(sb.classList){ sb.classList.toggle('warn', hard); sb.classList.toggle('hard', hard); }
   }
   var card = $('stageCard');
   if(card && card.classList) card.classList.toggle('hard', hard);
+  var sel = $('diffSel');
+  if(sel && sel.classList) sel.classList.toggle('only-hard', hard);
+  var dn = $('diffNext'), dp = $('diffPrev');
+  if(dn) dn.setAttribute('aria-label', '어려움 난이도로 (적 체력·공격 1.5배)');
+  if(dp) dp.setAttribute('aria-label', '일반 난이도로');
+  return hard;
 }
 /* 챕터 배너 비주얼 — 주입된 원경(문) 이미지를 그대로 쓴다. 없으면 CSS 그라데이션 폴백. */
 function v11StageArt(){
@@ -13096,17 +13105,17 @@ function v11Bind(){
     s.addEventListener('click', function(ev){ if(ev.target === s) v11SetOpen(false); });
   }
 }
-/* 난이도 좌우 선택 — 지금 열린 난이도는 '일반' 뿐이다.
-   어느 쪽을 눌러도 '어려움'은 준비 중임을 알리고 일반에 그대로 머문다. */
+/* v18.7 — 난이도 좌우 선택: '일반' ↔ '어려움' 실제 전환.
+   어려움은 스토리·무한의 탑 적 전체 체력·공격력 1.5배로 진행된다. */
 function v11DiffStep(d){
-  if(V11_DIFF !== 'hard'){
-    v11Modal('난', '어려움 난이도',
-      '적의 체력과 공격이 오르는 상위 난이도다<br>준비 중입니다 · 지금은 <b>일반</b>으로 진행된다');
-    v11RenderDiff();
-    return 'normal';
-  }
-  V11_DIFF = 'normal';
+  var want = (d > 0) ? 'hard' : 'normal';
+  if(want === V11_DIFF){ v11RenderDiff(); return V11_DIFF; }
+  V11_DIFF = want;
   v11RenderDiff();
+  try{
+    if(V11_DIFF === 'hard') v8Toast('어려움 난이도 · 적 체력·공격 1.5배', 'bad');
+    else v8Toast('일반 난이도 · 표준', 'gold');
+  }catch(e){}
   return V11_DIFF;
 }
 
@@ -14888,9 +14897,9 @@ function v16SpawnEnemies(){
     var b = makeUnit(bd, sd.bossStar || sd.star || 1, 'foe');
     b.boss = true;
     if(window.__V18API__) window.__V18API__.onBoss(b);          /* v18.0 — 보스 기믹 지정 */
-    b.maxHp = Math.round(b.maxHp * mul * (sd.bossHp || 2.6));
+    b.maxHp = Math.round(b.maxHp * mul * (sd.bossHp || 2.6) * (sd.bossScale || 1));   /* v18.7 — 층지기 등급 보정 */
     b.hp = b.maxHp;
-    b.atk = Math.round(b.atk * mul * (sd.bossAtk || 1.4) * V16_1_FOE_ATK * 10) / 10;   /* v16.1 — 보스도 1.2배 */
+    b.atk = Math.round(b.atk * mul * (sd.bossAtk || 1.4) * V16_1_FOE_ATK * (sd.bossScale || 1) * 10) / 10;   /* v18.7 — 층지기 등급 보정 */
     b.spawnCell = {c:(COLS - 1) / 2, r:1};
     var bc = { c: (COLS - 1) / 2, r: 1 };
     if(G.cells[1][bc.c]) bc = { c: (COLS - 1) / 2, r: 0 };
@@ -14977,7 +14986,7 @@ stageLabel = function(){ return v16Chapter() + '-' + clamp(G.stage, 1, STAGE_MAX
 enemyMulAt = function(s){
   var sd = stageDef(s);
   var base = (sd && sd.mul) ? sd.mul : 1;
-  return base * (window.__V18_FOEBUFF || 1.06) * (1 + 0.07 * ((G.cycle || 1) - 1));   /* v18.0 — 자원 확대에 맞춘 적 9% 상향(A/B 검증용 스위치) */
+  return base * (window.__V18_FOEBUFF || 1.06) * (1 + 0.07 * ((G.cycle || 1) - 1)) * ((typeof V11_DIFF !== 'undefined' && String(V11_DIFF) === 'hard') ? 1.5 : 1);   /* v18.7 — 어려움 = 적 체력·공격 1.5배 */
 };
 function v16ChapterUnlocked(ch){
   if(ch <= 1) return true;
@@ -15228,9 +15237,9 @@ function v16RefreshBoss(){
    H. UI 부팅
    ------------------------------------------------------------ */
 function v16Title(){
-  try{ document.title = '먹먹모모몽 · v18.6 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환/32종 궁극'; }catch(e){}
+  try{ document.title = '먹먹모모몽 · v18.7 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금'; }catch(e){}
   var f = document.querySelector('#vset .vfoot');
-  if(f) f.textContent = 'MUKMUK MOMOMONG v18.6 · 3D ROLE DICE · CC0 SOUND · ID CLOUD SAVE';
+  if(f) f.textContent = 'MUKMUK MOMOMONG v18.7 · 3D ROLE DICE · SYNERGY · ID CLOUD SAVE';
 }
 function v16Brand(){
   var sc = $('stageCard');
@@ -19656,13 +19665,13 @@ function v181PaintInfLobby(){
     if(bd) bd.textContent = '무한';
     if(cta){ cta.setAttribute('aria-label', '전투 시작 · 무한의 탑'); }
     if(rk) rk.style.display = '';
-    if(rew) rew.style.display = 'none';
-    if(prog) prog.style.display = 'none';
+    if(rew) rew.style.display = 'none';                    /* v18.7 — 보상 줄 자리는 랭킹 버튼이 같은 높이로 쓴다 */
+    if(prog){ prog.style.visibility = 'hidden'; prog.style.display = ''; }   /* v18.7 — 진행도 자리(높이) 보존 → 성문·보스 그림 세로 위치 고정 */
     if(sub) sub.textContent = '1층부터 끝없이 · 층마다 적이 기하급수로 강해진다';
   }else{
     if(rk) rk.style.display = 'none';
     if(rew) rew.style.display = '';
-    if(prog) prog.style.display = '';
+    if(prog){ prog.style.visibility = 'visible'; prog.style.display = ''; }
     if(sub) sub.textContent = '1-1부터 1-15까지 한 번에 · 중간 이탈 없이 연속 진행';
     if(bd) bd.textContent = '문지기';
     if(!V181.layoutLock){ V181.layoutLock = 1; try{ v12RenderStage(); }catch(e){} V181.layoutLock = 0; }
@@ -23151,6 +23160,866 @@ try{ if(typeof v8Load === 'function'){
 } }catch(e){}
 try{ if(typeof document !== 'undefined' && document.readyState !== 'loading') setTimeout(function(){ try{ v186OnProfile(1); }catch(e){} }, 200); }catch(e){}
 
+/* V18_7_MARK */
+/* ============================================================
+   v18.7 — 시작 먹물 30 고정 · 강화 성장률 13% · 재화 기반 난이도 재설계 ·
+           어려움 모드 해금(적 체력·공격 1.5배) · 롤토체스식 시너지(중복 기물 불인정)
+   ============================================================ */
+var V187 = {
+  ver: '18.7',
+  startInk: 30,
+  hardMul: 1.5,
+  lvlGain: 0.13,
+  permGain: 0.13,
+  /* 스토리 — 장별 배율(v18.5 결과에 한 번 더 곱한다) · 문별 추가 계수 */
+  storyF: {
+    1: 0.92,
+    2: 1.12,
+    3: 1.35,
+    4: 1.22,
+    5: 1.2,
+    6: 0.95,
+    7: 0.85,
+    8: 1,
+    9: 1.15,
+    10: 1
+  },
+  storyDoor: {
+    1: {
+        1: 1,
+        2: 1.5,
+        3: 0.9
+      },
+    2: {
+        1: 0.8,
+        2: 0.95,
+        3: 1.05
+      },
+    3: {
+        1: 0.8,
+        2: 0.95,
+        3: 1.05
+      },
+    4: {
+        1: 0.8,
+        2: 0.95,
+        3: 1.05
+      },
+    5: {
+        1: 0.8,
+        2: 0.95,
+        3: 1.05
+      },
+    6: {
+        1: 0.8,
+        2: 0.95,
+        3: 1.05,
+        4: 0.75,
+        5: 0.85,
+        6: 0.95
+      },
+    7: {
+        1: 0.8,
+        2: 0.95,
+        3: 1.05,
+        4: 0.75,
+        5: 0.85,
+        6: 0.95
+      },
+    8: {
+        1: 0.8,
+        2: 0.95,
+        3: 1.05,
+        4: 0.75,
+        5: 0.85,
+        6: 0.95
+      },
+    9: {
+        1: 0.8,
+        2: 0.95,
+        3: 1.05,
+        4: 0.75,
+        5: 0.85,
+        6: 0.95
+      },
+    10: {
+        1: 0.8,
+        2: 0.95,
+        3: 1.05,
+        4: 0.75,
+        5: 0.85,
+        6: 0.95
+      }
+  },
+  stageMobs: {
+    1: {
+      1: ["dog", "rat"],
+      2: ["dog", "rabbit", "rat"],
+      3: ["chicken", "dog", "rabbit", "ox"]
+    },
+    2: {
+      1: ["horse", "snake"],
+      2: ["horse", "taotie", "monkey"],
+      3: ["snake", "taowu", "horse", "hundun"]
+    },
+    3: {
+      1: ["tiger", "monkey"],
+      2: ["tiger", "taowu", "snake"],
+      3: ["qiongqi", "tiger", "taowu", "horse"]
+    },
+    4: {
+      1: ["taotie", "qiongqi"],
+      2: ["taotie", "qiongqi", "hundun"],
+      3: ["taowu", "hundun", "qiongqi", "taotie"]
+    },
+    5: {
+      1: ["taotie", "xiangliu"],
+      2: ["taotie", "xiangliu", "qiongqi"],
+      3: ["hundun", "taowu", "xiangliu", "qiongqi"]
+    },
+    6: {
+      1: ["xiangliu", "hundun"],
+      2: ["xiangliu", "hundun", "taowu"],
+      3: ["qiongqi", "taotie", "hundun", "xiangliu"]
+    },
+    7: {
+      1: ["taowu", "qiongqi"],
+      2: ["taowu", "qiongqi", "taotie"],
+      3: ["hundun", "xiangliu", "taowu", "qiongqi"]
+    },
+    8: {
+      1: ["hundun", "taotie"],
+      2: ["hundun", "taotie", "xiangliu"],
+      3: ["qiongqi", "taowu", "taotie", "hundun"]
+    },
+    9: {
+      1: ["xiangliu", "taowu"],
+      2: ["xiangliu", "taowu", "hundun"],
+      3: ["taotie", "qiongqi", "xiangliu", "taowu"]
+    },
+    10: {
+      1: ["qiongqi", "hundun"],
+      2: ["qiongqi", "hundun", "taotie"],
+      3: ["taowu", "xiangliu", "qiongqi", "hundun"]
+    }
+  },
+  /* 무한의 탑 — v18.5 곡선 위에 1~N층 초반 계단을 더한다 */
+  inf: {
+    base: 0.55,
+    grow: 1.06,
+    t6: 0.14,
+    t6Wall: 0.36,
+    wall: 51,
+    earlyN: 14,
+    earlyK: 0,
+    bossGap: 0.55,
+    early: {
+  1: 1.35,
+  2: 1.25,
+  3: 2.2,
+  4: 2.1,
+  5: 1.95,
+  6: 1.8,
+  7: 1.65,
+  8: 1.52,
+  9: 1.4,
+  10: 1.3,
+  11: 1.22,
+  12: 1.15,
+  13: 1.09,
+  14: 1.05,
+  15: 1
+}
+  },
+  /* 시너지 캐시 */
+  synOn: true,
+  sig: '',
+  data: null,
+  modalOpen: false,
+  lastRender: ''
+};
+
+/* ---------------- 0. 어려움 모드 ---------------- */
+function v187HardOn(){ return (typeof V11_DIFF !== 'undefined' && String(V11_DIFF) === 'hard'); }
+function v187HardMul(){ return v187HardOn() ? V187.hardMul : 1; }
+/* 스토리·무한의 탑 공통 적 배율 — enemyMulAt 이 부른다 */
+function v187FoeMul(){
+  var m = 1;
+  try{ m *= v187HardMul(); }catch(e){}
+  return m;
+}
+
+/* ---------------- 1. 스토리 난이도 — 재화 기반 성장 시뮬레이션으로 산출한 장/문 계수 ---------------- */
+function v187StoryFactor(ch, d){
+  var f = (V187.storyF[ch] == null) ? 1 : V187.storyF[ch];
+  var dd = V187.storyDoor[ch];
+  if(dd && dd[d] != null) f *= dd[d];
+  return f;
+}
+function v187ApplyStory(){
+  var n = 0;
+  try{
+    for(var i = 0; i < V16_ALL_STAGES.length; i++){
+      var ch = Math.floor(i / 15) + 1, d = (i % 15) + 1, sd = V16_ALL_STAGES[i];
+      if(sd.v187o == null) sd.v187o = (sd.v185o == null ? sd.mul : sd.v185o);
+      sd.mul = +(sd.v187o * v187StoryFactor(ch, d)).toFixed(4);
+      var mo = V187.stageMobs[ch];
+      if(mo && mo[d]) sd.mobs = mo[d].slice();
+      n++;
+    }
+    var cur = v16Chapter();
+    STAGES = V16_ALL_STAGES.slice((cur - 1) * STAGE_MAX, cur * STAGE_MAX);
+  }catch(e){}
+  return n;
+}
+function v187StoryTable(ch){
+  var a = [], st = ((ch || v16Chapter()) - 1) * 15;
+  for(var i = 0; i < 15; i++){
+    var sd = V16_ALL_STAGES[st + i]; if(!sd) continue;
+    a.push({d:i + 1, n:sd.n, mul:sd.mul, mobs:(sd.mobs || []).length, boss:sd.boss || null});
+  }
+  return a;
+}
+
+/* ---------------- 2. 무한의 탑 커브 — 1~15층 계단 + v18.5 곡선 유지 ---------------- */
+function v187InfEarly(f){
+  var e = V187.inf, tb = e.early;
+  if(tb && tb[f] != null) return tb[f];
+  var n = Math.max(1, e.earlyN || 1), k = e.earlyK || 0;
+  if(!k) return 1;
+  var t = Math.max(0, (n - (f - 1)) / n);
+  return 1 + k * t;
+}
+function v187InfDef(f){
+  f = clampN(f, 1, INF_MAX);
+  var mobs = Math.min(V182.inf.mobsMax, V182.inf.mobsBase + Math.floor((Math.max(1, f) - 1) / V182.inf.mobsStep));
+  var t = infLowTier(f);
+  var ids = ['rat','rabbit','sheep','chicken','dog','pig','ox','tiger','imoogi','snake','horse','monkey','taotie','qiongqi','taowu','hundun','gumiho','xiangliu','wukong','asura','yeomra','haetae'];
+  var pool = [], i;
+  for(i = 0; i < ids.length; i++){
+    var fd = v16FoeSafe(ids[i]);
+    if(fd && +fd.t <= t && +fd.t >= Math.max(1, t - 1)) pool.push(ids[i]);
+  }
+  if(!pool.length) pool = ['rat', 'dog', 'pig', 'sheep'];
+  var arr = [];
+  for(i = 0; i < mobs; i++) arr.push(pool[(i * 3 + f) % pool.length]);
+  var tk = (t === 6) ? (f >= V187.inf.wall ? V187.inf.t6Wall : V187.inf.t6) : 1;
+  var mul = V187.inf.base * Math.pow(V187.inf.grow, f - 1) * tk * v187InfEarly(f);
+  var def = {n:'무한의 탑 ' + f + '층', mobs:arr, mul:mul, star:1, bossScale:1};
+  if(f % V182.inf.bossEvery === 0){
+    if(arr.length > 3) arr.length = Math.max(3, arr.length - 2);
+    var bosses = V182.inf.bosses;
+    def.boss = bosses[(f / V182.inf.bossEvery - 1) % bosses.length];
+    def.bossName = '층지기';
+    def.bossHp = 1.70 + Math.min(1.30, f / 60);
+    def.bossAtk = 1.05 + Math.min(0.55, f / 90);
+    /* v18.7 — 층지기가 층 대역보다 높은 등급이면 그만큼 실전투력을 깎아 층에 맞춘다.
+       (20·30·40층의 t6 층지기가 등급 3단 위라 그대로 두면 12신화 덱만 통과하는 벽이 된다) */
+    var bd = null;
+    try{ bd = BY_ID[def.boss]; }catch(e){ bd = null; }
+    var gap = bd ? Math.max(0, (+bd.t || 1) - t) : 0;
+    def.bossScale = Math.pow(V187.inf.bossGap, gap);
+  }
+  return def;
+}
+infStageDef = v187InfDef;
+function v187InfTable(upTo){
+  var a = [], n = Math.min(INF_MAX, upTo || 60);
+  for(var f = 1; f <= n; f++){
+    var d = v187InfDef(f);
+    a.push({f:f, mul:+d.mul.toFixed(3), mobs:(d.mobs || []).length, tier:infLowTier(f), boss:!!d.boss});
+  }
+  return a;
+}
+
+/* ---------------- 3. 롤토체스식 시너지 ---------------- */
+var V187_ROLE_SYN = {
+  tanker:  {name:'탱커',   glyph:'탱', col:'#2E5E96', kind:'hp',   tiers:[0, 0.10, 0.20, 0.35], lab:'체력'},
+  warrior: {name:'전사',   glyph:'전', col:'#B03A2A', kind:'atk',  tiers:[0, 0.10, 0.20, 0.35], lab:'공격력'},
+  archer:  {name:'궁수',   glyph:'궁', col:'#F5B800', kind:'aspd', tiers:[0, 0.10, 0.20, 0.35], lab:'공격속도'},
+  assassin:{name:'암살자', glyph:'암', col:'#6A3E92', kind:'crit', tiers:[0, 0.10, 0.20, 0.30], lab:'치명타 확률',
+            tiers2:[0, 0.15, 0.30, 0.50], lab2:'치명피해'},
+  healer:  {name:'힐러',   glyph:'힐', col:'#3F8F4A', kind:'heal', tiers:[0, 0.15, 0.30, 0.50], lab:'회복량'},
+  mage:    {name:'술사',   glyph:'법', col:'#D94E8A', kind:'mana', tiers:[0, 0.15, 0.30, 0.50], lab:'스킬 가속'}
+};
+var V187_ROLE_ORDER = ['tanker', 'warrior', 'archer', 'assassin', 'healer', 'mage'];
+var V187_GRADE = [
+  {k:'일반', t:1, col:'#5a6050'},
+  {k:'희귀', t:2, col:'#3F7FA8'},
+  {k:'영웅', t:3, col:'#7B5EA8'},
+  {k:'전설', t:4, col:'#D8A24E'},
+  {k:'6룡',  t:5, col:'#C08A3A'},
+  {k:'신화', t:6, col:'#C0392B'}
+];
+var V187_GRADE_TIER = [0, 0.08, 0.15, 0.25];
+var V187_HARMONY = 0.10;
+
+function v187GradeKey(d){
+  if(!d) return null;
+  var t = +d.t || 1;
+  for(var i = 0; i < V187_GRADE.length; i++) if(V187_GRADE[i].t === t) return V187_GRADE[i].k;
+  return '일반';
+}
+function v187GradeCol(k){
+  for(var i = 0; i < V187_GRADE.length; i++) if(V187_GRADE[i].k === k) return V187_GRADE[i].col;
+  return '#8a6a2e';
+}
+function v187SynTier(n){ return n >= 4 ? 3 : (n >= 3 ? 2 : (n >= 2 ? 1 : 0)); }
+function v187TierName(t){ return t >= 3 ? '4종+' : (t === 2 ? '3종' : (t === 1 ? '2종' : '—')); }
+function v187Pct(v){ return (Math.round(v * 1000) / 10) + '%'; }
+
+/* 전장에 나와 있는(cell) 아군 중 같은 id 는 1종으로만 센다 — 대기석 제외 */
+function v187BoardSig(){
+  if(!G) return '';
+  var a = [];
+  for(var i = 0; i < G.units.length; i++){
+    var u = G.units[i];
+    if(!u || u.team !== 'ally' || !u.cell || u.bench != null || u.state === 'dead') continue;
+    a.push(u.def.id);
+  }
+  a.sort();
+  return a.join('|');
+}
+function v187SynData(){
+  var sig = v187BoardSig();
+  if(V187.sig === sig && V187.data) return V187.data;
+  var d = {sig:sig, ids:[], count:0, roleN:{}, gradeN:{}, roles:{}, grades:{}, harmony:false, roleOn:0};
+  var i;
+  for(i = 0; i < V187_ROLE_ORDER.length; i++) d.roleN[V187_ROLE_ORDER[i]] = 0;
+  for(i = 0; i < V187_GRADE.length; i++) d.gradeN[V187_GRADE[i].k] = 0;
+  if(G){
+    var seen = {};
+    for(i = 0; i < G.units.length; i++){
+      var u = G.units[i];
+      if(!u || u.team !== 'ally' || !u.cell || u.bench != null || u.state === 'dead') continue;
+      if(seen[u.def.id]) continue;
+      seen[u.def.id] = 1;
+      d.ids.push(u.def.id); d.count++;
+      if(V187_ROLE_SYN[u.def.role]) d.roleN[u.def.role]++;
+      var gk = v187GradeKey(u.def);
+      if(gk) d.gradeN[gk]++;
+    }
+  }
+  for(i = 0; i < V187_ROLE_ORDER.length; i++){
+    var r = V187_ROLE_ORDER[i];
+    d.roles[r] = v187SynTier(d.roleN[r]);
+    if(d.roleN[r] > 0) d.roleOn++;
+  }
+  for(i = 0; i < V187_GRADE.length; i++){
+    var k = V187_GRADE[i].k;
+    d.grades[k] = v187SynTier(d.gradeN[k]);
+  }
+  d.harmony = (d.roleOn >= 6);
+  V187.sig = sig; V187.data = d;
+  return d;
+}
+function v187SynFor(u){
+  var out = {hp:1, atk:1, aspd:1, heal:1, crit:0, critDmg:0, mana:1, role:0, grade:0, harmony:0};
+  if(!u || !u.def) return out;
+  var d = v187SynData();
+  var rs = V187_ROLE_SYN[u.def.role];
+  if(rs){
+    var tr = d.roles[u.def.role] || 0;
+    if(tr > 0){
+      out.role = tr;
+      var v = rs.tiers[tr];
+      if(rs.kind === 'hp') out.hp *= (1 + v);
+      else if(rs.kind === 'atk') out.atk *= (1 + v);
+      else if(rs.kind === 'aspd') out.aspd *= (1 + v);
+      else if(rs.kind === 'heal') out.heal *= (1 + v);
+      else if(rs.kind === 'mana') out.mana *= (1 + v);
+      else if(rs.kind === 'crit'){ out.crit += v; out.critDmg += rs.tiers2[tr]; }
+    }
+  }
+  var gk = v187GradeKey(u.def), tg = d.grades[gk] || 0;
+  if(tg > 0){
+    out.grade = tg;
+    var gv = V187_GRADE_TIER[tg];
+    out.hp *= (1 + gv); out.atk *= (1 + gv);
+  }
+  if(d.harmony){ out.harmony = 1; out.hp *= (1 + V187_HARMONY); out.atk *= (1 + V187_HARMONY); }
+  return out;
+}
+function v187SynStat(u){
+  if(!u || u.team !== 'ally' || !u.def) return u;
+  var m = v187SynFor(u);
+  u.v187 = m;
+  u.maxHp = Math.max(1, Math.round(u.maxHp * m.hp));
+  u.atk = Math.round(u.atk * m.atk * 10) / 10;
+  u.aspd = Math.round(u.aspd * m.aspd * 100) / 100;
+  if(u.heal) u.heal = Math.round(u.heal * m.heal);
+  if(u.hp > u.maxHp) u.hp = u.maxHp;
+  return u;
+}
+/* 보드가 바뀌면 아군 전체를 기본값부터 다시 계산해 시너지를 얹는다(누적 없음) */
+function v187SynAll(){
+  if(!G || !G.units) return 0;
+  var n = 0;
+  V187.sig = ''; V187.data = null;
+  try{ v187SynData(); }catch(e){}
+  for(var i = 0; i < G.units.length; i++){
+    var u = G.units[i];
+    if(!u || u.team !== 'ally') continue;
+    try{ recalc(u); n++; }catch(e){}
+  }
+  return n;
+}
+
+/* ---------------- 4. 전투 훅 ---------------- */
+var _v187Recalc = recalc;
+recalc = function(u){
+  _v187Recalc.apply(null, arguments);
+  try{ if(u && u.team === 'ally') v187SynStat(u); }catch(e){}
+  return u;
+};
+var _v187Crit = v18AllyCritChance;
+v18AllyCritChance = function(u){
+  var c = _v187Crit.apply(null, arguments);
+  try{ if(u && u.v187 && u.v187.crit) c += u.v187.crit; }catch(e){}
+  return Math.min(0.90, c);
+};
+
+/* ---------------- 5. 전투 화면 시너지 칩 ---------------- */
+function v187ChipHTML(){
+  var d = v187SynData(), out = [], i;
+  for(i = 0; i < V187_ROLE_ORDER.length; i++){
+    var r = V187_ROLE_ORDER[i], t = d.roles[r];
+    if(!t) continue;
+    var rs = V187_ROLE_SYN[r];
+    out.push({w:10 + t * 4 + d.roleN[r], html:'<span class="v187chip" data-c="role" data-k="' + r + '" style="--c:' + rs.col + '">'
+      + '<i>' + rs.glyph + '</i>' + rs.name + ' <b>' + d.roleN[r] + '</b></span>'});
+  }
+  for(i = 0; i < V187_GRADE.length; i++){
+    var g = V187_GRADE[i], tg = d.grades[g.k];
+    if(!tg) continue;
+    out.push({w:6 + tg * 4 + d.gradeN[g.k], html:'<span class="v187chip gr" data-c="grade" data-k="' + g.k + '" style="--c:' + g.col + '">'
+      + '<i>' + g.k.charAt(0) + '</i>' + g.k + ' <b>' + d.gradeN[g.k] + '</b></span>'});
+  }
+  if(d.harmony){
+    out.push({w:40, html:'<span class="v187chip harm" data-c="harm" data-k="조화" style="--c:#d8ab5d">'
+      + '<i>和</i>조화 <b>6</b></span>'});
+  }
+  if(!out.length) return '';
+  out.sort(function(a, b){ return b.w - a.w; });
+  var h = '';
+  for(i = 0; i < out.length && i < 6; i++) h += out[i].html;
+  if(out.length > 6) h += '<span class="v187chip more" data-c="all" data-k="more" style="--c:#8a6a2e">+' + (out.length - 6) + '</span>';
+  return h;
+}
+function v187SynRender(){
+  var host = document.getElementById('v187syn');
+  if(!host || !G) return false;
+  var h = '';
+  try{ h = v187ChipHTML(); }catch(e){ h = ''; }
+  var on = !!h && (G.phase === 'battle' || G.phase === 'prep');
+  var stageEl = document.getElementById('stage');
+  if(stageEl && stageEl.classList) stageEl.classList.toggle('v187has', on);
+  if(on){
+    if(V187.lastRender !== h){ host.innerHTML = h; V187.lastRender = h; }
+    host.classList.add('on');
+    host.setAttribute('data-count', String(v187SynData().count));
+  }else{
+    if(V187.lastRender !== ''){ host.innerHTML = ''; V187.lastRender = ''; }
+    host.classList.remove('on');
+    host.setAttribute('data-count', '0');
+  }
+  return on;
+}
+/* 상세 모달 */
+function v187SynModalHTML(){
+  var d = v187SynData(), h = '', i;
+  h += '<div class="v187mbox">';
+  h += '<div class="v187mhead"><b>시너지</b><em>전장 ' + d.count + '종 · 같은 영수 중복은 1종</em>'
+     + '<button id="v187mX" aria-label="닫기">✕</button></div>';
+  h += '<div class="v187mharm' + (d.harmony ? ' on' : '') + '">'
+     + '<b>조화</b><em>서로 다른 6개 역할군 배치</em>'
+     + '<span>' + d.roleOn + '/6 · ' + (d.harmony ? ('아군 전체 공격력 +' + v187Pct(V187_HARMONY) + ' &amp; 체력 +' + v187Pct(V187_HARMONY)) : '미발동') + '</span></div>';
+  h += '<div class="v187mgrid">';
+  h += '<div class="v187mcol"><h5>역할군</h5>';
+  for(i = 0; i < V187_ROLE_ORDER.length; i++){
+    var r = V187_ROLE_ORDER[i], rs = V187_ROLE_SYN[r], n = d.roleN[r], t = d.roles[r];
+    var cur = t ? ('+' + v187Pct(rs.tiers[t]) + ' ' + rs.lab + (rs.kind === 'crit' ? (' · +' + v187Pct(rs.tiers2[t]) + ' ' + rs.lab2) : '')) : '미발동';
+    var nx = '';
+    if(t < 3){
+      var need = (t === 0 ? 2 : (t === 1 ? 3 : 4));
+      nx = need + '종까지 ' + (need - n) + '종';
+    }else nx = '최대';
+    h += '<div class="v187row' + (t ? ' on' : '') + '" style="--c:' + rs.col + '">'
+       + '<i>' + rs.glyph + '</i><b>' + rs.name + '</b><u>' + n + '</u>'
+       + '<em>' + cur + '</em>' + (t ? '' : '<s>' + nx + '</s>') + '</div>';
+  }
+  h += '</div><div class="v187mcol"><h5>등급</h5>';
+  for(i = 0; i < V187_GRADE.length; i++){
+    var g = V187_GRADE[i], gn = d.gradeN[g.k], gt = d.grades[g.k];
+    var gcur = gt ? ('+' + v187Pct(V187_GRADE_TIER[gt]) + ' 체력·공격력') : '미발동';
+    var gneed = (gt < 3) ? ((gt === 0 ? 2 : (gt === 1 ? 3 : 4)) + '종까지 ' + ((gt === 0 ? 2 : (gt === 1 ? 3 : 4)) - gn) + '종') : '최대';
+    h += '<div class="v187row' + (gt ? ' on' : '') + '" style="--c:' + g.col + '">'
+       + '<i>' + g.k.charAt(0) + '</i><b>' + g.k + '</b><u>' + gn + '</u>'
+       + '<em>' + gcur + '</em>' + (gt ? '' : '<s>' + gneed + '</s>') + '</div>';
+  }
+  h += '</div></div>';
+  h += '<div class="v187mnote">같은 영수는 여러 기를 세워도 <b>1종</b>으로만 센다 · 대기석은 제외 · 전투 중 실시간 반영</div>';
+  h += '</div>';
+  return h;
+}
+function v187SynModal(open){
+  var m = document.getElementById('v187synm');
+  if(!m){
+    if(!open) return false;
+    var b = document.getElementById('app') || document.body;
+    m = document.createElement('div');
+    m.id = 'v187synm';
+    b.appendChild(m);
+    m.addEventListener('click', function(ev){
+      if(ev.target === m || (ev.target && ev.target.id === 'v187mX')) v187SynModal(false);
+    });
+  }
+  if(open){
+    m.innerHTML = v187SynModalHTML();
+    m.classList.add('on');
+    V187.modalOpen = true;
+  }else{
+    m.classList.remove('on');
+    V187.modalOpen = false;
+  }
+  return V187.modalOpen;
+}
+function v187BindSyn(){
+  var host = document.getElementById('v187syn');
+  if(!host || host.__v187b) return false;
+  host.__v187b = 1;
+  /* 칩은 전장 위에 떠 있어 pointerdown 이 전장 드래그로 먼저 먹힌다.
+     문서 캡처 단계에서 칩 터치를 먼저 받아 상세 모달을 연다. */
+  var hit = function(ev){
+    var t = ev.target;
+    var c = (t && t.closest) ? t.closest('.v187chip') : null;
+    if(!c) return false;
+    if(ev.stopPropagation) ev.stopPropagation();
+    if(ev.preventDefault) ev.preventDefault();
+    setTimeout(function(){ v187SynModal(true); }, 0);
+    return true;
+  };
+  if(!window.__V187_SYNBIND__){
+    window.__V187_SYNBIND__ = 1;
+    document.addEventListener('pointerdown', function(ev){ if(hit(ev)) return; }, true);
+    document.addEventListener('click', function(ev){
+      if(ev.target && ev.target.closest && ev.target.closest('#v187synm')) return;
+      hit(ev);
+    }, true);
+  }
+  return true;
+}
+function v187SynHost(){
+  var host = document.getElementById('v187syn');
+  if(host) return host;
+  var stage = document.getElementById('stage') || document.getElementById('board');
+  if(!stage) return null;
+  host = document.createElement('div');
+  host.id = 'v187syn';
+  host.className = 'v187syn';
+  host.setAttribute('role', 'button');
+  host.setAttribute('tabindex', '0');
+  host.setAttribute('aria-label', '활성 시너지 — 눌러서 전체 시너지 보기');
+  try{ stage.appendChild(host); }catch(e){ return null; }
+  v187BindSyn();
+  return host;
+}
+
+/* ---------------- 6. 갱신 훅 ---------------- */
+var _v187RefreshUI = refreshUI;
+refreshUI = function(){
+  var r = _v187RefreshUI.apply(null, arguments);
+  try{ v187SynHost(); v187SynRender(); }catch(e){}
+  return r;
+};
+var _v187BeginBattle = beginBattle;
+beginBattle = function(){
+  var r = _v187BeginBattle.apply(null, arguments);
+  try{ v187SynAll(); v187SynHost(); v187SynRender(); }catch(e){}
+  return r;
+};
+
+/* ---------------- 7. 부팅 ---------------- */
+try{ v187ApplyStory(); }catch(e){}
+try{ v187SynHost(); v187SynRender(); }catch(e){}
+
+/* ---------------- 8. 검증 API ---------------- */
+function v187SnapSave(){
+  try{
+    return {lvl: JSON.parse(JSON.stringify(P.lvl || {})), unlocked: JSON.parse(JSON.stringify(P.unlocked || {})),
+            relics: JSON.parse(JSON.stringify(P.relics || {})), slots: (P.relicSlots || []).slice()};
+  }catch(e){ return null; }
+}
+function v187RestoreSave(s){
+  if(!s) return false;
+  try{ P.lvl = s.lvl; P.unlocked = s.unlocked; P.relics = s.relics; P.relicSlots = s.slots; }catch(e){ return false; }
+  return true;
+}
+/* 스토리 한 장 완주 봇 — 신규 계정(영구 강화 0 · 신화 미해금) 기본값으로 실제 먹물 경제를 굴린다.
+   opts: {ch, plvl(영구 강화 레벨), mythN(해금 신화 수), relics:['rl_hp5'], maxSteps} */
+function v187StoryBot(opts){
+  opts = opts || {};
+  var ch = clamp(opts.ch || 1, 1, 10);
+  var snap = v187SnapSave();
+  var out = {ch:ch, doors:[], maxDoor:0, win:false};
+  try{
+    var i;
+    if(opts.plvl != null){ for(i = 0; i < UDEFS.length; i++) P.lvl[UDEFS[i].id] = clamp(opts.plvl, 1, PLVL_MAX); }
+    if(opts.mythN != null){
+      var mythIds = UDEFS.filter(function(d){ return +d.t === 6; }).map(function(d){ return d.id; });
+      if(opts.mythN <= 0){ for(i = 0; i < mythIds.length; i++) delete P.unlocked[mythIds[i]]; }
+      else for(i = 0; i < opts.mythN && i < mythIds.length; i++) P.unlocked[mythIds[i]] = 1;
+    }
+    if(opts.relics){
+      P.relics = {}; P.relicSlots = [null, null];
+      for(i = 0; i < opts.relics.length && i < 2; i++){ var rid = opts.relics[i]; if(rid){ P.relics[rid] = 1; P.relicSlots[i] = rid; } }
+    }
+    try{ v8Save(); }catch(e){}
+    G.chapter = ch; P.chapter = ch; v16ApplyChapter(ch);
+    window.__V8__.startRun();
+    var guard = 0;
+    while(guard++ < 30 && G && !G.defeatOpen && !(G.run && G.run.ended)){
+      if(G.augOpen){
+        try{ pickAugment(AUGS_V18[(Math.random() * AUGS_V18.length) | 0].id); }catch(e){ G.augOpen = false; }
+        continue;
+      }
+      var acts = {};
+      try{ acts = window.__V18__.simPrep(opts.maxSteps || 220); }catch(e){ acts = {err:String(e)}; }
+      var rec = {door:G.stage, ink:G.cur, lv:G.lv, units:G.units.length, crew:crewCap(), acts:acts};
+      try{
+        var tm = {}, s2 = 0, n2 = 0, k;
+        for(k = 0; k < G.units.length; k++){
+          var uu = G.units[k]; if(uu.team !== 'ally') continue;
+          tm['t' + uu.def.t] = (tm['t' + uu.def.t] || 0) + 1;
+          if(uu.cell){ s2 += (uu.lvl || 1); n2++; }
+        }
+        rec.tiers = tm; rec.avgLvl = n2 ? +(s2 / n2).toFixed(2) : 0;
+      }catch(e){}
+      out.doors.push(rec);
+      if(!beginBattle()){
+        var tries = 0;
+        while(benchUnits()[0] && boardCount() < crewCap() && tries++ < 14){
+          var sp = freeAllyCell(false);
+          if(!sp || !deployFromBench(benchUnits()[0], sp.c, sp.r)) break;
+        }
+        if(!beginBattle()){ rec.nobattle = 1; break; }
+      }
+      var t = 0; while(G.phase === 'battle' && t++ < 2400) update(1/30);
+      var g = 0; while(G.gate > 0 && g++ < 400) update(1/30);
+      rec.secs = +(t / 30).toFixed(1);
+      rec.win = !!(G.run && G.run.cleared && G.run.cleared.indexOf(rec.door) >= 0) || (G.stage > rec.door);
+      rec.lives = G.lives;
+      if(!rec.win) break;
+      if(G.defeatOpen || (G.run && G.run.ended)) break;
+    }
+    for(i = 0; i < out.doors.length; i++) if(out.doors[i].win && out.doors[i].door > out.maxDoor) out.maxDoor = out.doors[i].door;
+    out.win = !!(G && G.run && G.run.ended && !G.defeatOpen);
+    out.lives = G ? G.lives : 0;
+  }catch(e){ out.error = String(e); }
+  v187RestoreSave(snap);
+  return out;
+}
+function v187SynOf(id){
+  var u = null;
+  if(G) for(var i = 0; i < G.units.length; i++){ if(G.units[i].team === 'ally' && G.units[i].def.id === id){ u = G.units[i]; break; } }
+  if(!u){ u = makeUnit(BY_ID[id], 1, 'ally'); }
+  var m = v187SynFor(u);
+  return {id:id, role:(u.def && u.def.role) || '', grade:v187GradeKey(u.def), roleTier:m.role, gradeTier:m.grade, harmony:m.harmony,
+          hp:+(m.hp).toFixed(4), atk:+(m.atk).toFixed(4), aspd:+(m.aspd).toFixed(4), heal:+(m.heal).toFixed(4),
+          crit:+m.crit.toFixed(4), critDmg:+m.critDmg.toFixed(4), mana:+(m.mana).toFixed(4)};
+}
+function v187StatOf(id){
+  var u = null;
+  if(G) for(var i = 0; i < G.units.length; i++){ if(G.units[i].team === 'ally' && G.units[i].def.id === id){ u = G.units[i]; break; } }
+  if(!u) return null;
+  return {id:id, hp:u.maxHp, atk:u.atk, aspd:u.aspd, heal:u.heal, star:u.star, lvl:u.lvl, cell:u.cell ? {c:u.cell.c, r:u.cell.r} : null,
+          syn:u.v187 || null};
+}
+function v187SetupTeam(list, crewLv){
+  if(!G) return [];
+  v185ClearAllies();
+  G.phase = 'prep'; G.gate = 0; G.defeatOpen = false; G.augOpen = false;
+  G.augLv = {}; G.augs = [];
+  G.lv = clamp(crewLv || Math.max(1, (list || []).length - 2), 1, LVL_GAME_MAX);
+  var made = v185PlaceTeam((list || []).map(function(x){ return {def:BY_ID[x.id], star:x.star || 1, lvl:x.lvl || 1}; }));
+  for(var q = 0; q < made.length; q++){ made[q].spawnT = 0; made[q].sumT = 0; made[q].sumHide = false; }
+  try{ v187SynAll(); }catch(e){}
+  try{ refreshUI(); }catch(e){}
+  return made;
+}
+function v187ProbeTower(opts){
+  opts = opts || {};
+  var snap = v185NoPerks();
+  var res = {floors:[], maxWin:0, wall:0, team:[]};
+  try{
+    if(!v18StartInfinite()){ v185Restore(snap); return {err:'start'}; }
+    G.defeatOpen = false; G.augOpen = false; G.augLv = {}; G.augs = [];
+    var made = v187SetupTeam(opts.list || [], opts.crew || 10);
+    if(opts.start && +opts.start > 1){
+      G.stage = clampN(+opts.start, 1, INF_MAX);
+      try{ spawnStageEnemies(); }catch(e){}
+    }
+    for(var q0 = 0; q0 < made.length; q0++){
+      var uq = made[q0];
+      res.team.push({id:uq.def.id, hp:uq.maxHp, atk:uq.atk, star:uq.star, lvl:uq.lvl});
+    }
+    res.crew = crewCap(); res.board = boardCount();
+    var f0 = clampN(opts.start || 1, 1, INF_MAX);
+    for(var f = f0; f < f0 + (opts.maxFloor || 60); f++){
+      if(G.stage !== f) break;
+      var rec = {f:f, mul:+stageDef(f).mul.toFixed(3), mobs:(stageDef(f).mobs || []).length, tier:infLowTier(f), boss:!!G.bossRef};
+      res.floors.push(rec);
+      if(!beginBattle()){ res.noBattle = f; break; }
+      var t = 0; while(G.phase === 'battle' && t++ < 3000) update(1/30);
+      var g2 = 0; while(G.gate > 0 && g2++ < 400) update(1/30);
+      rec.secs = +(t / 30).toFixed(1);
+      rec.win = (G.stage > f);
+      rec.lives = G.lives;
+      if(!rec.win) break;
+      if(G.defeatOpen || (G.run && G.run.ended)) break;
+    }
+    for(var q1 = 0; q1 < res.floors.length; q1++) if(res.floors[q1].win && res.floors[q1].f > res.maxWin) res.maxWin = res.floors[q1].f;
+    res.wall = res.floors.length ? res.floors[res.floors.length - 1].f : 0;
+  }catch(e){ res.error = String(e); }
+  v185Restore(snap);
+  return res;
+}
+/* 실제 먹물 경제(소환·합성·레벨업·판매)로 층을 올리는 봇 — 신규 계정 곡선 검증용 */
+function v187TowerBot(opts){
+  opts = opts || {};
+  var snap = v185NoPerks();
+  var out = {floors:[], maxWin:0};
+  try{
+    if(!v18StartInfinite()){ v185Restore(snap); return {err:'start'}; }
+    if(opts.pre && opts.pre.length) v187SetupTeam(opts.pre, opts.crew || 10);
+    var step = function(sec){ var n = Math.max(1, Math.round(sec * 30)); for(var k = 0; k < n; k++) update(1 / 30); };
+    for(var f = 1; f <= (opts.maxFloor || 60); f++){
+      var acts = {};
+      try{ acts = window.__V18__.simPrep(opts.steps || 240); }catch(e){ acts = {err:String(e)}; }
+      var rec = {f:f, team:boardCount(), crew:crewCap(), ink:G.cur, acts:acts};
+      out.floors.push(rec);
+      if(!beginBattle()){ rec.nobattle = 1; break; }
+      var b = 0; while(G.phase === 'battle' && b++ < 160) step(0.5);
+      rec.battleSecs = +(b * 0.5).toFixed(1);
+      var g = 0; while(G.stage === f && g++ < 40) step(0.25);
+      rec.win = (G.stage > f); rec.lives = G.lives;
+      if(!rec.win) break;
+    }
+    for(var i = 0; i < out.floors.length; i++) if(out.floors[i].win && out.floors[i].f > out.maxWin) out.maxWin = out.floors[i].f;
+    out.end = {stage:G.stage, lives:G.lives, phase:G.phase};
+  }catch(e){ out.error = String(e); }
+  v185Restore(snap);
+  return out;
+}
+function v187ProbeStory(opts){
+  opts = opts || {};
+  var ch = clamp(opts.ch || 1, 1, 10), st = clamp(opts.stage || 1, 1, STAGE_MAX);
+  var snap = v185NoPerks();
+  var out = {ch:ch, stage:st, trials:0, win:0};
+  try{
+    try{ G.chapter = ch; if(P) P.chapter = ch; v16ApplyChapter(ch); }catch(e){}
+    var wins = 0, secs = [], lifes = [];
+    var list = opts.list;
+    if(!list){
+      var cfg = (typeof V185_STORY_TEAM !== 'undefined' && V185_STORY_TEAM[ch]) ? V185_STORY_TEAM[ch] : {n:6, tiers:[1]};
+      list = [];
+      for(var gi = 0; gi < cfg.n; gi++){
+        var tt = cfg.tiers[gi % cfg.tiers.length];
+        var pool = unitsByTier(tt).filter(function(d){ return !d.buf; });
+        if(pool.length) list.push({id:pool[(gi * 2) % pool.length].id, star:1, lvl:(opts.lvl != null ? opts.lvl : v185StoryLvl(st))});
+      }
+      out.list = list.map(function(x){ return x.id; });
+    }
+    for(var tr = 0; tr < (opts.trials || 1); tr++){
+      G.mode = 'story'; G.phase = 'prep'; G.gate = 0; G.lives = 3; G.defeatOpen = false; G.defeatRewardDone = false;
+      G.chapter = ch;
+      G.run = {on:true, door:st, cleared:[], firstDoors:[], gold:0, jade:0, firstN:0, doorDone:false, ended:false, result:null};
+      G.stage = st;
+      v187SetupTeam(list, opts.crew || Math.max(1, list.length - 2));
+      spawnStageEnemies();
+      if(!beginBattle()){ out.nobattle = st; break; }
+      var t = 0, won = false;
+      while(G.phase === 'battle' && t++ < 3000){
+        update(1/30);
+        if(G.gate > 0 || (G.stageQuota > 0 && G.kills >= G.stageQuota)){ won = true; break; }
+      }
+      var g2 = 0; while(G.gate > 0 && g2++ < 400) update(1/30);
+      if(won) wins++;
+      secs.push(+(t / 30).toFixed(1)); lifes.push(G.lives);
+      try{ var _df = document.getElementById('defeat'); if(_df) _df.classList.remove('on'); var _cl = document.getElementById('clear'); if(_cl) _cl.classList.remove('on'); }catch(e){}
+      G.defeatOpen = false;
+    }
+    out.trials = (opts.trials || 1); out.win = wins; out.rate = +(wins / Math.max(1, out.trials)).toFixed(2);
+    out.mul = +(stageDef(st).mul).toFixed(3); out.secs = secs; out.lives = lifes;
+  }catch(e){ out.error = String(e); }
+  v185Restore(snap);
+  return out;
+}
+window.__V187__ = {
+  ver: V187.ver,
+  startInk: function(){ return CUR_START; },
+  ink: function(){ return G ? G.cur : null; },
+  gains: function(){ return {lvlGain:LVL_GAIN, permGain:PLVL_GAIN, lvlMax:LVL_MAX, permMax:PLVL_MAX}; },
+  hard: function(){ return (typeof V11_DIFF !== 'undefined') ? V11_DIFF : 'normal'; },
+  setHard: function(on){ V11_DIFF = on ? 'hard' : 'normal'; try{ v11RenderDiff(); }catch(e){} return V11_DIFF; },
+  hardMul: function(){ return v187HardMul(); },
+  diffText: function(){
+    var nm = document.getElementById('diffName'), sb = document.getElementById('diffSub');
+    return {name:nm ? nm.textContent : null, sub:sb ? sb.textContent : null};
+  },
+  syn: function(){
+    var d = v187SynData();
+    return {count:d.count, ids:d.ids.slice(), roleN:d.roleN, roles:d.roles, gradeN:d.gradeN, grades:d.grades,
+            harmony:d.harmony, roleOn:d.roleOn};
+  },
+  synOf: v187SynOf,
+  statOf: v187StatOf,
+  synAll: v187SynAll,
+  chips: function(){
+    var h = document.getElementById('v187syn');
+    return {on:!!(h && h.classList.contains('on')), count:h ? +(h.getAttribute('data-count') || 0) : -1,
+            text:h ? (h.innerText || '').replace(/\s+/g, ' ').trim() : '',
+            n:h ? h.querySelectorAll('.v187chip').length : 0};
+  },
+  openModal: function(){ return v187SynModal(true); },
+  closeModal: function(){ return v187SynModal(false); },
+  modal: function(){
+    var m = document.getElementById('v187synm');
+    return {open:!!(m && m.classList.contains('on')), text:m ? (m.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 600) : ''};
+  },
+  setupTeam: function(list, crew){ return v187SetupTeam(list, crew).map(function(u){ return u.def.id; }); },
+  bench: function(id, slot){ try{ return window.__V18__.benchMove(id, slot); }catch(e){ return false; } },
+  boardTeam: function(){
+    return (G ? G.units : []).filter(function(u){ return u.team === 'ally'; })
+      .map(function(u){ return {id:u.def.id, cell:u.cell ? {c:u.cell.c, r:u.cell.r} : null, bench:u.bench,
+        hp:u.maxHp, atk:u.atk, aspd:u.aspd, lvl:u.lvl, star:u.star, syn:u.v187 || null}; });
+  },
+  storyTable: function(ch){ return v187StoryTable(ch); },
+  storyFactor: function(ch, d){ return v187StoryFactor(ch, d); },
+  setStoryF: function(ch, v){ V187.storyF[ch] = v; return v187ApplyStory(); },
+  setStoryDoor: function(ch, d, v){ V187.storyDoor[ch] = V187.storyDoor[ch] || {}; V187.storyDoor[ch][d] = v; return v187ApplyStory(); },
+  resetStory: function(){ return v187ApplyStory(); },
+  infTable: function(n){ return v187InfTable(n); },
+  infCurve: function(){ return JSON.parse(JSON.stringify(V187.inf)); },
+  setInf: function(o){ for(var k in o) V187.inf[k] = o[k]; return V187.inf; },
+  setEarly: function(f, v){ if(!V187.inf.early) V187.inf.early = {}; V187.inf.early[f] = v; return V187.inf.early; },
+  towerProbe: v187ProbeTower,
+  towerBot: v187TowerBot,
+  storyBot: v187StoryBot,
+  begin: function(){ return (!G || G.phase !== 'prep') ? false : !!beginBattle(); },
+  clearAug: function(){ try{ var el = document.getElementById('augment'); if(el) el.classList.remove('on'); if(G) G.augOpen = false; }catch(e){} return true; },
+  storyProbe: v187ProbeStory,
+  crew: function(){ return {lv:G ? G.lv : 0, cap:G ? crewCap() : 0, board:G ? boardCount() : 0}; },
+  perm: function(id){ return v8PermMul(id); },
+  setPerm: function(id, lv){ var p = v18EnsureP(); if(!p) return null; p.lvl[id] = clamp(lv, 1, PLVL_MAX); try{ v8Save(); }catch(e){} return +v8PermMul(id).toFixed(4); },
+  foeStats: function(){ return (G && G.enemies ? G.enemies : []).map(function(e){ return {id:e.def.id, hp:e.maxHp, atk:e.atk, boss:!!e.boss}; }); },
+  foeSum: function(){ var h=0,a=0; (G&&G.enemies?G.enemies:[]).forEach(function(e){ h+=e.maxHp||0; a+=e.atk||0; }); return {hp:Math.round(h), atk:Math.round(a*10)/10, n:(G&&G.enemies?G.enemies.length:0)}; },
+  phase: function(){ return G ? {phase:G.phase, stage:G.stage, mode:G.mode, lives:G.lives} : null; },
+  errors: function(){ return window.__V187_ERR__ || []; }
+};
+
+
+
 
 })();
 
@@ -24039,6 +24908,75 @@ boot();
 .v186inf b.done{color:#2f6b3c;border-color:rgba(63,122,74,.5);background:rgba(219,242,222,.6)}
 .v186inf b.done i{color:#2f6b3c}
 .v186inf b.next{border-color:#b8862b;background:rgba(246,201,108,.28);color:#6b4a1c}
+</style>
+<style id="v187css">
+/* ============================================================
+   v18.7 — 시너지 칩 · 상세 모달 · 어려움 난이도 해금 표시
+   ============================================================ */
+#v187syn{position:absolute;left:8px;right:8px;top:54px;z-index:14;display:none;flex-wrap:wrap;gap:3px;
+  pointer-events:none;font-family:var(--kr)}
+#v187syn.on{display:flex}
+#app.battle #v187syn{top:30px}
+.v187chip{pointer-events:auto;display:inline-flex;align-items:center;gap:3px;height:16px;padding:0 5px 0 3px;
+  border-radius:8px;font-size:8px;font-weight:900;letter-spacing:-.02em;color:#fff6e2;cursor:pointer;
+  background:linear-gradient(180deg,rgba(46,32,18,.92),rgba(18,12,7,.94));
+  border:1px solid var(--c,#b8862b);box-shadow:0 1px 4px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}
+.v187chip i{font-style:normal;display:inline-grid;place-items:center;width:10px;height:10px;border-radius:3px;
+  font-family:var(--serif);font-size:6.5px;line-height:1;color:#fff;background:var(--c,#8a5a1c)}
+.v187chip b{font-family:var(--mono);font-size:7px;color:#ffe9b6;margin-left:1px}
+.v187chip.harm{background:linear-gradient(180deg,#6b4a1c,#241a0d);box-shadow:0 0 6px -1px rgba(216,171,93,.8)}
+.v187chip.more{opacity:.85}
+#v187synm{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:16px;
+  background:rgba(10,7,4,.72);font-family:var(--kr)}
+#v187synm.on{display:flex}
+#v187synm .v187mhead{display:flex;align-items:baseline;gap:6px;padding:0 0 6px;border-bottom:1px solid rgba(150,120,70,.45)}
+#v187synm .v187mhead b{font-family:var(--serif);font-size:15px;font-weight:900;color:#2a1c0e;letter-spacing:.02em}
+#v187synm .v187mhead em{font-style:normal;font-size:8.5px;font-weight:800;color:#7b6849}
+#v187synm .v187mhead button{margin-left:auto;width:22px;height:22px;border:0;border-radius:50%;cursor:pointer;
+  background:rgba(90,63,34,.14);color:#5a3f22;font-size:11px;font-weight:900}
+#v187synm{--ink:#2a1c0e}
+#v187synm .v187mbox{width:min(348px,94vw);max-height:80vh;overflow:auto;padding:12px 12px 10px;border-radius:10px;
+  background:linear-gradient(180deg,rgba(252,246,232,.99),rgba(238,227,203,.99));
+  border:1px solid rgba(120,92,50,.65);box-shadow:0 18px 40px -18px rgba(0,0,0,.95)}
+#v187synm .v187mharm{display:flex;align-items:center;gap:5px;margin:8px 0 6px;padding:5px 7px;border-radius:7px;
+  background:rgba(120,92,50,.10);border:1px dashed rgba(120,92,50,.45)}
+#v187synm .v187mharm.on{background:linear-gradient(180deg,rgba(216,171,93,.32),rgba(216,171,93,.14));border-style:solid;border-color:#b8862b}
+#v187synm .v187mharm b{font-family:var(--serif);font-size:11px;color:#6b4a1c}
+#v187synm .v187mharm em{font-style:normal;font-size:7.5px;font-weight:800;color:#7b6849}
+#v187synm .v187mharm span{margin-left:auto;font-size:7.5px;font-weight:900;color:#8a5a1c}
+#v187synm .v187mgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#v187synm .v187mcol{min-width:0}
+#v187synm .v187mcol h5{margin:2px 0 4px;font-size:8px;font-weight:900;letter-spacing:.12em;color:#8a6a2e}
+#v187synm .v187row{display:grid;grid-template-columns:13px 1fr auto;grid-auto-rows:min-content;column-gap:4px;
+  padding:3px 5px;border-radius:5px;margin-bottom:2px;background:rgba(255,252,244,.55);
+  border:1px solid rgba(150,120,70,.28);opacity:.62}
+#v187synm .v187row.on{opacity:1;background:rgba(255,251,238,.95);border-color:var(--c,#b8862b);
+  box-shadow:inset 2px 0 0 var(--c,#b8862b)}
+#v187synm .v187row i{grid-row:1/3;align-self:center;font-style:normal;display:grid;place-items:center;
+  width:12px;height:12px;border-radius:3px;font-family:var(--serif);font-size:7px;color:#fff;background:var(--c,#8a5a1c)}
+#v187synm .v187row b{font-size:8.5px;font-weight:900;color:#2a1c0e}
+#v187synm .v187row u{text-decoration:none;text-align:right;font-family:var(--mono);font-size:9px;font-weight:900;color:#8a5a1c}
+#v187synm .v187row em{grid-column:2/3;font-style:normal;font-size:6.8px;font-weight:800;line-height:1.3;color:#5c4a32}
+#v187synm .v187row s{grid-column:2/4;text-decoration:none;font-size:6.4px;line-height:1.35;font-weight:700;color:#9b8a70}
+#v187synm .v187mnote{margin-top:7px;padding-top:6px;border-top:1px dashed rgba(150,120,70,.4);
+  font-size:7.3px;line-height:1.5;font-weight:700;color:#7b6849}
+#v187synm .v187mnote b{color:#a8382a}
+#pgLobby .v13diff span em.hard{color:#c0392b;font-weight:900}
+#pgLobby .v13diff span b.hard{color:#a8382a}
+#pgLobby .v13diff.only-hard span b{color:#a8382a}
+/* 무한의 탑 랭킹 줄 — 일반 장의 보상 줄(.v13rew: margin 6px 20px 0 · height 24px)과
+   같은 높이·여백을 써서 좌우 전환 때 성문·보스 그림과 버튼이 움직이지 않게 한다 */
+#lInfRank2.v181rank{margin:6px 20px 0;height:24px;width:calc(100% - 40px);border-radius:7px;
+  font-size:11px;gap:5px}
+#lInfRank2.v181rank b{width:18px;height:18px;border-radius:4px;font-size:10px}
+#pgLobby #lProg[style*="hidden"]{pointer-events:none}
+/* v18.7 — 무한의 탑 '최초 클리어 보상권' 줄을 흐름에서 빼서(절대 배치) 일반 장·무한의 탑의
+   스테이지 높이를 같게 만든다. 예전에는 이 줄이 무한 모드에서만 50px를 차지해
+   성문·보스 그림이 좌우 전환 때 위아래으로 출렁였다. */
+#pgLobby .v186inf{position:absolute;left:20px;right:20px;bottom:152px;z-index:7;margin:0;
+  box-shadow:0 8px 18px -14px rgba(0,0,0,.9)}
+/* 시너지 칩이 떠 있을 때는 첫 배치 안내 문구를 잠시 감춰 겹침을 없앤다 */
+#stage.v187has #hint{display:none}
 </style>
 </body>
 </html>
