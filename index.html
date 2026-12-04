@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#EDE4D1">
-<title>먹먹모모몽 · v18.4 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환 · 32종 궁극</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
+<title>먹먹모모몽 · v18.5 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환 · 32종 궁극</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
 <style>
 :root{
   --ink:#1b140d; --ink2:#120d08; --paper:#efe6d3; --paper2:#c9bda6;
@@ -3147,6 +3147,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
         <div class="v13stage" id="stageCard">
           <img class="v13bgimg" id="v13lobbyBg" alt="" aria-hidden="true" draggable="false">
           <div class="v13mist"></div>
+          <i id="v185ver" aria-hidden="true">v18.5</i>
 
           <div class="v13chap" id="v12rib">
             <span class="k"><i></i><em id="oChapKick">제1장</em></span>
@@ -3306,11 +3307,40 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
           <button id="lTest">테스트 +재화</button>
           <button id="lReset" class="ghost">진행 초기화</button>
         </div>
-        <div class="vfoot">MUKMUK MOMOMONG v18.4 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · CC0 SOUND BANK</div>
+        <div class="vfoot">MUKMUK MOMOMONG v18.5 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · CC0 SOUND BANK</div>
       </div>
     </div>
 
-        <div id="pullfx" class="v13fx" aria-hidden="true">
+    
+    <div id="rlfx" aria-hidden="true">
+      <div class="rlfxstage">
+        <div class="seal"></div>
+        <div class="inkblob"></div>
+        <div class="brush"></div>
+        <div class="spark">
+          <i style="left:36%;top:40%;--dx:-26px;--dy:-30px"></i>
+          <i style="left:62%;top:38%;--dx:22px;--dy:-28px"></i>
+          <i style="left:30%;top:56%;--dx:-32px;--dy:12px"></i>
+          <i style="left:70%;top:58%;--dx:30px;--dy:16px"></i>
+          <i style="left:48%;top:32%;--dx:-4px;--dy:-38px"></i>
+          <i style="left:44%;top:64%;--dx:-10px;--dy:34px"></i>
+          <i style="left:56%;top:62%;--dx:16px;--dy:32px"></i>
+          <i style="left:52%;top:46%;--dx:6px;--dy:-14px"></i>
+        </div>
+        <div class="rc" id="rlfxCard">
+          <s id="rlfxGrade">전설</s>
+          <div class="ic" id="rlfxGlyph">神</div>
+          <b id="rlfxName">신화 인장</b>
+          <em id="rlfxEff"></em>
+          <u id="rlfxNote"></u>
+        </div>
+        <div class="list" id="rlfxList"></div>
+        <button id="rlfxSkip" type="button">건너뛰기</button>
+        <button id="rlfxTap" type="button" disabled>확인</button>
+      </div>
+    </div>
+
+    <div id="pullfx" class="v13fx" aria-hidden="true">
       <div class="v13fxstage">
         <div class="v13fxseal"></div>
         <div class="v13fxbrush"></div>
@@ -5009,29 +5039,51 @@ function newGame(){
 }
 
 /* ---------------- 유닛 ---------------- */
+/* v18.5 — 45종 1차 베타 확정 밸런스(아군 전용). 적은 같은 ID라도 보정하지 않는다.
+   출처: 먹먹모모몽 밸런스 수정안 2 — 8. 전체 적용 설정(units 45종). */
+var ALLY_UNIT_BALANCE = {"rabbit":{"hp":1.280288,"atk":1.280288},"sheep":{"hp":1,"atk":0.465432},"lynx":{"hp":0.954937,"atk":0.954937},"lizard":{"hp":0.799288,"atk":1.4},"sparrow":{"hp":1.157221,"atk":1.157221},"raccoon":{"hp":1.115481,"atk":1.115481},"deer":{"hp":1.539247,"atk":1.539247},"ox":{"hp":1,"atk":0.896001},"leopard":{"hp":1.18289,"atk":1.18289},"snake":{"hp":1,"atk":1.845955},"falcon":{"hp":1.535979,"atk":1.535979},"fox":{"hp":1.429489,"atk":1.429489},"panda":{"hp":1.506596,"atk":1.506596},"rhino":{"hp":1,"atk":0.368759},"lion":{"hp":1.125035,"atk":1.125035},"croc":{"hp":1,"atk":1.732623},"eagle":{"hp":1.439157,"atk":1.439157},"gumiho":{"hp":1.366568,"atk":1.366568},"qilin":{"hp":1.432026,"atk":1.432026},"xuanwu":{"hp":1,"atk":0.329246},"baihu":{"hp":1.173935,"atk":1.173935},"imoogi":{"hp":1,"atk":1.932665},"zhuque":{"hp":1.574391,"atk":1.574391},"baize":{"hp":1.427714,"atk":1.427714},"azure":{"hp":1.834514,"atk":1.834514},"golden":{"hp":1,"atk":0.522784},"crimson":{"hp":1.486859,"atk":1.486859},"black":{"hp":0.829833,"atk":5.453084},"white":{"hp":2.349498,"atk":2.349498},"nebula":{"hp":1.778828,"atk":1.778828},"lotus":{"hp":0.660818,"atk":0.660818},"jangseung":{"hp":1,"atk":0.077671},"wukong":{"hp":0.448817,"atk":0.448817},"iljimae":{"hp":0.472669,"atk":1.4},"jumong":{"hp":0.536503,"atk":1.4},"jeonwoochi":{"hp":0.367741,"atk":1.4},"sansin":{"hp":0.918622,"atk":0.918622},"haetae":{"hp":1,"atk":0.103272},"asura":{"hp":0.72944,"atk":0.72944},"honggildong":{"hp":0.732726,"atk":1.4},"yeomra":{"hp":1.124704,"atk":1.124704},"jegallyang":{"hp":0.78168,"atk":0.78168},"crane":{"hp":1.579932,"atk":1.579932},"owl":{"hp":1.310973,"atk":1.310973},"mokyeong":{"hp":1,"atk":1.732623}};
+/* ---------------- 1. 순수 스탯 산출 (전투 recalc == 도감 v13Stats) ----------------
+   · v18.4 기본식(역할 체력 배수 · 성급 · 강화 · 영구레벨 · 버퍼 성장 · 신화 ×3)을
+     그대로 계산한 뒤, 마지막에 아군 한정 ALLY_UNIT_BALANCE 를 곱한다.
+   · 아군이 아니면(적) 같은 ID라도 보정하지 않는다.
+   · 매 호출이 기본값에서 다시 계산하므로 recalc 를 반복해도 배율이 누적되지 않는다. */
+function v185CoreStat(d, star, lvl, ally, aspd, hpmMult){
+  var role = roleOf(d);
+  var sm = STAR_MUL[clamp(star, 1, 3)];
+  var lv = clamp(lvl || 1, 1, LVL_MAX);
+  var lmul = 1 + LVL_GAIN * (lv - 1);
+  var pmul = ally ? v8PermMul(d.id) : 1;
+  if(ally && d.buf){ pmul = 1; lmul = 1 + (LVL_GAIN * 0.5) * (lv - 1); }
+  var hpm = (hpmMult == null) ? (role.hp * v16RoleHpMul(d.role, d.t)) : hpmMult;
+  var mythMul = (+d.t === 6) ? 3 : 1;                  /* v18.4 — 신화 12종 기본 스탯 ×3 */
+  var as = aspd;
+  if(!(as > 0)){
+    as = Math.round(role.aspd * 100) / 100;
+    if(d.arch === 'rapid') as = Math.round(as * 1.25 * 100) / 100;
+  }
+  var hp = Math.round(TIER_HP[d.t] * hpm * sm * lmul * pmul) * mythMul;
+  var atk = Math.round(Math.round(TIER_DPS[d.t] * sm * lmul * pmul * (role.dmg || 1) / Math.max(0.2, as) * 10) / 10 * mythMul * 10) / 10;
+  var b = (ally && typeof ALLY_UNIT_BALANCE !== 'undefined') ? ALLY_UNIT_BALANCE[d.id] : null;
+  if(b){
+    hp = Math.round(hp * b.hp);
+    atk = Math.round(atk * b.atk * 10) / 10;
+  }
+  var heal = (d.role === 'healer') ? Math.round(atk * role.heal) : 0;
+  return {hp:hp, atk:atk, aspd:as, heal:heal, mythMul:mythMul, bal:b || null};
+}
 function recalc(u){
   var d = u.def, role = roleOf(d);
-  var sm = STAR_MUL[clamp(u.star,1,3)];
-  var lv = clamp(u.lvl || 1, 1, LVL_MAX);
-  var lmul = 1 + LVL_GAIN * (lv - 1);
-  /* v8.0 사양2 — 아웃게임 영구 레벨: 아군만 레벨당 +9% (적은 1.0 고정, v7.8 밸런스 그대로) */
-  var pmul = (u.team === 'ally') ? v8PermMul(d.id) : 1;
-  /* v17.0 — 버퍼(43·44·45)는 레벨 성장분을 자기 공·체 대신 '아군 버프 수치'로 돌린다.
-     · 영구 레벨: 공·체 증가 없음(pmul 1.0) → 버프 배율 +2.5%/Lv
-     · 인게임 강화: 공·체 증가 절반 → 버프 배율 +1.5%/Lv
-     · 성급(★): 3합성 비용 보상은 유지(공·체 그대로) + 버프 +5%/★ */
-  var isBufUnit = !!(u.team === 'ally' && d.buf);
-  if(isBufUnit){ pmul = 1; lmul = 1 + (LVL_GAIN * 0.5) * (lv - 1); }
   var ally = (u.team === 'ally');
   u.aspd = Math.round(role.aspd * 100) / 100;
   if(d.arch === 'rapid') u.aspd = Math.round(u.aspd * 1.25 * 100) / 100;
   if(ally && augLv('aspd12')) u.aspd = Math.round(u.aspd * (1 + 0.10 * augLv('aspd12')) * 100) / 100;
   var hpm = role.hp * v16RoleHpMul(d.role, d.t);   /* v16.0 — 탱커 튼튼/딜러 물몸 */
   if(ally && augLv('fronthp') && role.front) hpm *= (1 + 0.15 * augLv('fronthp'));
-  var mythMul = (+d.t === 6) ? 3 : 1;   /* v18.4 — 신화 12종 기본 스탯 정확히 3배(표시값 ×3) */
-  u.maxHp = Math.round(TIER_HP[d.t] * hpm * sm * lmul * pmul) * mythMul;
-  /* DPS(=공격력×공속)가 등급 밴드에 맞도록 공격력을 역산 — 역할별 피해 계수(dmg)를 곱한다 */
-  u.atk = Math.round(Math.round(TIER_DPS[d.t] * sm * lmul * pmul * (role.dmg || 1) / Math.max(0.2, u.aspd) * 10) / 10 * mythMul * 10) / 10;
+  /* v18.5 — 기본 maxHp/atk(성급·강화·영구레벨·버퍼 성장·신화 ×3)를 도감과 같은 순수 함수로 산출하고,
+     그 안에서 아군일 때만 ALLY_UNIT_BALANCE(45종 1차 베타 확정)를 곱한다. heal 은 이 값에서 파생된다. */
+  var st185 = v185CoreStat(d, u.star, u.lvl, ally, u.aspd, hpm);
+  u.maxHp = st185.hp;
+  u.atk = st185.atk;
   u.rng = role.rng;
   u.rangeCells = role.rng >= 2.4 ? 3 : 1;          // 육각 칸 단위 사거리(근접 1 · 원거리/술사/힐러 3)
   u.spd = 118 * role.spd * (d.arch === 'charger' ? 1.35 : 1);
@@ -6053,8 +6105,10 @@ function effAtk(u){
 /* v17.0 — 버퍼 수치표. 모든 버프는 '기본값 × 버프 배율'로 계산한다.
    45 먹물 나무늘보 무늘: 전투 시작 먹물 +4 → +3, 6초 → 7초 (전체 수치 소폭 하향) */
 var BUF_BASE = {
-  crane:    {aspd: 0.06, heal: 0.12},
-  owl:      {atk: 0.08, mana: 1.5},
+  /* v18.5 — 선인 학·천문 올빼미 기본 오라를 밸런스 수정안 2 의 buffBase 로 교체.
+     bufPow 성장(1.00~1.40배)과 '가장 강한 1개만' 규칙은 그대로다. */
+  crane:    {aspd: 0.9, heal: 1},      /* 아군 공속 +90% · 회복량 +100% */
+  owl:      {atk: 0.24, mana: 5.5},    /* 아군 공증 +24% · 초당 게이지 +5.5 */
   mokyeong: {ink: 3, tick: 7, rate: 1}
 };
 /* 버프 배율 — 영구 레벨·강화·성급이 오르면 소폭 상승(1.0 → 최대 약 1.4) */
@@ -13394,14 +13448,13 @@ function v8RenderCodex(){
 
 /* ---------- 영수 상세 시트 ---------- */
 function v13Stats(d){
-  /* v18.4 — 도감 표시 = 실제 ★1 전투 수치(recalc 와 같은 식: 역할 체력 배수 · 신화 3배 포함) */
-  var role = roleOf(d), sm = STAR_MUL[1], pm = v8PermMul(d.id);
-  var mm = (+d.t === 6) ? 3 : 1;
-  var aspd = Math.round(role.aspd * 100) / 100;
+  /* v18.5 — 도감 표시 = 전투 recalc 와 '같은' 순수 스탯 함수(v185CoreStat) 결과.
+     · 도감에서 makeUnit 을 부르지 않는다(ID·전투 상태를 건드리지 않는다).
+     · 아군 45종 밸런스(ALLY_UNIT_BALANCE)도 같은 함수 안에서 적용되므로 도감 = 전투. */
+  var role = roleOf(d), aspd = Math.round(role.aspd * 100) / 100;
   if(d.arch === 'rapid') aspd = Math.round(aspd * 1.25 * 100) / 100;
-  var hp = Math.round(TIER_HP[d.t] * role.hp * v16RoleHpMul(d.role, d.t) * sm * pm) * mm;
-  var atk = Math.round(Math.round(TIER_DPS[d.t] * sm * pm * (role.dmg || 1) / Math.max(0.2, aspd) * 10) / 10 * mm * 10) / 10;
-  return {hp:hp, atk:atk};
+  var st = v185CoreStat(d, 1, 1, true, aspd, null);
+  return {hp:st.hp, atk:st.atk};
 }
 function v13FillDetail(){
   var id = V13_DET, d = BY_ID[id];
@@ -15175,9 +15228,9 @@ function v16RefreshBoss(){
    H. UI 부팅
    ------------------------------------------------------------ */
 function v16Title(){
-  try{ document.title = '먹먹모모몽 · v18.4 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환/32종 궁극'; }catch(e){}
+  try{ document.title = '먹먹모모몽 · v18.5 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 방향 자동 전환/32종 궁극'; }catch(e){}
   var f = document.querySelector('#vset .vfoot');
-  if(f) f.textContent = 'MUKMUK MOMOMONG v18.4 · 3D ROLE DICE · CC0 SOUND · ID CLOUD SAVE';
+  if(f) f.textContent = 'MUKMUK MOMOMONG v18.5 · 3D ROLE DICE · CC0 SOUND · ID CLOUD SAVE';
 }
 function v16Brand(){
   var sc = $('stageCard');
@@ -17296,7 +17349,7 @@ var RELICS = [
   {id:'rl_lvcost2', r:2, n:'서책',        g:'升', k:'lvCostMinus', v:2,  d:'영구 레벨업 비용 -2 먹물'},
   {id:'rl_freesum', r:3, n:'먹의 씨앗',   g:'卵', k:'freeSummon',  v:1,  d:'시작 시 무료 랜덤 소환 · 레벨마다 독립 5d6 1회'},
   {id:'rl_slot1',   r:3, n:'출전패',      g:'牌', k:'slotPlus',    v:1,  d:'출전 영수 슬롯 +1 (레벨당 +1)'},
-  {id:'rl_myth15',  r:3, n:'신화 인장',   g:'神', k:'mythPct',     v:15, d:'신화 영수 모든 스탯 +15%'}
+  {id:'rl_myth15',  r:3, n:'신화 인장',   g:'神', k:'mythPct',     v:5,  d:'신화 영수 모든 스탯 +5% (Lv.3 = +15%)'}
 ];
 var RELIC_BY = {};
 for(var _ri = 0; _ri < RELICS.length; _ri++) RELIC_BY[RELICS[_ri].id] = RELICS[_ri];
@@ -17359,7 +17412,7 @@ function v18RelicCrew(){ var s = relicEquipped(0), t = relicEquipped(1), n = 0;
 function v18EnsureP(){
   var p = prof(); if(!p) return null;
   if(!p.relics || typeof p.relics !== 'object') p.relics = {};
-  for(var k in p.relics){ if(!relicDef(k)){ delete p.relics[k]; continue; } p.relics[k] = clampN(p.relics[k], 1, RELIC_MAX); }
+  for(var k in p.relics){ if(!relicDef(k)){ delete p.relics[k]; continue; } p.relics[k] = clampN(p.relics[k], 1, relicMaxLv(k)); }   /* v18.5 — 전설은 3 에서 클램프 */
   if(!p.relicSlots || typeof p.relicSlots.length !== 'number') p.relicSlots = [null, null];
   while(p.relicSlots.length < 2) p.relicSlots.push(null);
   for(var i = 0; i < 2; i++){ if(p.relicSlots[i] && !relicLv(p.relicSlots[i])) p.relicSlots[i] = null; }
@@ -17384,7 +17437,7 @@ function v18RelicGrant(id){
   var p = v18EnsureP(); if(!p) return null;
   var lv = relicLv(id);
   if(!lv){ p.relics[id] = 1; var s = relicSlots(); if(!s[0]) s[0] = id; else if(!s[1]) s[1] = id; return {id:id, lv:1, isNew:true}; }
-  if(lv >= RELIC_MAX) return {id:id, lv:lv, isNew:false, max:true, jade:40};
+  if(lv >= relicMaxLv(id)) return {id:id, lv:lv, isNew:false, max:true, jade:40};   /* v18.5 — 전설 Lv.3 만렙 */
   p.relics[id] = lv + 1;
   return {id:id, lv:lv + 1, isNew:false};
 }
@@ -17409,7 +17462,7 @@ function v18RelicPull(n, useTicket){
   if(refund){ p.jade += refund; }
   v8Save(); v8RenderRes(); v18RenderRelic();
   var last = got[got.length - 1];
-  v8Toast((n > 1 ? n + '회 유물 뽑기 · ' : '유물 · ') + (relicDef(last.id) ? relicDef(last.id).n : '') + (last.isNew ? ' 획득!' : (last.max ? ' (최대 → 玉 +40)' : ' Lv.' + last.lv)), 'gold');
+  v8Toast((n > 1 ? n + '회 유물 뽑기 · ' : '유물 · ') + (relicDef(last.id) ? relicDef(last.id).n : '') + (last.isNew ? ' 획득!' : (last.max ? ' (만렙 Lv.' + relicMaxLv(last.id) + ' → 玉 +40)' : ' Lv.' + last.lv)), 'gold');
   try{ SFX.play('summon'); }catch(e){}
   return got;
 }
@@ -19627,10 +19680,10 @@ function v181InfView(on){
   var k = $('oChapKick'), t = $('oChap');
   if(on){
     if(!V181_LOBBY_SAVED) v181SaveLobbyBoss();
-    if(k) k.textContent = '제0장';
+    v185Kick(false);                       /* v18.5 — '제0장' 표기 제거 */
     if(t) t.textContent = '무한의 탑';
   }else{
-    if(k) k.textContent = '제' + v16Chapter() + '장';
+    v185Kick(true);
     if(t){ t.textContent = V16_CHAPTERS[v16Chapter() - 1].n; }
   }
   v181PaintInfLobby();
@@ -21407,6 +21460,773 @@ window.__V184__ = {
   restore: v184Restore
 };
 
+/* V18_5_MARK */
+/* ============================================================
+   v18.5 — 45종 1차 베타 밸런스 · 스테이지 재조정 · 전설 유물 3단계 ·
+           유물 뽑기 연출 · 무한의 탑 '0장' 제거 · 로비 좌우 스와이프 ·
+           45종 스킬 설명 수치 전수 보완
+   ============================================================ */
+var V185 = {
+  ver: '18.5',
+  legendMaxLv: 3,                       /* v18.5 — 전설 유물 최대 3단계 */
+  inf: { t6: 0.21, t6Wall: 0.42, wall: 51, base: 0.53, grow: 1.045 },
+  storyF: { 1: 1.00, 2: 1.00, 3: 1.00, 4: 1.00, 5: 1.00, 6: 1.00, 7: 1.20, 8: 1.15, 9: 1.60, 10: 1.60 }
+};
+
+/* v185CoreStat 은 recalc 와 같은 스코프(파일 상단)에 있다 — 도감과 전투가 같은 함수를 쓴다. */
+
+/* ---------------- 2. 전설 유물 3종 최대 Lv.3 ---------------- */
+/* 유물 ID 별 최대 레벨. 전설(r=3)만 3단계, 나머지는 기존 5단계 그대로. */
+function relicMaxLv(id){
+  var d = relicDef(id);
+  if(!d) return RELIC_MAX;
+  return (d.r === 3) ? V185.legendMaxLv : RELIC_MAX;
+}
+/* v18.5 — 전설 3종의 단계별 효과를 1/2/3 로 고정 (기존 세이브 Lv.4·5 는 3 으로 클램프) */
+function v185ClampRelics(){
+  var p = (typeof prof === 'function') ? prof() : null;
+  if(!p || !p.relics) return 0;
+  var n = 0;
+  for(var k in p.relics){
+    var mx = relicMaxLv(k);
+    if(+p.relics[k] > mx){ p.relics[k] = mx; n++; }
+  }
+  return n;
+}
+relicLv = function(id){
+  var p = prof();
+  if(!p || !p.relics || !+p.relics[id]) return 0;
+  return clampN(p.relics[id], 1, relicMaxLv(id));
+};
+var _v185RelicEff = relicEffText;
+relicEffText = function(id){
+  var d = relicDef(id); if(!d) return '';
+  var lv = relicLv(id) || 1, mx = relicMaxLv(id);
+  var map = {inkStart:'시작 먹물 +', hpPct:'아군 전체 체력 +', atkPct:'아군 전체 공격력 +', defPct:'아군 전체 방어력 +',
+             healPct:'힐러·버퍼 회복·버프량 +', critPct:'아군 치명타 확률 +', intCap:'이자 상한 +',
+             rerollMinus:'리롤 비용 -', lvCostMinus:'영구 레벨업 비용 -', freeSummon:'시작 무료 랜덤 소환 ',
+             slotPlus:'출전 영수 슬롯 +', mythPct:'신화 영수 모든 스탯 +'};
+  var txt;
+  if(d.k === 'inkStart') txt = '시작 먹물 +' + (d.v * lv);
+  else if(d.k === 'freeSummon') txt = map[d.k] + (d.v * lv) + '회 · 독립 5d6';
+  else if(d.k === 'slotPlus') txt = map[d.k] + (d.v * lv);
+  else if(d.k === 'intCap') txt = map[d.k] + Math.min(8, d.v * lv) + ' (최대 +8)';
+  else {
+    var isPct = (d.k.indexOf('Pct') >= 0);
+    txt = map[d.k] + (d.v * lv) + (isPct ? '%' : ' 먹물');
+  }
+  /* v18.5 — 전설은 3단계가 만렙임을 카드에서 바로 읽게 한다 */
+  if(d.r === 3) txt += ' · Lv.' + lv + '/' + mx + (lv >= mx ? ' 만렙' : '');
+  return txt;
+};
+
+/* ---------------- 3. 스테이지 난이도 재조정 ----------------
+   무한의 탑: v18.4 곡선(0.53 × 1.045^(f-1))은 그대로 두고, 신화 적 밀집 대역(46층~)의
+   계수만 다시 맞췄다. Lv.1 신화 12기·유물/증강 없음 실측으로 50층 클리어 / 51층 정지. */
+function v185InfDef(f){
+  f = clampN(f, 1, INF_MAX);
+  var mobs = Math.min(V182.inf.mobsMax, V182.inf.mobsBase + Math.floor((Math.max(1, f) - 1) / V182.inf.mobsStep));
+  var t = infLowTier(f);
+  var ids = ['rat','rabbit','sheep','chicken','dog','pig','ox','tiger','imoogi','snake','horse','monkey','taotie','qiongqi','taowu','hundun','gumiho','xiangliu','wukong','asura','yeomra','haetae'];
+  var pool = [], i;
+  for(i = 0; i < ids.length; i++){
+    var fd = v16FoeSafe(ids[i]);
+    if(fd && +fd.t <= t && +fd.t >= Math.max(1, t - 1)) pool.push(ids[i]);
+  }
+  if(!pool.length) pool = ['rat', 'dog', 'pig', 'sheep'];
+  var arr = [];
+  for(i = 0; i < mobs; i++) arr.push(pool[(i * 3 + f) % pool.length]);
+  var tk = (t === 6) ? (f >= V185.inf.wall ? V185.inf.t6Wall : V185.inf.t6) : 1;
+  var mul = V185.inf.base * Math.pow(V185.inf.grow, f - 1) * tk;
+  var def = {n:'무한의 탑 ' + f + '층', mobs:arr, mul:mul, star:1};
+  if(f % V182.inf.bossEvery === 0){
+    if(arr.length > 3) arr.length = Math.max(3, arr.length - 2);
+    var bosses = V182.inf.bosses;
+    def.boss = bosses[(f / V182.inf.bossEvery - 1) % bosses.length];
+    def.bossName = '층지기';
+    def.bossHp = 1.70 + Math.min(1.30, f / 60);
+    def.bossAtk = 1.05 + Math.min(0.55, f / 90);
+  }
+  return def;
+}
+infStageDef = v185InfDef;
+
+/* 스토리 1~10장 — v18.4 계수에 장별 보정을 한 번 더 곱한다. */
+(function(){
+  var F = V185.storyF, n = 0;
+  for(var i = 0; i < V16_ALL_STAGES.length; i++){
+    var ch = Math.floor(i / 15) + 1, sd = V16_ALL_STAGES[i];
+    var f = (F[ch] == null) ? 1 : F[ch];
+    if(sd.v185o == null) sd.v185o = sd.mul;
+    sd.mul = +(sd.v185o * f).toFixed(4);
+    n++;
+  }
+  var cur = v16Chapter();
+  STAGES = V16_ALL_STAGES.slice((cur - 1) * STAGE_MAX, cur * STAGE_MAX);
+  V185.storyApplied = n;
+})();
+
+/* ---------------- 4. 무한의 탑 '0장' 표기 제거 ----------------
+   무한 보기에서 장 리본의 '제0장' 을 감춘다(제목은 '무한의 탑' 하나만 남긴다).
+   장으로 돌아오는 모든 경로(v16ApplyChapter)에서 다시 보이도록 함께 되돌린다. */
+function v185Kick(on){
+  var k = $('oChapKick'); if(!k) return;
+  var w = k.parentNode;
+  if(w && w.classList && w.classList.contains('k')){
+    w.style.display = on ? '' : 'none';
+    if(!k.textContent) k.textContent = '제' + v16Chapter() + '장';
+  } else {
+    k.style.display = on ? '' : 'none';
+  }
+}
+var _v185ApplyChapter = v16ApplyChapter;
+v16ApplyChapter = function(ch){
+  var r = _v185ApplyChapter.apply(null, arguments);
+  try{ v185Kick(true); }catch(e){}
+  return r;
+};
+
+/* ---------------- 5. 로비 메인 좌우 스와이프 ----------------
+   #stageCard(장 배너)에서 손가락/마우스로 좌우 40px 이상 & 수평 > 수직 1.2배일 때만
+   장을 넘긴다. 화살표·난이도·퀵버튼 탭은 건드리지 않는다. */
+var V185_SW = {x:0, y:0, t:0, on:false, id:null, moved:false};
+function v185SwipeStart(x, y, target){
+  V185_SW.on = true; V185_SW.x = x; V185_SW.y = y; V185_SW.t = Date.now(); V185_SW.moved = false;
+  V185_SW.block = false;
+  try{
+    if(target && target.closest && target.closest('button')) V185_SW.block = true;
+  }catch(e){}
+}
+function v185SwipeEnd(x, y){
+  if(!V185_SW.on) return false;
+  V185_SW.on = false;
+  if(V185_SW.block) return false;
+  var dx = x - V185_SW.x, dy = y - V185_SW.y;
+  if(Math.abs(dx) < 40) return false;                 /* 수평 이동 40px 미만 = 탭/세로 스크롤 */
+  if(Math.abs(dx) < Math.abs(dy) * 1.2) return false; /* 수평 > 수직 1.2배 이상일 때만 */
+  if(Date.now() - V185_SW.t > 1200) return false;
+  var dir = dx < 0 ? 1 : -1;                          /* 왼쪽으로 밀면 다음 장 */
+  try{ return !!v181ChStep(dir); }catch(e){ return false; }
+}
+function v185BindSwipe(){
+  var card = $('stageCard');
+  if(!card || card.__v185sw) return false;
+  card.__v185sw = 1;
+  var hasPtr = (typeof window.PointerEvent !== 'undefined');
+  if(hasPtr){
+    card.addEventListener('pointerdown', function(ev){
+      if(ev.pointerType === 'mouse' && ev.button !== 0) return;
+      v185SwipeStart(ev.clientX, ev.clientY, ev.target);
+    }, {passive:true});
+    card.addEventListener('pointerup', function(ev){
+      v185SwipeEnd(ev.clientX, ev.clientY);
+    }, {passive:true});
+    card.addEventListener('pointercancel', function(){ V185_SW.on = false; }, {passive:true});
+  }else{
+    card.addEventListener('touchstart', function(ev){
+      var t0 = ev.touches && ev.touches[0]; if(!t0) return;
+      v185SwipeStart(t0.clientX, t0.clientY, ev.target);
+    }, {passive:true});
+    card.addEventListener('touchend', function(ev){
+      var t0 = ev.changedTouches && ev.changedTouches[0]; if(!t0) return;
+      v185SwipeEnd(t0.clientX, t0.clientY);
+    }, {passive:true});
+  }
+  /* 마우스 드래그(포인터 미지원 브라우저 대비) */
+  card.addEventListener('mousedown', function(ev){
+    if(ev.button !== 0) return;
+    v185SwipeStart(ev.clientX, ev.clientY, ev.target);
+  });
+  card.addEventListener('mouseup', function(ev){ v185SwipeEnd(ev.clientX, ev.clientY); });
+  return true;
+}
+var _v185RenderLobby = v8RenderLobby;
+v8RenderLobby = function(){
+  var r = _v185RenderLobby.apply(null, arguments);
+  try{ v185BindSwipe(); }catch(e){}
+  return r;
+};
+try{ v185BindSwipe(); }catch(e){}
+
+/* ---------------- 6. 45종 스킬 설명 — 실제 코드 기준 수치 전수 ----------------
+   근거: 이 파일의 실제 전투 경로(v14ApplySkill · v14OnAttack · v14OnHit · v14PassiveTick ·
+   battleStartPassives · effAtk/effAspd · archetype 기본 기술 · 버프 오라).
+   표기 규칙
+     · 피해/회복/보호막 = '유효 공격력' 또는 '최대 체력' 기준 %
+     · 3초 주기 패시브 = v14PassiveTick (체력 92% 미만인 아군만 대상)
+     · 스킬 게이지 = 100 (신화 초당 +15 · 그 외 초당 +9 · 평타 +10 · 피격 +8) */
+var V185_GAUGE_NOTE = '스킬 게이지 100 · 초당 +15(신화)/+9 · 평타 +10 · 피격 +8';
+var V185_DOC_TXT = {
+  /* ---- 일반 ---- */
+  rabbit:  {pd:'3초마다 가장 다친 아군 1명(자신 제외 · 체력 92% 미만)을 그 최대 체력의 4%만큼 회복'},
+  sheep:   {pd:'적의 표적 선택에서 우선순위 +1.15(도발) · 받는 피해 18% 감소와 수호형 18% 감소가 곱해져 총 32.76% 감소'},
+  lynx:    {pd:'이동 속도 1.35배 · 이동 직후 첫 타 피해 1.6배'},
+  lizard:  {pd:'개전 시 적 후방 빈 칸으로 도약한다 (첫 기술은 3.2배 급습)'},
+  sparrow: {pd:'공격 속도 1.25배 · 3타마다 공격력의 55% 추가탄'},
+  raccoon: {pd:'평타가 대상 인접 1칸 적에게 피해의 45%를 준다'},
+  /* ---- 희귀 ---- */
+  deer:    {pd:'3초마다 다친 아군 2명을 최대 체력의 3%만큼 회복하고 공격력 +8%(2초)를 준다'},
+  ox:      {pd:'평타가 대상 인접 1칸 적에게 피해의 45%를 준다'},
+  leopard: {pd:'이동 속도 1.35배 · 이동 직후 첫 타 피해 1.6배'},
+  snake:   {pd:'개전 시 적 후방 빈 칸으로 도약한다 (첫 기술은 3.2배 급습)'},
+  falcon:  {pd:'공격 속도 1.25배 · 3타마다 공격력의 55% 추가탄'},
+  fox:     {pd:'평타가 대상 인접 1칸 적에게 피해의 45%를 준다'},
+  /* ---- 영웅 ---- */
+  panda:   {pd:'3초마다 가장 다친 아군 1명(자신 제외)을 그 최대 체력의 3%만큼 회복',
+            ad:'아군 전체를 각 최대 체력의 24%만큼 회복하고 3초간 공격 속도 +20%'},
+  rhino:   {pd:'도발 · 받는 피해 18% + 22%가 곱해져 총 36.04% 감소 · 피격 4회마다 자신 1칸 내 적에게 방금 받은 피해의 35% 반격(공격자 제외)',
+            ad:'2칸 안의 적에게 공격력의 220% 피해 + 1초 기절 + 밀치기 · 자신에게 최대 체력의 28% 보호막(8초)'},
+  lion:    {pd:'평타가 인접 1칸에 피해의 45% · 잃은 체력 비율 ×80%만큼 공격력 상승(최대 +80%) · 평타 피해의 4%만큼 자신 회복',
+            ad:'전방 2칸 부채꼴에 공격력의 300% 피해 + 3초 화상(0.5초마다 공격력의 22%)'},
+  croc:    {pd:'개전 후방 도약 · 체력 50% 이하 적을 치면 25% 확률로 피해의 60% 추가(보호막 무시)',
+            ad:'대상에게 공격력의 140% + 200% 보호막 무시 2연격'},
+  eagle:   {pd:'공격 속도 1.25배 · 3타마다 공격력의 55% 추가탄 · 같은 대상을 계속 치면 공속 +9%씩(최대 +45%)',
+            ad:'목표 1.6칸 이내 적에게 공격력의 210% 보호막 무시 피해'},
+  gumiho:  {pd:'평타가 인접 1칸에 피해의 45% · 3타마다 주 대상에게 평타 피해의 40% 추가',
+            ad:'2.2칸 범위에 공격력의 190% 피해 + 2.5초 둔화'},
+  /* ---- 전설 ---- */
+  qilin:   {pd:'3초마다 다친 아군 2명을 최대 체력의 3% 회복 + 최대 체력의 5% 보호막(2초)',
+            ad:'아군 전체를 각 최대 체력의 20%만큼 회복 + 최대 체력의 15% 보호막(6초)'},
+  xuanwu:  {pd:'도발 · 받는 피해 18% + 25%가 곱해져 총 38.50% 감소 · 피격 시 공격자를 1.4초 둔화',
+            ad:'2칸 안의 아군에게 최대 체력의 22% 보호막(7초) · 1.6칸 안의 적에게 공격력의 80% 피해 + 1.2초 기절'},
+  baihu:   {pd:'평타가 인접 1칸에 피해의 45% · 20% 확률로 피해의 45% 추가',
+            ad:'전방 2칸 부채꼴에 공격력의 340% 피해'},
+  imoogi:  {pd:'개전 도약 · 4타마다 피해의 55% 추가 타격',
+            ad:'체력 비율이 가장 낮은 적에게 공격력의 95% 보호막 무시 피해 × 4회 (죽으면 다음 대상)'},
+  zhuque:  {pd:'공격 속도 1.25배 · 3타마다 피해의 45% 추가 + 2초 화상(0.5초마다 공격력의 20%)',
+            ad:'같은 행 ±1칸의 모든 적에게 공격력의 260% 피해 + 3초 화상(0.5초마다 공격력의 22%)'},
+  baize:   {pd:'평타가 대상 인접 1칸 적에게 피해의 45%를 준다',
+            ad:'2칸 범위에 공격력의 220% 피해 + 3초 받는 피해 +20%'},
+  /* ---- 6룡 ---- */
+  azure:   {pd:'3초마다 가장 다친 다른 아군을 그 최대 체력의 4% 회복 · 평타마다 인접 적 1명에게 피해의 45% 연쇄',
+            ad:'적 최대 3명에게 공격력의 200% 피해 + 0.45초 기절 · 아군 전체 최대 체력의 12% 회복'},
+  golden:  {pd:'도발 · 전장에 출전해 있으면 아군 전체 받는 피해 12% 감소 (자신은 18%와 곱해져 27.84% 감소)',
+            ad:'아군 전체 공격력 +25% · 공격 속도 +20%(5초) · 최대 체력의 15% 보호막(6초)'},
+  crimson: {pd:'평타가 화염 검기로 대상 인접 1칸에 피해의 55%를 준다',
+            ad:'2칸 범위에 공격력의 290% 피해 + 3초 화상(0.5초마다 공격력의 22%)'},
+  black:   {pd:'개전 시 가장 체력이 낮은 적의 등 뒤 빈 칸(3칸 이내)으로 도약한다',
+            ad:'체력 비율이 가장 낮은 적에게 공격력의 480% 보호막 무시 일격'},
+  white:   {pd:'공격 속도 1.25배 · 3타마다 피해의 90% 보호막 무시 추가탄',
+            ad:'공격력의 72% 보호막 무시 사격 × 5발 + 매 타 밀치기'},
+  nebula:  {pd:'평타가 인접 1칸에 피해의 45% · 생존 중 적의 스킬 게이지 충전량 ×0.6',
+            ad:'4칸 범위에 공격력의 170% 피해 + 끌어당김 + 2초 둔화'},
+  /* ---- 신화 A ---- */
+  lotus:   {pd:'2칸 내 아군(자신 제외)의 공격 속도 +18%',
+            ad:'아군 전체를 각 최대 체력의 22%만큼 회복 · 3칸 안의 적에게 공격력의 70% 피해 + 3초 둔화'},
+  jangseung:{pd:'도발 · 받는 피해 18% 감소 · 피해의 25% 반사 · 전투당 1회 치명 피해에도 HP 1로 버틴다',
+            ad:'전방 2칸 부채꼴에 공격력의 310% 피해 + 밀치기'},
+  wukong:  {pd:'이동 속도 1.35배 · 이동 직후 첫 타 1.6배 · 전투당 1회 HP 50% 이하가 되면 인접 빈 칸에 분신 최대 2체(HP 45% · 공격력 55%)',
+            ad:'2칸 범위에 공격력의 320% 피해 + 1.2초 기절'},
+  iljimae: {pd:'3타마다 피해의 90% 방어 무시 참격',
+            ad:'체력 비율이 가장 낮은 적에게 공격력의 130% 보호막 무시 피해 × 3회 (대상이 죽어도 대상 유지)'},
+  jumong:  {pd:'공격 속도 1.25배 · 3타마다 주 대상에게 피해의 85% 보호막 무시 추가',
+            ad:'가장 가까운 적에게 공격력의 110% 보호막 무시 피해 × 3회 (매 타 가장 가까운 적 재선택)'},
+  jeonwoochi:{pd:'평타가 대상 인접 1칸 적에게 피해의 45%를 준다',
+            ad:'2칸 범위에 공격력의 220% 피해 + 2초 화상(0.5초마다 공격력의 22%) · 아군 전체 최대 체력의 18% 보호막(5초)'},
+  /* ---- 신화 B ---- */
+  sansin:  {pd:'적을 처치할 때마다 먹물 +5 · 가장 다친 다른 아군을 그 최대 체력의 7% 회복',
+            ad:'아군 전체를 각 최대 체력의 20%만큼 회복 + 공격력 +15%(5초)'},
+  haetae:  {pd:'도발 · 받는 피해 18% 감소 · 개전 시 가장 앞선 행과 그 다음 행의 아군에게 각 최대 체력의 22% 보호막(99초)',
+            ad:'같은 행 ±1칸의 모든 적에게 공격력의 260% 피해 + 3초 화상(0.5초마다 공격력의 22%)'},
+  asura:   {pd:'이동 속도 1.35배 · 이동 직후 첫 타 1.6배 · 잃은 체력 비율 ×90%만큼 공격 속도 상승(최대 +80%)',
+            ad:'가장 가까운 적에게 공격력의 58% 피해 × 6연타'},
+  honggildong:{pd:'개전 후방 도약 · 적을 처치할 때마다 공격 속도 +6% 누적(최대 +60%)',
+            ad:'가장 가까운 적에게 공격력의 90% 피해 × 4연격'},
+  yeomra:  {pd:'공격 속도 1.25배 · 3타마다 피해의 55% 추가탄 · 적을 처치할 때마다 공격력 +12% 누적(최대 +120%)',
+            ad:'가장 강한 적(보스 우선)에게 공격력의 220% 피해 + 0.8초 기절'},
+  jegallyang:{pd:'평타가 인접 1칸에 피해의 45% · 생존 중 적의 스킬 게이지 충전량 ×0.6',
+            ad:'2.2칸 범위에 공격력의 260% 피해 + 4초 화상(0.5초마다 공격력의 22%)'},
+  /* ---- 특수 버퍼 ---- */
+  crane:   {pd:'아군 전체 공격 속도 +90% · 회복량 +100% (버프 배율 1.00~1.40배)'},
+  owl:     {pd:'아군 전체 공격력 +24% · 매초 아군 스킬 게이지 +5.5 (버프 배율 1.00~1.40배)',
+            ad:'아군 전체 스킬 게이지 +45 · 공격력 +15%(4초) · 4초간 15% 확률로 평타 피해의 50% 추가(보호막 무시)'},
+  mokyeong:{pd:'개전 시 적 후방 빈 칸으로 도약 · 전투 시작 먹물 +3 · 7초마다 먹물 +1 (버프 배율 1.00~1.40배)',
+            ad:'2.4칸 범위에 공격력의 140% 피해 + 3초 둔화 · 먹물 +3'}
+};
+/* 기본 기술(아키타입) — 고유 액티브가 없는 13종의 액티브 자리에 표기 */
+var V185_ARCH_TEXT = {
+  splash:  '광역 폭발 — 목표 1.5칸 이내 적에게 공격력의 220% 피해',
+  rapid:   '연사 — 가장 가까운 적에게 공격력의 60% 피해 × 4회 (대상이 죽으면 다음 적)',
+  assassin:'급습 — 체력 비율이 가장 낮은 적의 인접 빈 칸으로 도약한 뒤 공격력의 320% 피해',
+  charger: '돌격 — 자신 2칸 내 적에게 공격력의 240% 피해 + 밀치기',
+  taunt:   '수호 방벽 — 자신 최대 체력의 30% 보호막(6초) · 1칸 내 아군 18% 보호막(5초) · 1칸 내 적 공격력의 50% 피해 + 0.6초 기절',
+  buffer:  '술법 — 가장 다친 아군 최대 체력의 18% 회복 · 아군 전체 공격력 +15%(4초) · 목표 1.4칸 내 적에게 공격력의 80% 피해 + 2초 둔화'
+};
+(function(){
+  for(var id in V185_DOC_TXT){
+    var d = V14_DOC[id]; if(!d) continue;
+    var t = V185_DOC_TXT[id];
+    if(t.pd) d.pd = t.pd;
+    if(t.ad && d.a) d.ad = t.ad;
+  }
+})();
+/* 현재 수치 — 순수 스탯 함수로 계산한다(도감에서 makeUnit 호출 금지) */
+var V185_CUR = {
+  rabbit:  function(a, h){ return ' · 회복 ' + Math.round(h * 0.04); },
+  panda:   function(a, h){ return ' · 회복 ' + Math.round(h * 0.03); },
+  deer:    function(a, h){ return ' · 회복 ' + Math.round(h * 0.03) + ' · 공격력 +' + Math.round(a * 0.08); },
+  qilin:   function(a, h){ return ' · 회복 ' + Math.round(h * 0.03) + ' · 보호막 ' + Math.round(h * 0.05); },
+  azure:   function(a, h){ return ' · 회복 ' + Math.round(h * 0.04) + ' · 연쇄 ' + Math.round(a * 0.45); },
+  sansin:  function(a, h){ return ' · 회복 ' + Math.round(h * 0.07); },
+  haetae:  function(a, h){ return ' · 보호막 ' + Math.round(h * 0.22); },
+  lion:    function(a){ return ' · 현재 공격력 ' + Math.round(a); },
+  rhino:   function(a){ return ' · 반격 ' + Math.round(a * 0.35); }
+};
+var V185_CUR_A = {
+  panda:   function(a, h){ return ' · 회복 ' + Math.round(h * 0.24); },
+  rhino:   function(a, h){ return ' · 피해 ' + Math.round(a * 2.2) + ' · 보호막 ' + Math.round(h * 0.28); },
+  lion:    function(a){ return ' · 피해 ' + Math.round(a * 3.0); },
+  croc:    function(a){ return ' · ' + Math.round(a * 1.4) + ' + ' + Math.round(a * 2.0); },
+  eagle:   function(a){ return ' · 피해 ' + Math.round(a * 2.1); },
+  gumiho:  function(a){ return ' · 피해 ' + Math.round(a * 1.9); },
+  qilin:   function(a, h){ return ' · 회복 ' + Math.round(h * 0.20) + ' · 보호막 ' + Math.round(h * 0.15); },
+  xuanwu:  function(a, h){ return ' · 보호막 ' + Math.round(h * 0.22); },
+  baihu:   function(a){ return ' · 피해 ' + Math.round(a * 3.4); },
+  imoogi:  function(a){ return ' · ' + Math.round(a * 0.95) + ' × 4회'; },
+  zhuque:  function(a){ return ' · 피해 ' + Math.round(a * 2.6); },
+  azure:   function(a, h){ return ' · 피해 ' + Math.round(a * 2.0) + ' · 회복 ' + Math.round(h * 0.12); },
+  golden:  function(a, h){ return ' · 보호막 ' + Math.round(h * 0.15); },
+  crimson: function(a){ return ' · 피해 ' + Math.round(a * 2.9); },
+  black:   function(a){ return ' · 피해 ' + Math.round(a * 4.8); },
+  white:   function(a){ return ' · ' + Math.round(a * 0.72) + ' × 5발'; },
+  nebula:  function(a){ return ' · 피해 ' + Math.round(a * 1.7); },
+  lotus:   function(a, h){ return ' · 회복 ' + Math.round(h * 0.22); },
+  jangseung:function(a){ return ' · 피해 ' + Math.round(a * 3.1); },
+  wukong:  function(a){ return ' · 피해 ' + Math.round(a * 3.2); },
+  iljimae: function(a){ return ' · ' + Math.round(a * 1.3) + ' × 3회'; },
+  jumong:  function(a){ return ' · ' + Math.round(a * 1.1) + ' × 3발'; },
+  sansin:  function(a, h){ return ' · 회복 ' + Math.round(h * 0.20); },
+  asura:   function(a){ return ' · ' + Math.round(a * 0.58) + ' × 6회'; },
+  honggildong: function(a){ return ' · ' + Math.round(a * 0.9) + ' × 4회'; },
+  yeomra:  function(a){ return ' · 피해 ' + Math.round(a * 2.2); },
+  jegallyang: function(a){ return ' · 피해 ' + Math.round(a * 2.6); },
+  sheep:   function(a, h){ return ' · 보호막 ' + Math.round(h * 0.30); }
+};
+/* V181 이 붙이던 현재 수치 문구는 v18.5 문구와 어긋나는 항목이 있어 교체한다. */
+try{
+  V181_CUR = {};
+  V181_CUR_A = {};
+  for(var _k1 in V185_CUR) V181_CUR[_k1] = V185_CUR[_k1];
+  for(var _k2 in V185_CUR_A) V181_CUR_A[_k2] = V185_CUR_A[_k2];
+}catch(e){}
+function v185CurFor(d){
+  if(!d) return {p:'', a:''};
+  var role = roleOf(d), aspd = Math.round(role.aspd * 100) / 100;
+  if(d.arch === 'rapid') aspd = Math.round(aspd * 1.25 * 100) / 100;
+  var st = v185CoreStat(d, 1, 1, true, aspd, null);
+  var out = {p:'', a:''};
+  try{ if(V185_CUR[d.id]) out.p = V185_CUR[d.id](st.atk, st.hp); }catch(e){}
+  try{ if(V185_CUR_A[d.id]) out.a = V185_CUR_A[d.id](st.atk, st.hp); }catch(e){}
+  return out;
+}
+/* 도감 상세 — makeUnit 없이 순수 스탯만 사용 */
+v14FillDetailSkill = function(id){
+  var el = $('v14dDoc'); if(!el) return;
+  var d = V14_DOC[id];
+  if(!d){ el.innerHTML = ''; return; }
+  var def = BY_ID[id], cur = v185CurFor(def);
+  var extra = '';
+  if(def && def.buf){
+    try{ extra = '<em class="v17buf">현재 Lv.' + v8Lv(id) + ' · ' + bufText({def:def, team:'ally', star:1, lvl:1}) + '</em>'; }catch(e){}
+  }
+  var h = '<div class="row"><b class="k">패시브</b><div class="t"><b>' + d.p + '</b><span>' + d.pd + cur.p + extra + '</span></div></div>';
+  if(d.a) h += '<div class="row act"><b class="k">액티브</b><div class="t"><b>' + d.a + '</b><span>' + d.ad + cur.a + '</span></div></div>';
+  else{
+    var arch = (def && def.arch) ? V185_ARCH_TEXT[def.arch] : '';
+    h += '<div class="row act"><b class="k">액티브</b><div class="t"><b class="none">' + (arch ? '기본 기술' : '없음') + '</b><span>'
+      + (arch || d.note || '패시브 전용') + '</span></div></div>';
+  }
+  h += '<div class="v185gauge">' + V185_GAUGE_NOTE + '</div>';
+  el.innerHTML = h;
+};
+
+/* ---------------- 7. 유물 뽑기 연출 ----------------
+   1회/다회 모두 수묵 봉인 → 금빛 봉인 해제 → 등급별 테두리·광채와 함께 카드 등장.
+   기존 획득/조각/저장 로직은 v18RelicPull 그대로 두고 '보여주기'만 얹는다. */
+var RLFX_ON = false, RLFX_T = [];
+function v185RelicFxClear(){ for(var i = 0; i < RLFX_T.length; i++){ try{ clearTimeout(RLFX_T[i]); }catch(e){} } RLFX_T = []; }
+function v185RelicGrade(r){
+  if(r >= 3) return {n:'전설', col:'#b8862b', bg:'#7a5410', glow:'rgba(216,171,93,.95)', sub:'진홍빛 봉인이 풀린다'};
+  if(r === 2) return {n:'영웅', col:'#7b5ea8', bg:'#4a3768', glow:'rgba(150,120,220,.85)', sub:'보랏빛 기운이 번진다'};
+  if(r === 1) return {n:'희귀', col:'#2f6b8a', bg:'#22506a', glow:'rgba(90,170,215,.8)', sub:'푸른 기운이 맴돈다'};
+  return {n:'일반', col:'#6f7a68', bg:'#4a5343', glow:'rgba(190,200,180,.6)', sub:'먹빛 봉인이 열린다'};
+}
+function v185RelicStep(n){
+  var host = $('rlfx'); if(!host) return;
+  host.setAttribute('data-step', String(n));
+}
+function v185RelicFxClose(){
+  v185RelicFxClear();
+  RLFX_ON = false;
+  var host = $('rlfx');
+  if(host){ host.classList.remove('on'); host.setAttribute('data-step', '0'); host.setAttribute('aria-hidden', 'true'); }
+  try{ v18RenderRelic(); }catch(e){}
+  try{ v8RenderRes(); }catch(e){}
+}
+function v185RelicFxBind(){
+  var sk = $('rlfxSkip'), tp = $('rlfxTap');
+  if(sk && !sk.__v185b){
+    sk.__v185b = 1;
+    sk.addEventListener('click', function(){
+      if(!RLFX_ON) return;
+      v185RelicFxClear();
+      v185RelicStep(5);
+      var b = $('rlfxTap'); if(b) b.disabled = false;
+      sk.style.display = 'none';
+    });
+  }
+  if(tp && !tp.__v185b){
+    tp.__v185b = 1;
+    tp.addEventListener('click', function(){ if(RLFX_ON) v185RelicFxClose(); });
+  }
+}
+function v185RelicFx(got){
+  var host = $('rlfx');
+  if(!host || !got || !got.length) return false;
+  try{ v185RelicFxBind(); }catch(e){}
+  var top = got[0], tr = -1;
+  for(var i = 0; i < got.length; i++){
+    var dd = relicDef(got[i].id);
+    if(dd && dd.r > tr){ tr = dd.r; top = got[i]; }
+  }
+  var d = relicDef(top.id) || {n:'유물', g:'?', r:0};
+  var g = v185RelicGrade(tr);
+  v185RelicFxClear();
+  RLFX_ON = true;
+  host.classList.add('on');
+  host.setAttribute('aria-hidden', 'false');
+  host.setAttribute('data-step', '0');
+  host.style.setProperty('--v185rc', g.col);
+  host.style.setProperty('--v185rg', g.glow);
+  host.style.setProperty('--v185bg', g.bg);
+  var gr = $('rlfxGrade'); if(gr){ gr.textContent = g.n; gr.style.background = g.bg; }
+  var gl = $('rlfxGlyph'); if(gl){ gl.textContent = d.g || '玉'; gl.style.background = g.bg; }
+  var nm = $('rlfxName'); if(nm) nm.textContent = d.n;
+  var ef = $('rlfxEff'); if(ef) ef.textContent = relicEffText(top.id);
+  var nt = $('rlfxNote');
+  if(nt){
+    var lvNow = relicLv(top.id);
+    nt.textContent = top.isNew ? 'NEW 획득' : (top.max ? ('만렙 Lv.' + relicMaxLv(top.id) + ' · 玉 +40') : ('Lv.' + lvNow + ' 강화'));
+  }
+  /* 다회 — 전체 결과 미니 카드 */
+  var list = $('rlfxList');
+  if(list){
+    if(got.length > 1){
+      var h = '';
+      for(var j = 0; j < got.length; j++){
+        var rd = relicDef(got[j].id) || {n:'?', g:'?', r:0};
+        var gg = v185RelicGrade(rd.r);
+        h += '<div class="mini" style="--mc:' + gg.col + '"><i style="background:' + gg.bg + '">' + (rd.g || '?') + '</i><b>' + rd.n + '</b></div>';
+      }
+      list.innerHTML = h;
+      list.style.display = 'flex';
+    }else{
+      list.innerHTML = '';
+      list.style.display = 'none';
+    }
+  }
+  var tap = $('rlfxTap'); if(tap){ tap.disabled = true; tap.textContent = got.length > 1 ? '결과 확인' : '확인'; }
+  var skp = $('rlfxSkip'); if(skp) skp.style.display = '';
+  var marks = [1, 2, 3, 4, 5];
+  var times = [30, 380, 980, 1340, 1720];
+  for(var m = 0; m < marks.length; m++){
+    (function(step, at){
+      RLFX_T.push(setTimeout(function(){
+        if(!RLFX_ON) return;
+        v185RelicStep(step);
+        if(step >= 4){
+          var t2 = $('rlfxTap'); if(t2) t2.disabled = false;
+          var s2 = $('rlfxSkip'); if(s2 && step >= 5) s2.style.display = 'none';
+        }
+      }, at));
+    })(marks[m], times[m]);
+  }
+  try{ if(typeof SFX !== 'undefined' && SFX.play) SFX.play('summon'); }catch(e){}
+  return true;
+}
+/* 뽑기 실행은 그대로 두고 연출만 덧댄다 */
+var _v185RelicPull = v18RelicPull;
+v18RelicPull = function(n, useTicket){
+  var hadLock = RLFX_ON;
+  if(hadLock) v185RelicFxClose();
+  var got = _v185RelicPull.apply(null, arguments);
+  if(got && got.length){
+    try{ v185ClampRelics(); }catch(e){}
+    try{ v185RelicFx(got); }catch(e){}
+  }
+  return got;
+};
+
+/* ---------------- 7-b. 유물 탭 렌더 — 전설 3단계 표기 ---------------- */
+v18RenderRelic = function(){
+  var box = $('pgRelic');
+  if(!box || !prof()) return;
+  var p = v18EnsureP();
+  var own = 0;
+  for(var i = 0; i < RELICS.length; i++) if(relicLv(RELICS[i].id)) own++;
+  var slot = function(ix){
+    var id = relicEquipped(ix), d = relicDef(id);
+    if(!d) return '<div class="s empty" data-slot="' + ix + '"><div class="ic">＋</div><div class="tx"><b>빈 슬롯</b><em>유물을 장착하세요</em></div></div>';
+    var lv = relicLv(id), mx = relicMaxLv(id);
+    return '<div class="s" data-slot="' + ix + '"><div class="ic" style="background:' + RAR_BG[d.r] + '">' + v181RelicArt(id) + '</div>'
+      + '<div class="tx"><b>' + d.n + ' <s style="background:' + RAR_BG[d.r] + '">' + RAR[d.r] + '</s></b>'
+      + '<em>' + relicEffText(id) + (mx === 5 && lv > 1 ? ' · Lv.' + lv : '') + '</em></div></div>';
+  };
+  var h = '<div class="v18pg">'
+    + '<div class="ph"><h2>유물</h2><em>' + own + ' / ' + RELICS.length + ' 보유</em><span class="jade"><i>玉</i>' + comma(p.jade) + '</span></div>'
+    + '<div class="slots">' + slot(0) + slot(1) + '</div>'
+    + '<div class="pulls">'
+    + '<button data-rpull="10"><b>10회 뽑기</b><em>玉 1,350</em></button>'
+    + '<button data-rpull="1"><b>1회 뽑기</b><em>玉 150</em></button>'
+    + '<button class="ticket" data-rticket="1"><b>뽑기권</b><em>' + (p.items.relicTicket || 0) + '장</em></button>'
+    + '</div>'
+    + '<div class="rlist">';
+  for(var r = 0; r < 4; r++){
+    for(var j = 0; j < RELICS.length; j++){
+      var d = RELICS[j]; if(d.r !== r) continue;
+      var lv = relicLv(d.id), on = relicEquipIndex(d.id) >= 0, mx = relicMaxLv(d.id);
+      var lvTxt = (mx === 3) ? ('Lv.' + (lv || 1) + '/3' + (lv >= 3 ? ' 만렙' : '')) : ('Lv.' + lv);
+      h += '<div class="rcard' + (lv ? '' : ' lock') + (on ? ' on' : '') + (mx === 3 ? ' leg' : '') + '" data-rel="' + d.id + '">'
+        + '<div class="ic" style="background:' + (lv ? RAR_BG[d.r] : 'rgba(58,42,26,.25)') + '">' + (lv ? v181RelicArt(d.id) : '?') + '</div>'
+        + '<div class="tx"><b>' + d.n + ' <s style="background:' + RAR_BG[d.r] + '">' + RAR[d.r] + '</s>'
+        + (lv ? ' <s style="background:' + (mx === 3 ? '#7a2a1c' : '#3a2a1a') + '">' + lvTxt + '</s>' : '') + '</b>'
+        + '<em>' + (lv ? relicEffText(d.id) : (mx === 3 ? '미보유 · 전설 3단계' : '미보유 · 뽑기로 획득')) + '</em></div>'
+        + (lv ? '<button class="bt' + (on ? ' off' : '') + '" data-requip="' + d.id + '">' + (on ? '해제' : '장착') + '</button>' : '')
+        + '</div>';
+    }
+  }
+  h += '</div><div class="note">유물은 최대 2슬롯까지 장착되어 스토리·무한 모드에 즉시 적용된다.<br>'
+    + '중복 획득 시 레벨이 올라 효과가 같은 수치만큼 더해진다 · 일반~영웅 최대 Lv.5 · <b>전설 3종은 최대 Lv.3</b>.</div></div>';
+  box.innerHTML = h;
+  var b1 = box.querySelector('[data-rpull="10"]'), b2 = box.querySelector('[data-rpull="1"]');
+  var bt = box.querySelector('[data-rticket]');
+  if(b1) b1.disabled = p.jade < 1350;
+  if(b2) b2.disabled = p.jade < 150;
+  if(bt) bt.disabled = (p.items.relicTicket || 0) < 1;
+};
+
+/* ---------------- 8. 검증 훅 ---------------- */
+function v185NoPerks(){ return window.__V184__ ? window.__V184__.noPerks() : null; }
+function v185Restore(snap){ if(window.__V184__) return window.__V184__.restore(snap); return false; }
+function v185ClearAllies(){
+  for(var i = 0; i < ROWS; i++) for(var j = 0; j < COLS; j++){
+    if(G.cells[i] && G.cells[i][j] && G.cells[i][j].team === 'ally') G.cells[i][j] = null;
+  }
+  G.units = [];
+  G.bench = new Array(BENCH_N);
+}
+function v185PlaceTeam(list){
+  var made = [];
+  for(var i = 0; i < list.length; i++){
+    var u = makeUnit(list[i].def, list[i].star || 1, 'ally');
+    u.lvl = list[i].lvl || 1;
+    recalc(u); u.hp = u.maxHp;
+    u.spawnT = 0; u.sumT = 0; u.sumHide = false;
+    placeNewUnit(u);
+    G.units.push(u);
+    made.push(u);
+  }
+  return made;
+}
+/* 무한의 탑 — Lv.1 신화 12기 · 유물/증강 없음 · 자동 전투 */
+function v185TowerProbe(opts){
+  opts = opts || {};
+  var snap = v185NoPerks();
+  var res = {floors:[], maxWin:0, wall:0, team:[]};
+  try{
+    if(!v18StartInfinite()){ v185Restore(snap); return {err:'start'}; }
+    G.defeatOpen = false; G.augOpen = false; G.augLv = {}; G.augs = [];
+    G.lv = 10;
+    v185ClearAllies();
+    var ids = UDEFS.filter(function(d){ return +d.t === 6; }).map(function(d){ return d.id; });
+    var list = ids.map(function(id){ return {def:BY_ID[id], star:1, lvl:1}; });
+    var made = v185PlaceTeam(list);
+    for(var q = 0; q < made.length; q++){
+      var uq = made[q];
+      res.team.push({id:uq.def.id, hp:uq.maxHp, atk:uq.atk, star:uq.star, lvl:uq.lvl, cell:uq.cell ? {c:uq.cell.c, r:uq.cell.r} : null});
+    }
+    res.crew = crewCap(); res.board = boardCount();
+    for(var f = 1; f <= (opts.maxFloor || 60); f++){
+      if(G.stage !== f) break;
+      var rec = {f:f, mul:+stageDef(f).mul.toFixed(3), mobs:(stageDef(f).mobs || []).length, boss:!!G.bossRef, tier:infLowTier(f)};
+      res.floors.push(rec);
+      if(!beginBattle()){ res.noBattle = f; break; }
+      var t = 0; while(G.phase === 'battle' && t++ < 2400) update(1/30);
+      var g2 = 0; while(G.gate > 0 && g2++ < 400) update(1/30);
+      rec.secs = +(t / 30).toFixed(1);
+      rec.win = (G.stage > f);
+      rec.lives = G.lives;
+      if(!rec.win) break;
+      if(G.defeatOpen || (G.run && G.run.ended)) break;
+    }
+    for(var q2 = 0; q2 < res.floors.length; q2++) if(res.floors[q2].win && res.floors[q2].f > res.maxWin) res.maxWin = res.floors[q2].f;
+    res.wall = res.floors.length ? res.floors[res.floors.length - 1].f : 0;
+  }catch(e){ res.error = String(e); }
+  v185Restore(snap);
+  return res;
+}
+/* 스토리 — 장별 대표 편성(등급·인원)으로 1/8/15문 승률 */
+var V185_STORY_TEAM = {
+  1:{n:6,  tiers:[1]},     2:{n:7,  tiers:[1, 2]},  3:{n:8,  tiers:[2]},
+  4:{n:8,  tiers:[2, 3]},  5:{n:9,  tiers:[3]},     6:{n:9,  tiers:[3, 4]},
+  7:{n:10, tiers:[4]},     8:{n:10, tiers:[4, 5]},  9:{n:11, tiers:[5]},
+  10:{n:12, tiers:[5, 6]}
+};
+function v185StoryLvl(st){ return clamp(1 + Math.floor((st || 1) / 4), 1, LVL_MAX); }
+function v185StoryList(ch, m){
+  var cfg = m || V185_STORY_TEAM[ch] || V185_STORY_TEAM[10];
+  var list = [], i;
+  for(i = 0; i < cfg.n; i++){
+    var t = cfg.tiers[i % cfg.tiers.length];
+    var pool = unitsByTier(t).filter(function(d){ return !d.buf; });
+    if(!pool.length) continue;
+    list.push({def:pool[(i * 2) % pool.length], star:1, lvl:1});
+  }
+  return list;
+}
+function v185StoryProbe(opts){
+  opts = opts || {};
+  var chapters = opts.chapters || [1,2,3,4,5,6,7,8,9,10];
+  var stages = opts.stages || [1, 8, 15];
+  var trials = opts.trials || 3;
+  var model = opts.model || null;          /* {n:..., tiers:[...]} — 검증용 편성 오버라이드 */
+  var snap = v185NoPerks();
+  var out = {chapters:[], res:{}};
+  try{
+    for(var ci = 0; ci < chapters.length; ci++){
+      var ch = chapters[ci];
+      G.chapter = ch; if(P) P.chapter = ch;
+      v16ApplyChapter(ch);
+      G.mode = 'story'; G.defeatOpen = false; G.augOpen = false; G.augLv = {}; G.augs = [];
+      var rec = {ch:ch, name:V16_CHAPTERS[ch-1].n, team:v185StoryList(ch, model).map(function(x){ return x.def.id; }), stages:[]};
+      for(var si = 0; si < stages.length; si++){
+        var st = stages[si], wins = 0, secs = [], lifes = [];
+        for(var tr = 0; tr < trials; tr++){
+          v185ClearAllies();
+          G.phase = 'prep'; G.gate = 0; G.lives = 3; G.defeatOpen = false;
+          G.defeatRewardDone = false;
+          G.run = {on:true, door:st, cleared:[], firstDoors:[], gold:0, jade:0, firstN:0, doorDone:false, ended:false, result:null};
+          G.mode = 'story';
+          G.lv = Math.max(1, ((model && model.n) || (V185_STORY_TEAM[ch] ? V185_STORY_TEAM[ch].n : 6)) - 2);
+          G.stage = st;
+          var glv = v185StoryLvl(st);
+          var made = v185PlaceTeam(v185StoryList(ch, model).map(function(x){ return {def:x.def, star:x.star, lvl:glv}; }));
+          for(var q = 0; q < made.length; q++){ made[q].spawnT = 0; }
+          spawnStageEnemies();
+          if(!beginBattle()) { rec.stages.push({stage:st, win:0, note:'nobattle', team:made.length}); break; }
+          var t = 0, won = false;
+          while(G.phase === 'battle' && t++ < 2400){
+            update(1/30);
+            if(G.gate > 0 || (G.stageQuota > 0 && G.kills >= G.stageQuota)){ won = true; break; }
+          }
+          var g2 = 0; while(G.gate > 0 && g2++ < 400) update(1/30);
+          if(opts.debug) rec.dbg = (rec.dbg || []).concat([{st:st, won:won, stage:G.stage, phase:G.phase, gate:+G.gate.toFixed(2), lives:G.lives, kills:G.kills, quota:G.stageQuota, t:t}]);
+          if(won) wins++;
+          secs.push(+(t / 30).toFixed(1));
+          lifes.push(G.lives);
+          try{ var _df = $('defeat'); if(_df) _df.classList.remove('on'); var _cl = $('clear'); if(_cl) _cl.classList.remove('on'); }catch(e){}
+          G.defeatOpen = false;
+        }
+        rec.stages.push({stage:st, mul:+stageDef(st).mul.toFixed(3), trials:trials, win:wins, rate:+(wins / trials).toFixed(2), secs:secs, lives:lifes});
+      }
+      out.chapters.push(rec);
+    }
+  }catch(e){ out.error = String(e); }
+  v185Restore(snap);
+  return out;
+}
+window.__V185__ = {
+  ver: V185.ver,
+  balance: function(){ return ALLY_UNIT_BALANCE; },
+  balanceIds: function(){ return Object.keys(ALLY_UNIT_BALANCE); },
+  stat: function(id, star, lvl, team){
+    var d = BY_ID[id]; if(!d) return null;
+    var role = roleOf(d), aspd = Math.round(role.aspd * 100) / 100;
+    if(d.arch === 'rapid') aspd = Math.round(aspd * 1.25 * 100) / 100;
+    var st = v185CoreStat(d, star || 1, lvl || 1, team !== 'foe', aspd, null);
+    return {id:id, star:star || 1, lvl:lvl || 1, team:(team || 'ally'), hp:st.hp, atk:st.atk, heal:st.heal, bal:st.bal};
+  },
+  liveStat: function(id, star){
+    var u = makeUnit(BY_ID[id], star || 1, 'ally');
+    return {hp:u.maxHp, atk:u.atk, heal:u.heal, aspd:u.aspd};
+  },
+  codex: function(id){ var s = v13Stats(BY_ID[id]); return {hp:s.hp, atk:s.atk}; },
+  recalcTwice: function(id){
+    var u = makeUnit(BY_ID[id], 1, 'ally');
+    var a = {hp:u.maxHp, atk:u.atk};
+    recalc(u); recalc(u); recalc(u);
+    return {once:a, thrice:{hp:u.maxHp, atk:u.atk}};
+  },
+  doc: function(id){ return V14_DOC[id] || null; },
+  docIds: function(){ return Object.keys(V185_DOC_TXT); },
+  docHTML: function(id){ V13_DET = id; v14FillDetailSkill(id); var el = $('v14dDoc'); return el ? el.textContent : ''; },
+  setJade: function(n){ var p = v18EnsureP(); if(!p) return 0; p.jade = Math.max(0, Math.round(n || 0)); try{ v8Save(); v8RenderRes(); v18RenderRelic(); }catch(e){} return p.jade; },
+  jade: function(){ var p = v18EnsureP(); return p ? p.jade : 0; },
+  ownCount: function(){ var n = 0; for(var i = 0; i < RELICS.length; i++) if(relicLv(RELICS[i].id)) n++; return n; },
+  setRawRelic: function(id, n){ var p = v18EnsureP(); if(!p) return 0; p.relics[id] = Math.max(1, Math.round(n || 1)); return p.relics[id]; },
+  grantRelic: function(id, lv){
+    var p = v18EnsureP(); if(!p) return 0;
+    p.relics[id] = clampN(lv == null ? (relicLv(id) || 1) : lv, 1, relicMaxLv(id));
+    try{ v8Save(); }catch(e){}
+    try{ v18RenderRelic(); }catch(e){}
+    return p.relics[id];
+  },
+  equipRelic: function(i, id){ var p = v18EnsureP(); if(!p) return null; p.relicSlots[i] = id; try{ v8Save(); v18RenderRelic(); }catch(e){} return p.relicSlots[i]; },
+  relicMax: function(id){ return relicMaxLv(id); },
+  relicLvOf: function(id){ return relicLv(id); },
+  clampRelics: v185ClampRelics,
+  relicPull: function(n, ticket){ return v18RelicPull(n, !!ticket); },
+  relicFx: v185RelicFx,
+  relicFxClose: v185RelicFxClose,
+  relicFxState: function(){ var h = $('rlfx'); return {on:!!(h && h.classList.contains('on')), step:h ? h.getAttribute('data-step') : null, busy:RLFX_ON}; },
+  relicFxSkip: function(){ if(RLFX_ON){ v185RelicStep(5); var t = $('rlfxTap'); if(t) t.disabled = false; } return true; },
+  infCurve: function(n){
+    var out = [];
+    for(var i = 1; i <= (n || 60); i++){ var d = v185InfDef(i); out.push({f:i, mul:+d.mul.toFixed(3), mobs:d.mobs.length, boss:!!d.boss, tier:infLowTier(i)}); }
+    return out;
+  },
+  setStoryFactor: function(ch, f){
+    V185.storyF[ch] = f;
+    var n = 0;
+    for(var i = (ch - 1) * 15; i < ch * 15; i++){
+      var sd = V16_ALL_STAGES[i];
+      if(!sd || sd.v185o == null) continue;
+      sd.mul = +(sd.v185o * f).toFixed(4);
+      n++;
+    }
+    var cur = v16Chapter();
+    STAGES = V16_ALL_STAGES.slice((cur - 1) * STAGE_MAX, cur * STAGE_MAX);
+    return n;
+  },
+  storyFactor: function(){ return V185.storyF; },
+  storyMul: function(ch){ var a = [], st = (ch - 1) * 15; for(var i = 0; i < 15; i++) a.push(V16_ALL_STAGES[st + i].mul); return a; },
+  balanceOff: function(){
+    var keys = Object.keys(ALLY_UNIT_BALANCE);
+    if(V185._balSaved) return keys.length;
+    V185._balSaved = {};
+    for(var i = 0; i < keys.length; i++){ V185._balSaved[keys[i]] = ALLY_UNIT_BALANCE[keys[i]]; delete ALLY_UNIT_BALANCE[keys[i]]; }
+    return keys.length;
+  },
+  balanceOn: function(){
+    if(!V185._balSaved) return 0;
+    var n = 0;
+    for(var k in V185._balSaved){ ALLY_UNIT_BALANCE[k] = V185._balSaved[k]; n++; }
+    V185._balSaved = null;
+    return n;
+  },
+  towerProbe: v185TowerProbe,
+  storyProbe: v185StoryProbe,
+  swipe: function(dx){
+    v185SwipeStart(200, 300, null);
+    var moved = v185SwipeEnd(200 + dx, 300);
+    return {moved:moved, kick:(($('oChapKick') || {}).textContent || ''), kickShown:!($('oChapKick') && $('oChapKick').parentNode && $('oChapKick').parentNode.style.display === 'none'), chap:(($('oChap') || {}).textContent || ''), inf:!!V181.iv};
+  },
+  kick: function(){ var k = $('oChapKick'); var w = k && k.parentNode; return {text:(k ? k.textContent : ''), shown:!(w && w.style.display === 'none'), title:(($('oChap') || {}).textContent || '')}; },
+  verChip: function(){ var e = $('v185ver'); return e ? e.textContent : null; },
+  errors: function(){ return window.__V185_ERR__ || []; }
+};
+
+
 
 
 /* ===== v18.2b hotfix (module scope) ===== */
@@ -22211,6 +23031,82 @@ boot();
 #v183seedcap::before{content:'卵';font-family:var(--serif);margin-right:5px;color:#8a5a1e}
 </style>
 <div id="v183seedcap" aria-live="polite" role="status"></div>
+<style id="v185css">
+/* ============================================================
+   v18.5 — 로비 좌우 스와이프 · 버전 칩 · 유물 뽑기 연출(수묵 봉인 → 금빛 해제 → 카드)
+   ============================================================ */
+#stageCard{touch-action:pan-y}
+#v14dDoc .v185gauge{margin-top:7px;padding-top:6px;border-top:1px dashed rgba(120,92,50,.28);
+  font-family:var(--mono);font-size:8.5px;line-height:1.5;letter-spacing:0;color:#8a7458}
+#v185ver{position:absolute;right:9px;bottom:9px;z-index:5;font:700 8.5px/1 var(--mono);letter-spacing:.08em;
+  font-style:normal;color:rgba(246,226,184,.92);background:rgba(28,20,12,.58);
+  border:1px solid rgba(223,184,124,.5);padding:3px 6px;border-radius:3px;pointer-events:none}
+#rlfx{position:fixed;inset:0;z-index:93;display:none;pointer-events:none;
+  background:radial-gradient(80% 62% at 50% 44%,rgba(18,11,6,.88) 0%,rgba(9,5,3,.96) 56%,rgba(3,2,1,.99) 100%)}
+#rlfx.on{display:block;pointer-events:auto}
+#rlfx .rlfxstage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#rlfx .seal{position:absolute;left:50%;top:44%;width:214px;height:214px;margin:-107px 0 0 -107px;border-radius:50%;
+  border:2px solid rgba(214,178,116,.8);box-shadow:0 0 26px rgba(216,171,93,.32),inset 0 0 26px rgba(216,171,93,.22);
+  opacity:0;transform:scale(.5) rotate(-26deg);transition:opacity .34s,transform .62s cubic-bezier(.2,.8,.2,1)}
+#rlfx[data-step="1"] .seal,#rlfx[data-step="2"] .seal{opacity:1;transform:scale(1) rotate(0)}
+#rlfx[data-step="2"] .seal{opacity:.5;transform:scale(1.18) rotate(9deg)}
+#rlfx[data-step="3"] .seal,#rlfx[data-step="4"] .seal,#rlfx[data-step="5"] .seal{opacity:0;transform:scale(1.6) rotate(16deg)}
+#rlfx .inkblob{position:absolute;left:50%;top:44%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
+  filter:blur(3px);background:radial-gradient(circle at 42% 36%,#4a3520,#0b0704 72%);opacity:0;transform:scale(.4);
+  transition:opacity .3s,transform .5s}
+#rlfx[data-step="1"] .inkblob{opacity:.95;transform:scale(1)}
+#rlfx[data-step="2"] .inkblob{opacity:.85;transform:scale(1.25)}
+#rlfx[data-step="3"] .inkblob,#rlfx[data-step="4"] .inkblob,#rlfx[data-step="5"] .inkblob{opacity:0;transform:scale(2)}
+#rlfx .brush{position:absolute;left:5%;right:5%;top:44%;height:44px;margin-top:-22px;border-radius:60% 40% 55% 45%;
+  filter:blur(1.1px);opacity:0;transform:rotate(-13deg) scaleX(0);transform-origin:left center;
+  box-shadow:0 0 18px rgba(255,220,150,.35);
+  background:linear-gradient(180deg,rgba(255,240,190,0),rgba(232,190,110,.55) 30%,rgba(255,247,220,.95) 52%,rgba(232,190,110,.6) 74%,rgba(255,240,190,0));
+  transition:transform .4s ease-out,opacity .18s}
+#rlfx[data-step="2"] .brush{opacity:1;transform:rotate(-12deg) scaleX(1)}
+#rlfx[data-step="3"] .brush,#rlfx[data-step="4"] .brush,#rlfx[data-step="5"] .brush{opacity:0;transition:opacity .5s}
+#rlfx .spark i{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe9ac;opacity:0;
+  box-shadow:0 0 6px rgba(255,225,150,.95)}
+#rlfx[data-step="2"] .spark i,#rlfx[data-step="3"] .spark i,#rlfx[data-step="4"] .spark i{animation:v185sp 1.15s ease-out forwards}
+#rlfx[data-step="2"] .spark i:nth-child(2n){animation-delay:.12s}
+#rlfx[data-step="2"] .spark i:nth-child(3n){animation-delay:.24s}
+@keyframes v185sp{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.5)}}
+#rlfx .rc{position:relative;width:196px;padding:18px 16px 15px;border-radius:9px;text-align:center;z-index:3;
+  background:linear-gradient(180deg,rgba(250,243,228,.99),rgba(236,224,200,.97));
+  border:2px solid var(--v185rc,#b8862b);
+  box-shadow:0 0 0 1px rgba(40,26,12,.4),0 14px 30px -14px rgba(0,0,0,.9),0 0 38px var(--v185rg,rgba(216,171,93,.6));
+  opacity:0;transform:translateY(16px) scale(.88);transition:opacity .3s,transform .46s cubic-bezier(.2,.8,.2,1)}
+#rlfx[data-step="4"] .rc,#rlfx[data-step="5"] .rc{opacity:1;transform:none}
+#rlfx .rc::after{content:"";position:absolute;inset:-7px;border-radius:12px;pointer-events:none;
+  border:1px solid var(--v185rc,#b8862b);opacity:.35}
+#rlfx .rc s{display:inline-block;font-style:normal;font-family:var(--mono);font-size:9px;font-weight:900;
+  letter-spacing:.14em;color:#fff8ea;padding:2px 8px;border-radius:3px;background:var(--v185bg,#7a5410)}
+#rlfx .rc .ic{width:74px;height:74px;margin:12px auto 8px;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--serif);font-size:34px;font-weight:900;color:#fdf6e6;background:var(--v185bg,#7a5410);
+  box-shadow:inset 0 0 0 2px rgba(255,248,230,.35),0 6px 14px -8px rgba(0,0,0,.8)}
+#rlfx .rc b{display:block;font-family:var(--serif);font-size:15px;color:#2a1c0e;letter-spacing:.01em}
+#rlfx .rc em{display:block;margin-top:5px;font-style:normal;font-size:9.5px;line-height:1.45;color:#6b5540}
+#rlfx .rc u{display:inline-block;margin-top:9px;text-decoration:none;font-family:var(--mono);font-size:9px;
+  font-weight:900;letter-spacing:.06em;color:#7a2a1c}
+#rlfx .list{display:none;gap:5px;margin-top:16px;z-index:3;flex-wrap:wrap;justify-content:center;max-width:330px;
+  opacity:0;transition:opacity .3s}
+#rlfx[data-step="5"] .list{opacity:1}
+#rlfx .list .mini{width:56px;padding:4px 3px;border-radius:4px;text-align:center;
+  background:rgba(246,238,222,.94);border:1px solid var(--mc,#6f7a68)}
+#rlfx .list .mini i{display:block;font-style:normal;font-family:var(--serif);font-size:14px;font-weight:900;color:#fdf6e6;
+  border-radius:3px;line-height:22px;height:22px;margin-bottom:2px}
+#rlfx .list .mini b{display:block;font-size:7px;line-height:1.2;color:#3a2a18;font-weight:700}
+#rlfx button{position:absolute;z-index:4;font-family:var(--kr);cursor:pointer}
+#rlfx #rlfxSkip{right:14px;top:14px;height:30px;padding:0 12px;border-radius:15px;font-size:11px;letter-spacing:.06em;
+  color:rgba(246,226,184,.9);background:rgba(28,20,12,.55);border:1px solid rgba(223,184,124,.5)}
+#rlfx #rlfxTap{left:50%;bottom:46px;transform:translateX(-50%);height:40px;padding:0 34px;border-radius:5px;
+  font-family:var(--serif);font-size:14px;font-weight:800;letter-spacing:.08em;color:#2a1c0e;
+  background:linear-gradient(180deg,#f6e2b8,#d8ab5d 62%,#b98f4f);border:1px solid rgba(120,92,50,.7);
+  box-shadow:0 4px 12px -6px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,250,238,.7);opacity:0;transition:opacity .3s}
+#rlfx[data-step="4"] #rlfxTap,#rlfx[data-step="5"] #rlfxTap{opacity:1}
+#rlfx #rlfxTap:disabled{opacity:0!important;pointer-events:none}
+#rlfx .rsub{position:absolute;left:0;right:0;bottom:98px;text-align:center;font-family:var(--kr);font-size:9px;
+  letter-spacing:.16em;color:rgba(246,226,184,.5);z-index:2}
+</style>
 <style id="v184css">
 /* ============================================================
    v18.4 — 신화 전용 별색 · 도감 1성 안내
