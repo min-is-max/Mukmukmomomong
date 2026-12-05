@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#EDE4D1">
-<title>먹먹모모몽 · v19.6 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
+<title>먹먹모모몽 · v20.0 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
 <style>
 :root{
   --ink:#1b140d; --ink2:#120d08; --paper:#efe6d3; --paper2:#c9bda6;
@@ -2827,6 +2827,152 @@ html, body{ overflow:hidden !important; overscroll-behavior:none !important }
 body{ margin:0 !important; padding:0 !important }
 #app{ margin:0 !important }
 </style>
+<style id="v20_0css">
+/* ============================================================================
+   v20.0 — 대규모 개편 21건 (최민영 님 비서 요청)
+   기준: v19.6 정본 (index_v19_6.html · md5 5a7c77cda1b240c2b6d0486d91a5db16)
+   ============================================================================ */
+
+/* ---- 5. 일시정지(II) — 상단 버튼 위로 올려 실제로 눌리게 ---- */
+#gear{z-index:66 !important;pointer-events:auto !important}
+#gear.v200on{color:#fff0c8;border-color:#fff0c8;
+  box-shadow:0 0 16px -2px rgba(216,171,93,.95),inset 0 0 0 1px rgba(246,223,174,.3),0 0 0 2px rgba(250,244,229,.6)}
+#v200pause{position:fixed;inset:0;z-index:20050;display:none;align-items:center;justify-content:center;
+  padding:18px;background:radial-gradient(80% 60% at 50% 42%,rgba(24,16,10,.74),rgba(8,5,3,.92))}
+#v200pause.on{display:flex}
+#v200pause .box{width:min(318px,calc(100vw - 32px));border-radius:14px;padding:18px 16px 14px;
+  background:linear-gradient(180deg,#f7efdd,#e8dcc1 62%,#dccdaa);
+  border:1px solid rgba(120,92,50,.6);box-shadow:0 26px 70px -18px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,252,242,.9);
+  text-align:center}
+#v200pause h3{margin:0;font:900 20px/1.2 var(--serif);color:#2a1c0e;letter-spacing:.08em}
+#v200pause p{margin:6px 0 14px;font:700 11px/1.5 var(--kr);color:#6b563a}
+#v200pause button{display:block;width:100%;height:44px;margin-top:7px;border-radius:9px;cursor:pointer;
+  font:800 13px var(--kr);letter-spacing:.02em;color:#fff1d7;border:1px solid #8f2a21;
+  background:linear-gradient(110deg,#cb4930,#b7362c 60%,#a02c23)}
+#v200pause button.ghost{color:#4a3a26;border-color:#b39a73;background:rgba(255,246,227,.8)}
+#v200pause button.small{height:36px;font-size:12px}
+
+/* ---- 6. 전투 배속 x1/x2/x3 — 전투 화면 HUD ---- */
+#v200spd{position:fixed;left:50%;transform:translateX(-50%);top:3px;z-index:64;display:none;gap:3px;
+  padding:2px;border-radius:9px;background:rgba(28,19,11,.72);border:1px solid rgba(223,184,124,.45);
+  box-shadow:0 3px 10px -4px rgba(0,0,0,.7)}
+#v200spd.on{display:flex}
+#v200spd button{width:30px;height:20px;padding:0;border-radius:6px;cursor:pointer;
+  font:900 10px/1 var(--mono);letter-spacing:0;color:rgba(246,226,184,.72);
+  border:1px solid rgba(223,184,124,.28);background:rgba(255,255,255,.03)}
+#v200spd button.on{color:#2a1c0e;border-color:rgba(255,240,200,.95);
+  background:linear-gradient(180deg,#f3dda8,#c89a4e);box-shadow:0 0 8px rgba(246,201,108,.55)}
+#v200spd button:active{transform:scale(.94)}
+
+/* ---- 7. 전투 상단 — 남은 적/진행도 숨기고 제한시간만 ---- */
+#battlebar .bbrow #bbprog,#battlebar .bbrow #bbKill,#battlebar .bbrow #bbAlly{display:none !important}
+#battlebar .bbrow{gap:6px}
+#battlebar .bbrow .v18timer{flex:1 1 auto;justify-content:center}
+#battlebar .bbrow .v18timer b{font-size:12px}
+#enemyN{display:none !important}
+
+/* ---- 8. 이자 상한 병기 ---- */
+#inkbar .inknext .ir.a b{letter-spacing:0}
+#inkbar .inknext .ir.a u{display:inline-block;margin-left:2px;font:800 7px/1 var(--kr);
+  font-style:normal;text-decoration:none;color:#8a6a3a;letter-spacing:-.02em;vertical-align:1px}
+#intChip.v200cap{font-size:8.5px}
+
+/* ---- 9. 유닛 상태창 [신화] 제거 ---- */
+#uiMyth{display:none !important}
+
+/* ---- 10. 신화 합성 재료 줄 ---- */
+#uinfo .uidoc .row.v200mat{border-top:1px dashed rgba(179,154,115,.55);margin-top:4px;padding-top:6px}
+#uinfo .uidoc .row.v200mat b.k{background:#a8741f}
+#v13dNote .v200mat{display:block;margin-top:4px;color:#7a5410;font-weight:800}
+
+/* ---- 11. 증강 최소화 ---- */
+#augment .v200minbtn{position:absolute;right:9px;top:8px;width:26px;height:22px;padding:0;border-radius:6px;
+  border:1px solid rgba(120,92,50,.55);background:rgba(255,246,227,.85);color:#4a3a26;
+  font:900 12px/1 var(--mono);cursor:pointer;z-index:2}
+#augment .abox{position:relative}
+#augment.v200min{background:none !important;pointer-events:none !important}
+#augment.v200min .abox{display:none !important}
+#augment.v200min .v200minbtn{display:none !important}
+#v200augrestore{position:fixed;right:10px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:12040;
+  display:none;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;cursor:pointer;
+  font:900 12px var(--kr);color:#fff1d7;border:1px solid rgba(255,236,203,.6);
+  background:linear-gradient(180deg,rgba(163,58,44,.97),rgba(96,24,18,.97));
+  box-shadow:0 8px 20px -6px rgba(0,0,0,.75),0 0 0 2px rgba(246,223,174,.25)}
+#v200augrestore.on{display:flex}
+#v200augrestore:active{transform:scale(.96)}
+#v200augrestore i{font-style:normal;font-size:14px}
+
+/* ---- 13. 유물 교체 선택 ---- */
+#v200rswap{position:fixed;inset:0;z-index:20060;display:none;align-items:center;justify-content:center;
+  padding:18px;background:radial-gradient(80% 60% at 50% 42%,rgba(24,16,10,.72),rgba(8,5,3,.9))}
+#v200rswap.on{display:flex}
+#v200rswap .box{width:min(330px,calc(100vw - 28px));border-radius:14px;padding:16px 14px 12px;
+  background:linear-gradient(180deg,#f7efdd,#e8dcc1 62%,#dccdaa);
+  border:1px solid rgba(120,92,50,.6);box-shadow:0 26px 70px -18px rgba(0,0,0,.9)}
+#v200rswap h4{margin:0 0 3px;font:900 17px/1.2 var(--serif);color:#2a1c0e;letter-spacing:.04em;text-align:center}
+#v200rswap p{margin:0 0 10px;font:700 10.5px/1.45 var(--kr);color:#6b563a;text-align:center}
+#v200rswap .row{display:flex;align-items:center;gap:8px;width:100%;margin-top:7px;padding:8px 9px;border-radius:9px;
+  border:1px solid rgba(120,92,50,.45);background:rgba(255,246,227,.8);cursor:pointer;text-align:left}
+#v200rswap .row .ic{flex:0 0 30px;width:30px;height:30px;border-radius:7px;display:grid;place-items:center;
+  color:#fff6e2;font:900 15px var(--serif)}
+#v200rswap .row b{display:block;font:900 12.5px var(--serif);color:#2a1c0e}
+#v200rswap .row em{display:block;font:700 9.5px/1.3 var(--kr);font-style:normal;color:#6b563a}
+#v200rswap .row .sw{margin-left:auto;flex:0 0 auto;font:900 10px var(--kr);color:#8a2b22}
+#v200rswap button.x{display:block;width:100%;height:36px;margin-top:10px;border-radius:8px;cursor:pointer;
+  font:800 12px var(--kr);color:#4a3a26;border:1px solid #b39a73;background:rgba(255,246,227,.8)}
+
+/* ---- 14/16. 유물 조각 강화 · 확률표 ---- */
+#pgRelic .rcard .v200sh{display:block;margin-top:2px;font:800 9px/1.35 var(--kr);color:#7a5410;letter-spacing:-.01em}
+#pgRelic .rcard .v200btns{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+#pgRelic .rcard .v200btns button{flex:1 1 auto;height:24px;padding:0 6px;border-radius:6px;cursor:pointer;
+  font:800 10px var(--kr);color:#4a3a26;border:1px solid #b39a73;background:rgba(255,246,227,.85)}
+#pgRelic .rcard .v200btns button.up{color:#fff1d7;border-color:#8f2a21;
+  background:linear-gradient(180deg,#b7362c,#8f2a21)}
+#pgRelic .rcard .v200btns button:disabled{opacity:.42;cursor:default}
+#v200rates{margin:8px 0 2px;padding:7px 9px;border-radius:8px;border:1px solid rgba(120,92,50,.35);
+  background:rgba(255,246,227,.55)}
+#v200rates b{display:block;margin-bottom:3px;font:900 9.5px var(--kr);color:#5c4b35;letter-spacing:.04em}
+#v200rates .rr{display:flex;gap:5px;flex-wrap:wrap}
+#v200rates .rr span{font:800 9px/1.5 var(--kr);color:#4a3a26;padding:0 5px;border-radius:4px;
+  background:rgba(120,92,50,.1)}
+#v200rates .rr span i{font-style:normal;color:#8f2a21;font-weight:900}
+
+/* ---- 19. 소환 스냅샷(디버그) — 화면 없음 ---- */
+
+/* ---- 공통 ---- */
+.v200hide{display:none !important}
+
+/* ---- 1~3. 튜토리얼 — 카드 닫기 잠금 · 뽑기 연출 중 창 숨김 · 카드 버튼 링 ---- */
+#uinfo.tutlock{pointer-events:none !important}
+#uinfo.tutlock .uicard{pointer-events:auto !important}
+#uinfo.tutlock .uix{display:none !important}
+#uinfo.tutlock .uiscrim{pointer-events:none !important}
+#v19tut{z-index:12000 !important}
+#v19tut .v19next{z-index:12040 !important}
+#v19tut.v200fxhide .v19say,#v19tut.v200fxhide .v19next,#v19tut.v200fxhide #v19hl,
+#v19tut.v200fxhide .v19hl,#v19tut.v200fxhide .v19hlb{display:none !important}
+#v19tut.v200fxhide .v19blk{display:none !important}
+#v19hl.v200cardbtn{border-width:3px !important;border-radius:12px !important;
+  box-shadow:0 0 0 4px rgba(255,246,214,.75),0 0 26px 8px rgba(176,58,42,.6) !important;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,236,180,.28),rgba(255,236,180,0) 70%) !important}
+
+/* ---- 15. 인게임 유물 툴팁(간략) ---- */
+#v200rtip{position:fixed;inset:0;z-index:12100;display:none;align-items:flex-end;justify-content:center;
+  padding:0 0 calc(150px + env(safe-area-inset-bottom));pointer-events:none;background:none}
+#v200rtip.on{display:flex}
+#v200rtip .box{pointer-events:auto}
+#v200rtip .box{position:relative;width:min(300px,calc(100vw - 36px));border-radius:12px;padding:14px 14px 12px;
+  background:linear-gradient(180deg,#f7efdd,#e9ddc2);border:1px solid rgba(120,92,50,.6);
+  box-shadow:0 22px 60px -18px rgba(0,0,0,.85)}
+#v200rtip h4{margin:0 0 5px;font:900 17px var(--serif);color:#2a1c0e;display:flex;align-items:center;gap:8px}
+#v200rtip h4 i{flex:0 0 30px;width:30px;height:30px;border-radius:7px;display:grid;place-items:center;
+  color:#fff6e2;font:900 15px var(--serif);font-style:normal}
+#v200rtip .rar{display:inline-block;padding:1px 7px;border-radius:4px;color:#fff6e2;font:800 9.5px var(--kr)}
+#v200rtip .eff{margin-top:8px;padding:8px 9px;border-radius:8px;background:rgba(255,246,227,.75);
+  border:1px solid rgba(179,154,115,.7);font:900 12px/1.5 var(--kr);color:#3a2a18}
+#v200rtip .x{display:block;width:100%;height:34px;margin-top:10px;border-radius:8px;cursor:pointer;
+  font:800 12px var(--kr);color:#4a3a26;border:1px solid #b39a73;background:rgba(255,246,227,.85)}
+</style>
 <style id="v19_2css">
 /* ============================================================
    v19.2 — 튜토리얼 10건 수정 (오버레이·스포트라이트·드래그·보스전·연출)
@@ -3472,7 +3618,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
       <button data-v="1" class="on">100%</button><button data-v="0.55">55%</button><button data-v="0.3">30%</button>
     </div></div>
     <div class="row"><span>속도</span><div class="seg" id="segSpd">
-      <button data-v="1" class="on">1×</button><button data-v="2">2×</button><button data-v="4">4×</button>
+      <button data-v="1" class="on">1×</button><button data-v="2">2×</button><button data-v="3">3×</button>
     </div></div>
     <div class="foot">
       <button id="btnStage">다음 문</button>
@@ -3519,7 +3665,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
         <div class="v13stage" id="stageCard">
           <img class="v13bgimg" id="v13lobbyBg" alt="" aria-hidden="true" draggable="false">
           <div class="v13mist"></div>
-          <i id="v185ver" aria-hidden="true">v19.6</i>
+          <i id="v185ver" aria-hidden="true">v20.0</i>
 
           <div class="v13chap" id="v12rib">
             <span class="k"><i></i><em id="oChapKick">제1장</em></span>
@@ -3679,7 +3825,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
           <button id="lTest">테스트 +재화</button>
           <button id="lReset" class="ghost">진행 초기화</button>
         </div>
-        <div class="vfoot">MUKMUK MOMOMONG v19.6 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · SYNERGY · HARD MODE</div>
+        <div class="vfoot">MUKMUK MOMOMONG v20.0 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · SYNERGY · HARD MODE</div>
       </div>
     </div>
 
@@ -15646,9 +15792,9 @@ function v16RefreshBoss(){
    H. UI 부팅
    ------------------------------------------------------------ */
 function v16Title(){
-  try{ document.title = '먹먹모모몽 · v19.6 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금'; }catch(e){}
+  try{ document.title = '먹먹모모몽 · v20.0 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금'; }catch(e){}
   var f = document.querySelector('#vset .vfoot');
-  if(f) f.textContent = 'MUKMUK MOMOMONG v19.6 · 3D ROLE DICE · SYNERGY · ID CLOUD SAVE';
+  if(f) f.textContent = 'MUKMUK MOMOMONG v20.0 · 3D ROLE DICE · SYNERGY · ID CLOUD SAVE';
 }
 function v16Brand(){
   var sc = $('stageCard');
@@ -29900,6 +30046,1212 @@ window.__V196__ = {
       preview: summonPreview(lastHand || evaluate(dice)).map(function(p){ return p.def.name; }) }; }catch(e){ return String(e); } },
   lb: function(){ return typeof PULL_LOCK !== 'undefined' ? !!PULL_LOCK : null; }
 };
+
+/* V20_0_MARK */
+/* ============================================================================
+   v20.0 — 먹먹모모몽 대규모 개편 21건
+   기준: v19.6 정본 (index_v19_6.html · md5 5a7c77cda1b240c2b6d0486d91a5db16)
+   범위: 튜토리얼 4 · 전투/HUD/UI 8 · 유물/경제/증강 6 · 야추 버그 1 · 난이도/QA 2
+   ============================================================================ */
+var V200 = {
+  ver: '20.0',
+  speed: 1,
+  paused: false,
+  augMin: false,
+  lpFired: false,
+  booted: false,
+  lastStep: '',
+  fxHide: 0,
+  log: []
+};
+function v200Now(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+function v200El(id){ return document.getElementById(id); }
+function v200Note(s){ try{ V200.log.push(s); if(V200.log.length > 120) V200.log.shift(); }catch(e){} }
+function v200P(){ try{ return v19P(); }catch(e){ return null; } }
+function v200Clamp(v,a,b){ return v < a ? a : (v > b ? b : v); }
+function v200Toast(m,k){ try{ toast(m, k || 'gold'); }catch(e){} }
+function v200TutOn(){
+  try{
+    if(!(V19T && V19T.active)) return false;
+    var b = v200P();
+    if(b && b.tut && b.tut.done) return false;
+    return !!(V19T.step && String(V19T.step).indexOf('w') === 0);
+  }catch(e){ return false; }
+}
+function v200InStage(){
+  try{
+    if(!G) return false;
+    if(G.run || G.phase === 'battle' || G.mode === 'tutorial' || G.mode === 'tutpractice' || G.mode === 'infinite') return true;
+    var app = v200El('app');
+    if(app && (app.classList.contains('battle') || app.classList.contains('inrun'))) return true;
+  }catch(e){}
+  return false;
+}
+
+/* ============================================================================
+   5. 일시정지(II) — 스테이지 중 실제로 멈춘다
+   ============================================================================ */
+var _v200Update = update;
+update = function(dt){
+  if(V200.paused){
+    try{ hudSync(); }catch(e){}
+    return;
+  }
+  return _v200Update.apply(null, arguments);
+};
+function v200PauseSub(){
+  try{
+    var s = '';
+    if(G){
+      if(G.mode === 'infinite') s = '무한의 탑 ' + G.stage + '층';
+      else if(G.mode === 'tutorial' || G.mode === 'tutpractice') s = '수련 ' + (G.stage || 1) + '문';
+      else s = stageLabel ? ('제 ' + stageLabel() + '문') : ('제 ' + G.stage + '문');
+      s += ' · ' + (G.phase === 'battle' ? '전투' : (G.phase === 'prep' ? '정비' : G.phase));
+    }
+    var el = v200El('v200pauseSub');
+    if(el) el.textContent = s || '잠시 숨을 고르는 중';
+  }catch(e){}
+}
+function v200Pause(){
+  if(!G) return false;
+  V200.paused = true;
+  v200PauseSub();
+  var el = v200El('v200pause');
+  if(el){ el.classList.add('on'); el.setAttribute('aria-hidden','false'); }
+  var g = v200El('gear'); if(g) g.classList.add('v200on');
+  var sp = v200El('v200spd'); if(sp) sp.classList.remove('on');
+  return true;
+}
+function v200Resume(){
+  V200.paused = false;
+  var el = v200El('v200pause');
+  if(el){ el.classList.remove('on'); el.setAttribute('aria-hidden','true'); }
+  var g = v200El('gear'); if(g) g.classList.remove('v200on');
+  return true;
+}
+function v200EndRun(){
+  try{
+    if(G){ if(G.run){ G.run.on = false; G.run.ended = true; G.run.left = true; } G.run = null; G.mode = 'story'; G.phase = 'prep'; G.gate = 0; G.augOpen = false; }
+    try{ if(P) P.live = null; }catch(e){}
+    try{ v8Save(); }catch(e){}
+    try{ v8ToLobby('lobby', true); }catch(e){}
+    return { mode: G ? G.mode : null, run: G ? !!G.run : null, stage: G ? G.stage : null };
+  }catch(e){ return String(e); }
+}
+function v200TogglePause(){
+  if(V200.paused) return v200Resume();
+  if(v200InStage()) return v200Pause();
+  try{ v181SetOpen(true); }catch(e){}
+  return false;
+}
+function v200DebugPanel(){
+  var p = v200El('panel'); if(!p) return false;
+  p.classList.toggle('open');
+  var g = v200El('gear'); if(g) g.classList.toggle('on', p.classList.contains('open'));
+  var sc = v200El('scrim'); if(sc) sc.classList.toggle('on', p.classList.contains('open'));
+  try{ buildAssetList(); }catch(e){}
+  return true;
+}
+
+/* ============================================================================
+   6. 전투 배속 x1/x2/x3 — 전투 HUD · newGame 뒤에도 유지
+   ============================================================================ */
+function v200SpeedLoad(){
+  var v = 1;
+  try{ var s = +localStorage.getItem('mkm_v200_speed'); if(s === 2 || s === 3) v = s; }catch(e){}
+  V200.speed = v;
+}
+function v200SpeedSave(){ try{ localStorage.setItem('mkm_v200_speed', String(V200.speed)); }catch(e){} }
+function v200SpeedPaint(){
+  var host = v200El('v200spd'); if(!host) return;
+  host.classList.toggle('on', !!(G && v200InStage() && !V200.paused));
+  var bs = host.querySelectorAll('button');
+  for(var i = 0; i < bs.length; i++){
+    var v = +bs[i].getAttribute('data-s');
+    bs[i].classList.toggle('on', v === V200.speed);
+  }
+}
+var _v200SetSpeed = setSpeed;
+setSpeed = function(v){
+  v = v200Clamp(Math.round(+v || 1), 1, 3);
+  V200.speed = v;
+  v200SpeedSave();
+  var r = _v200SetSpeed.call(null, v);
+  v200SpeedPaint();
+  try{ var el = v200El('v200spd'); if(el) el.setAttribute('aria-label', '전투 배속 x' + v); }catch(e){}
+  return r;
+};
+var _v200NewGame = newGame;
+newGame = function(){
+  var r = _v200NewGame.apply(null, arguments);
+  try{ if(G) G.speed = V200.speed; }catch(e){}
+  try{ v200SpeedPaint(); }catch(e){}
+  return r;
+};
+
+/* ============================================================================
+   7·8. HUD — 남은 적 제거(제한시간만) · 이자 옆 최대 상한
+   ============================================================================ */
+function v200HudPaint(){
+  try{ v200SpeedPaint(); }catch(e){}
+  try{
+    var bb = v200El('bbAlly'); if(bb) bb.style.display = 'none';
+    var bk = v200El('bbKill'); if(bk) bk.style.display = 'none';
+    var bp = v200El('bbprog'); if(bp) bp.style.display = 'none';
+    var en = v200El('enemyN'); if(en) en.style.display = 'none';
+  }catch(e){}
+  try{
+    if(!G) return;
+    var b = v200El('curInt');
+    if(b){
+      var host = b.parentNode, u = v200El('v200IntCap');
+      if(!u && host){
+        u = document.createElement('u');
+        u.id = 'v200IntCap';
+        u.setAttribute('aria-hidden', 'true');
+        host.appendChild(u);
+      }
+      var cap = intCapNow();
+      var t = '(최대 +' + cap + ')';
+      if(u && u.textContent !== t) u.textContent = t;
+      if(host && host.setAttribute) host.setAttribute('title', '이자 5% · 최대 +' + cap);
+    }
+    var chip = v200El('intChip');
+    if(chip){
+      var txt = '이자 +' + interestNow() + ' (최대 +' + intCapNow() + ')';
+      if(chip.getAttribute('data-v200') !== txt){ chip.setAttribute('data-v200', txt); chip.textContent = txt; chip.classList.add('v200cap'); }
+    }
+  }catch(e){}
+}
+var _v200HudSync = hudSync;
+hudSync = function(){
+  var r = _v200HudSync.apply(null, arguments);
+  try{ v200HudPaint(); }catch(e){}
+  return r;
+};
+
+/* ============================================================================
+   1·2·3·4. 튜토리얼 — #uinfo 닫기 차단 · 순서 · 카드 버튼 스포트라이트 · 뽑기 중 숨김
+   ============================================================================ */
+function v200TutCardLock(){
+  var on = v200TutOn();
+  var card = v200El('uinfo');
+  if(card) card.classList.toggle('tutlock', on);
+  var x = v200El('uiClose');
+  if(x) x.style.display = on ? 'none' : '';
+}
+function v200TutBlock(ev){
+  if(!v200TutOn()) return;
+  var t = ev.target;
+  try{
+    if(t && t.closest && (t.closest('#uiClose') || t.closest('#uiScrim'))){ ev.stopImmediatePropagation(); ev.stopPropagation(); ev.preventDefault(); v200Note('card-close blocked'); return; }
+    if(t && t.id === 'uinfo'){ ev.stopImmediatePropagation(); ev.stopPropagation(); ev.preventDefault(); v200Note('card-backdrop blocked'); return; }
+  }catch(e){}
+}
+function v200FxBusyNow(){
+  try{
+    var fx = v200El('pullfx'), rs = v200El('pullres'), rl = v200El('rlfx');
+    var busy = false;
+    if(fx && fx.classList.contains('on')) busy = true;
+    if(rl && rl.classList.contains('on')) busy = true;
+    if(window.__V196__ && window.__V196__.fxBusy){ try{ if(window.__V196__.fxBusy()) busy = true; }catch(e){} }
+    return busy;
+  }catch(e){ return false; }
+}
+function v200TutFxPaint(){
+  var tut = v200El('v19tut'); if(!tut) return;
+  var step = '';
+  try{ step = V19T.step || ''; }catch(e){}
+  var hide = false;
+  if(step === 'w34b' || step === 'w41' || step === 'w34') hide = v200FxBusyNow();
+  if(hide !== !!V200.fxHide){
+    V200.fxHide = hide ? 1 : 0;
+    tut.classList.toggle('v200fxhide', hide);
+    if(hide) V200.note = 1;
+    v200Note('tut fxhide ' + hide + ' @' + step);
+  }
+}
+function v200TutTick(){
+  v200TutCardLock();
+  v200TutFxPaint();
+  try{
+    var step = V19T.step || '';
+    if(step !== V200.lastStep){
+      V200.lastStep = step;
+      if(step === 'w23' || step === 'w24'){
+        try{ v161CardClose(); }catch(e){}
+        v200TutCardLock();
+      }
+    }
+    /* 카드 안 버튼 스포트라이트 — 링을 카드 위에서 또렷하게 */
+    var hl = v200El('v19hl');
+    if(hl){
+      var inCard = (step === 'w24b' || step === 'w26');
+      hl.classList.toggle('v200cardbtn', !!inCard);
+    }
+  }catch(e){}
+}
+/* w41 — 유물 뽑기 연출이 끝난 뒤에만 다음 단계 */
+try{
+  var _v200D41 = v195Def('w41');
+  if(_v200D41){
+    var _v200Ok41 = _v200D41.ok;
+    _v200D41.ok = function(){
+      try{ if(typeof RLFX_ON !== 'undefined' && RLFX_ON) return false; }catch(e){}
+      return _v200Ok41 ? !!_v200Ok41() : true;
+    };
+  }
+}catch(e){}
+/* w24 — 튜토리얼 창이 먼저, 그 다음 유닛 선택 */
+try{
+  var _v200D24 = v195Def('w24');
+  if(_v200D24){
+    var _v200Setup24 = _v200D24.setup;
+    _v200D24.setup = function(){ try{ v161CardClose(); }catch(e){} if(_v200Setup24) try{ _v200Setup24(); }catch(e){} };
+  }
+}catch(e){}
+
+/* ============================================================================
+   9·10. 유닛 상태창 — [신화] 제거 · 신화 합성 재료 표시
+   ============================================================================ */
+function v200RecipeFor(id){
+  try{
+    for(var i = 0; i < RECIPES.length; i++) if(RECIPES[i].id === id) return RECIPES[i];
+  }catch(e){}
+  return null;
+}
+function v200RecipeNeedText(rec){
+  try{
+    var a = [];
+    for(var i = 0; i < rec.need.length; i++){
+      var d = BY_ID[rec.need[i][0]];
+      a.push((d ? d.name : rec.need[i][0]) + ' ★' + rec.need[i][1]);
+    }
+    return a.join(' · ');
+  }catch(e){ return ''; }
+}
+var _v200CardOpen = v161CardOpen;
+v161CardOpen = function(u){
+  var r = _v200CardOpen.apply(null, arguments);
+  try{
+    var myth = v200El('uiMyth');
+    if(myth && myth.parentNode) myth.parentNode.removeChild(myth);
+    if(u && u.def && +u.def.t === 6){
+      var rec = v200RecipeFor(u.def.id);
+      var doc = v200El('uiDoc');
+      if(rec && doc && !doc.querySelector('.v200mat')){
+        var row = document.createElement('div');
+        row.className = 'row v200mat';
+        row.innerHTML = '<b class="k">재료</b><div class="t"><b>신화 합성</b><span>' + v200RecipeNeedText(rec) + '</span></div>';
+        doc.appendChild(row);
+      }
+    }
+  }catch(e){}
+  return r;
+};
+var _v200FillDetail = v13FillDetail;
+v13FillDetail = function(){
+  var r = _v200FillDetail.apply(null, arguments);
+  try{
+    var id = V13_DET, d = BY_ID[id];
+    var note = v200El('v13dNote');
+    var old = note ? note.querySelector('.v200mat') : null;
+    if(old && old.parentNode) old.parentNode.removeChild(old);
+    if(note && d && +d.t === 6){
+      var rec = v200RecipeFor(d.id);
+      if(rec){
+        var s = document.createElement('span');
+        s.className = 'v200mat';
+        s.textContent = '합성 재료 · ' + v200RecipeNeedText(rec);
+        note.appendChild(s);
+      }
+    }
+  }catch(e){}
+  return r;
+};
+
+/* ============================================================================
+   11. 증강 선택 창 최소화 — 구경만, 조작 전면 차단
+   ============================================================================ */
+function v200AugLocked(){ return !!(G && G.augOpen && V200.augMin); }
+function v200AugMin(){
+  if(!G || !G.augOpen) return false;
+  V200.augMin = true;
+  var el = v200El('augment'); if(el) el.classList.add('v200min');
+  var rs = v200El('v200augrestore'); if(rs) rs.classList.add('on');
+  v200Toast('필드 구경 중 — 다른 조작은 잠겨 있어', 'gold');
+  v200Note('augmin');
+  return true;
+}
+function v200AugRestore(){
+  V200.augMin = false;
+  var el = v200El('augment'); if(el) el.classList.remove('v200min');
+  var rs = v200El('v200augrestore'); if(rs) rs.classList.remove('on');
+  v200Note('augrestore');
+  return true;
+}
+var _v200CloseAug = closeAugList;
+closeAugList = function(){ V200.augMin = false; var rs = v200El('v200augrestore'); if(rs) rs.classList.remove('on'); var el = v200El('augment'); if(el) el.classList.remove('v200min'); return _v200CloseAug.apply(null, arguments); };
+var _v200PickAug = pickAugment;
+pickAugment = function(){ var r = _v200PickAug.apply(null, arguments); if(r){ V200.augMin = false; var rs = v200El('v200augrestore'); if(rs) rs.classList.remove('on'); var el = v200El('augment'); if(el) el.classList.remove('v200min'); } return r; };
+var _v200Offer = offerAugment;
+offerAugment = function(){ var r = _v200Offer.apply(null, arguments); if(r) V200.augMin = false; return r; };
+var _v200Summon = doSummon;
+doSummon = function(){
+  if(v200AugLocked()){ v200Toast('증강을 먼저 고르거나 [증강 선택]으로 복원해', 'bad'); return false; }
+  try{ lastHand = evaluate(dice.slice(0, 5)); }catch(e){}
+  return _v200Summon.apply(null, arguments);
+};
+var _v200Reroll = doReroll;
+doReroll = function(){ if(v200AugLocked()){ v200Toast('증강 선택 중에는 리롤할 수 없어', 'bad'); return false; } return _v200Reroll.apply(null, arguments); };
+var _v200Sortie = sortieTap;
+sortieTap = function(){ if(v200AugLocked()){ v200Toast('증강을 먼저 골라야 출진할 수 있어', 'bad'); return false; } return _v200Sortie.apply(null, arguments); };
+var _v200Sell = sellUnit;
+sellUnit = function(){ if(v200AugLocked()){ v200Toast('증강 선택 중에는 판매할 수 없어', 'bad'); return false; } return _v200Sell.apply(null, arguments); };
+var _v200Merge3 = merge3;
+merge3 = function(){ if(v200AugLocked()){ v200Toast('증강 선택 중에는 합성할 수 없어', 'bad'); return false; } return _v200Merge3.apply(null, arguments); };
+var _v200LevelUp = doLevelUp;
+doLevelUp = function(){ if(v200AugLocked()){ v200Toast('증강을 먼저 골라', 'bad'); return false; } return _v200LevelUp.apply(null, arguments); };
+var _v200Upgrade = doUpgrade;
+doUpgrade = function(){ if(v200AugLocked()){ v200Toast('증강을 먼저 골라', 'bad'); return false; } return _v200Upgrade.apply(null, arguments); };
+var _v200RecipeDo = doRecipe;
+doRecipe = function(){ if(v200AugLocked()){ v200Toast('증강을 먼저 골라', 'bad'); return false; } return _v200RecipeDo.apply(null, arguments); };
+var _v200MythTap = mythTap;
+mythTap = function(){ if(v200AugLocked()){ v200Toast('증강을 먼저 골라', 'bad'); return false; } return _v200MythTap.apply(null, arguments); };
+
+/* ============================================================================
+   12. 신화 조합표 — 변경 메모(성급 표기 메모) 제거
+   ============================================================================ */
+var _v200RenderRecipe = renderRecipe;
+renderRecipe = function(){
+  var r = _v200RenderRecipe.apply(null, arguments);
+  try{
+    var list = v200El('rlist');
+    if(list){
+      var ns = list.querySelectorAll('.v19need,[data-v200note]');
+      for(var i = ns.length - 1; i >= 0; i--) if(ns[i].parentNode) ns[i].parentNode.removeChild(ns[i]);
+    }
+  }catch(e){}
+  return r;
+};
+
+/* ============================================================================
+   13·14·15·16. 유물 — 3번째 교체 선택 · 조각+금화 강화 · 설명 간략 · 확률표
+   (v18.0 모듈은 별도 IIFE 라 내부 함수를 직접 못 쓴다 → P 를 직접 읽고 화면은 DOM 으로 다룬다)
+   ============================================================================ */
+var V200_RAR = ['일반', '희귀', '영웅', '전설'];
+var V200_RAR_BG = ['#4a5343', '#22506a', '#4a3768', '#7a5410'];
+var V200_RELICS = [
+  {id:'rl_ink5',    r:0, n:'먹물 단지',   g:'墨', k:'inkStart',    v:5,  d:'시작 먹물 +5'},
+  {id:'rl_hp5',     r:0, n:'수호 부적',   g:'體', k:'hpPct',       v:5,  d:'아군 전체 체력 +5%'},
+  {id:'rl_atk4',    r:0, n:'낡은 먹붓',   g:'攻', k:'atkPct',      v:4,  d:'아군 전체 공격력 +4%'},
+  {id:'rl_def5',    r:0, n:'무쇠 갑옷',   g:'防', k:'defPct',      v:5,  d:'아군 전체 방어력 +5%'},
+  {id:'rl_atk8',    r:1, n:'서예 붓',     g:'揮', k:'atkPct',      v:8,  d:'아군 전체 공격력 +8%'},
+  {id:'rl_def8',    r:1, n:'흑철 방패',   g:'盾', k:'defPct',      v:8,  d:'아군 전체 방어력 +8%'},
+  {id:'rl_heal12',  r:1, n:'치유 먹물',   g:'療', k:'healPct',     v:12, d:'힐러·버퍼 회복·버프량 +12%'},
+  {id:'rl_crit6',   r:1, n:'예리한 먹',   g:'刺', k:'critPct',     v:6,  d:'아군 치명타 확률 +6%'},
+  {id:'rl_ink10',   r:2, n:'벼루',        g:'硯', k:'inkStart',    v:10, d:'시작 먹물 +10'},
+  {id:'rl_int3',    r:2, n:'이자 표',     g:'利', k:'intCap',      v:2,  d:'이자 상한 +2 (레벨당 +2 · 최대 +8)'},
+  {id:'rl_reroll1', r:2, n:'주사위 가죽', g:'再', k:'rerollMinus', v:1,  d:'리롤 비용 -1 먹물'},
+  {id:'rl_lvcost2', r:2, n:'서책',        g:'升', k:'lvCostMinus', v:2,  d:'영구 레벨업 비용 -2 먹물'},
+  {id:'rl_freesum', r:3, n:'먹의 씨앗',   g:'卵', k:'freeSummon',  v:1,  d:'시작 시 무료 랜덤 소환 · 레벨마다 독립 5d6 1회'},
+  {id:'rl_slot1',   r:3, n:'출전패',      g:'牌', k:'slotPlus',    v:1,  d:'출전 영수 슬롯 +1 (레벨당 +1)'},
+  {id:'rl_myth15',  r:3, n:'신화 인장',   g:'神', k:'mythPct',     v:5,  d:'신화 영수 모든 스탯 +5% (Lv.3 = +15%)'}
+];
+var V200_RELIC_BY = {};
+(function(){ for(var i = 0; i < V200_RELICS.length; i++) V200_RELIC_BY[V200_RELICS[i].id] = V200_RELICS[i]; })();
+var V200_RATES = [60, 30, 8, 2];   /* 일반 60 · 희귀 30 · 영웅 8 · 전설 2 */
+function v200Prof(){ try{ return (typeof P !== 'undefined' && P) ? P : null; }catch(e){ return null; } }
+function v200RelicDef(id){ return V200_RELIC_BY[id] || null; }
+function v200RelicMaxLv(id){ var d = v200RelicDef(id); return (d && d.r === 3) ? 3 : 5; }
+function v200RelicLv(id){
+  var p = v200Prof();
+  if(!p || !p.relics || !+p.relics[id]) return 0;
+  return v200Clamp(+p.relics[id], 1, v200RelicMaxLv(id));
+}
+function v200RelicSlots(){
+  var p = v200Prof(); if(!p) return [null, null];
+  if(!p.relicSlots || typeof p.relicSlots.length !== 'number') p.relicSlots = [null, null];
+  while(p.relicSlots.length < 2) p.relicSlots.push(null);
+  return p.relicSlots;
+}
+function v200RelicEquipped(i){ var s = v200RelicSlots(); var id = s[i]; return (id && v200RelicLv(id)) ? id : null; }
+function v200RelicEquipIndex(id){ var s = v200RelicSlots(); for(var i = 0; i < 2; i++) if(s[i] === id) return i; return -1; }
+function v200RelicEffText(id){
+  var d = v200RelicDef(id); if(!d) return '';
+  var lv = v200RelicLv(id) || 1;
+  var map = {inkStart:'시작 먹물 +', hpPct:'아군 전체 체력 +', atkPct:'아군 전체 공격력 +', defPct:'아군 전체 방어력 +',
+             healPct:'힐러·버퍼 회복·버프량 +', critPct:'아군 치명타 확률 +', intCap:'이자 상한 +',
+             rerollMinus:'리롤 비용 -', lvCostMinus:'영구 레벨업 비용 -', freeSummon:'시작 무료 랜덤 소환 ',
+             slotPlus:'출전 영수 슬롯 +', mythPct:'신화 영수 모든 스탯 +'};
+  if(d.k === 'inkStart') return '시작 먹물 +' + (d.v * lv);
+  if(d.k === 'freeSummon') return map[d.k] + (d.v * lv) + '회 · 독립 5d6';
+  if(d.k === 'slotPlus') return map[d.k] + (d.v * lv);
+  if(d.k === 'intCap') return map[d.k] + Math.min(8, d.v * lv) + ' (최대 +8)';
+  var isPct = (d.k.indexOf('Pct') >= 0);
+  return map[d.k] + (d.v * lv) + (isPct ? '%' : ' 먹물');
+}
+function v200RelicEffNow(id){
+  var t = v200RelicEffText(id);
+  return String(t).replace(/\s*·\s*Lv\.\d+\/\d+( 만렙)?$/, '');
+}
+function v200EnsureP(){
+  var p = v200Prof(); if(!p) return null;
+  if(!p.relics || typeof p.relics !== 'object') p.relics = {};
+  for(var k in p.relics){
+    if(!v200RelicDef(k)){ delete p.relics[k]; continue; }
+    p.relics[k] = v200Clamp(+p.relics[k] || 1, 1, v200RelicMaxLv(k));
+  }
+  if(!p.relicSlots || typeof p.relicSlots.length !== 'number') p.relicSlots = [null, null];
+  while(p.relicSlots.length < 2) p.relicSlots.push(null);
+  for(var i = 0; i < 2; i++){ if(p.relicSlots[i] && !v200RelicLv(p.relicSlots[i])) p.relicSlots[i] = null; }
+  if(!p.items || typeof p.items !== 'object') p.items = {relicTicket:0, summonTicket:0};
+  p.items.relicTicket = Math.max(0, Math.round(+p.items.relicTicket || 0));
+  p.items.summonTicket = Math.max(0, Math.round(+p.items.summonTicket || 0));
+  if(!p.relicShard || typeof p.relicShard !== 'object') p.relicShard = {};
+  return p;
+}
+var _v200Sanitize = v8Sanitize;
+v8Sanitize = function(o){
+  var p = _v200Sanitize.apply(null, arguments);
+  try{
+    p.relicShard = {};
+    if(o && o.relicShard && typeof o.relicShard === 'object'){
+      for(var k in o.relicShard){
+        if(v200RelicDef(k) && isFinite(+o.relicShard[k])) p.relicShard[k] = Math.max(0, Math.round(+o.relicShard[k]));
+      }
+    }
+  }catch(e){}
+  return p;
+};
+function v200RelicUpCost(id){
+  var d = v200RelicDef(id), lv = v200RelicLv(id) || 1, mx = v200RelicMaxLv(id);
+  var r = d ? d.r : 0;
+  var need = [0, 10, 18, 30, 48];
+  if(mx <= 3) need = [0, 12, 24];
+  var gold = [0, 700, 1400, 2400, 3800];
+  if(mx <= 3) gold = [0, 1200, 2600];
+  var at = Math.min(lv, need.length - 1);
+  return { lv: lv, next: Math.min(mx, lv + 1), max: mx,
+           shard: need[at] || 0, gold: Math.round((gold[at] || 0) * (1 + 0.35 * r)) };
+}
+function v200RelicPullOnce(){
+  var r = Math.random() * 100, acc = 0, rar = 0;
+  for(var i = 0; i < V200_RATES.length; i++){ acc += V200_RATES[i]; if(r < acc){ rar = i; break; } }
+  var pool = V200_RELICS.filter(function(d){ return d.r === rar; });
+  return pool[(Math.random() * pool.length) | 0] || V200_RELICS[0];
+}
+function v200RelicGrant(id){
+  var p = v200EnsureP(), d = v200RelicDef(id);
+  if(!p || !d) return null;
+  var lv = v200RelicLv(id);
+  if(!lv){
+    /* 새 유물은 보관만 한다 — 장착은 유물 탭에서 직접(튜토리얼 w42 장착 단계 유지) */
+    p.relics[id] = 1;
+    return { id:id, lv:1, isNew:true };
+  }
+  var mx = v200RelicMaxLv(id);
+  if(lv >= mx) return { id:id, lv:lv, isNew:false, max:true, jade:40 };
+  var gain = [8, 7, 6, 5][d.r] || 6;
+  p.relicShard[id] = (+p.relicShard[id] || 0) + gain;
+  return { id:id, lv:lv, isNew:false, shard:gain, shards:p.relicShard[id], need:v200RelicUpCost(id).shard };
+}
+function v200RelicResultText(last, n){
+  var pre = (n > 1 ? n + '회 유물 뽑기 · ' : '유물 · ');
+  var d = v200RelicDef(last.id);
+  var nm = d ? d.n : '유물';
+  if(last.isNew) return pre + nm + ' 획득!';
+  if(last.max) return pre + nm + ' · 만렙 Lv.' + v200RelicMaxLv(last.id) + ' · 玉 +40';
+  if(last.shard) return pre + nm + ' · 유물 조각 +' + last.shard + ' (보유 ' + last.shards + ')';
+  return pre + nm;
+}
+function v200RelicPull(n, useTicket){
+  var p = v200EnsureP(); if(!p) return null;
+  n = (n >= 10) ? 10 : 1;
+  var cost = n === 10 ? 1350 : 150;
+  if(useTicket){
+    if((p.items.relicTicket || 0) < n){ v200Toast('유물 뽑기권이 부족하다', 'bad'); return null; }
+    p.items.relicTicket -= n;
+  }else{
+    if(p.jade < cost){ v200Toast('옥패가 부족하다 · ' + cost, 'bad'); return null; }
+    p.jade -= cost;
+  }
+  var got = [], refund = 0;
+  for(var i = 0; i < n; i++){
+    var d = v200RelicPullOnce();
+    var r = v200RelicGrant(d.id);
+    if(r && r.jade) refund += r.jade;
+    got.push(r);
+  }
+  if(refund) p.jade += refund;
+  v8Save(); try{ v8RenderRes(); }catch(e){}
+  try{ v8RenderAll(); }catch(e){}
+  var last = got[got.length - 1];
+  v200Toast(v200RelicResultText(last, n), 'gold');
+  try{ SFX.play('summon'); }catch(e){}
+  return got;
+}
+function v200RelicUpgrade(id){
+  var p = v200EnsureP(); if(!p || !v200RelicLv(id)) return false;
+  var c = v200RelicUpCost(id);
+  if(c.lv >= c.max){ v200Toast('이미 최고 단계야', 'bad'); return false; }
+  var sh = +(p.relicShard[id] || 0);
+  if(sh < c.shard){ v200Toast('유물 조각이 부족해 · ' + sh + '/' + c.shard, 'bad'); return false; }
+  if(p.gold < c.gold){ v200Toast('금화가 부족해 · 金 ' + fmtComma(c.gold), 'bad'); return false; }
+  p.relicShard[id] = sh - c.shard;
+  p.gold -= c.gold;
+  p.relics[id] = c.lv + 1;
+  v8Save(); try{ v8RenderRes(); }catch(e){} try{ v8RenderAll(); }catch(e){}
+  v200Toast(v200RelicDef(id).n + ' Lv.' + p.relics[id] + ' 강화 · ' + v200RelicEffText(id), 'gold');
+  try{ if(typeof G !== 'undefined' && G && G.phase === 'prep') refreshUI(); }catch(e){}
+  return true;
+}
+/* 13. 3번째 → 교체 대상 선택 */
+var _v200SwapFrom = null;
+function v200RelicSwapOpen(id){
+  _v200SwapFrom = id;
+  var el = v200El('v200rswap'); if(!el) return false;
+  var box = el.querySelector('.v200swaprows');
+  var s = v200RelicSlots(), h = '';
+  for(var i = 0; i < 2; i++){
+    var cur = s[i], d = v200RelicDef(cur);
+    if(!d) continue;
+    h += '<div class="row" data-slot="' + i + '"><div class="ic" style="background:' + V200_RAR_BG[d.r] + '">' + d.g + '</div>'
+      + '<div><b>' + d.n + ' · Lv.' + v200RelicLv(cur) + '</b><em>' + v200RelicEffNow(cur) + '</em></div>'
+      + '<span class="sw">이 유물과 교체</span></div>';
+  }
+  if(box) box.innerHTML = h;
+  el.classList.add('on'); el.setAttribute('aria-hidden','false');
+  return true;
+}
+function v200RelicSwapClose(){
+  var el = v200El('v200rswap');
+  if(el){ el.classList.remove('on'); el.setAttribute('aria-hidden','true'); }
+  _v200SwapFrom = null;
+}
+function v200RelicEquip(id){
+  var p = v200EnsureP(); if(!p || !v200RelicLv(id)) return false;
+  var s = v200RelicSlots();
+  var at = v200RelicEquipIndex(id);
+  if(at >= 0){ s[at] = null; v200Toast('유물 해제 · ' + v200RelicDef(id).n, 'bad'); }
+  else if(!s[0] || !s[1]){
+    var slot = (!s[0]) ? 0 : 1;
+    s[slot] = id;
+    v200Toast('유물 장착 · ' + v200RelicDef(id).n + ' (슬롯 ' + (slot + 1) + ')', 'gold');
+  }else{
+    v200RelicSwapOpen(id);
+    return true;
+  }
+  v8Save(); try{ v8RenderAll(); }catch(e){}
+  try{ if(typeof G !== 'undefined' && G && G.phase === 'prep') refreshUI(); }catch(e){}
+  return true;
+}
+/* 16. 확률표 */
+function v200RelicRatesHTML(){
+  var h = '<div id="v200rates"><b>등급별 확률 · 개별 추첨</b><div class="rr">';
+  for(var i = 0; i < 4; i++) h += '<span>' + V200_RAR[i] + ' <i>' + V200_RATES[i] + '%</i></span>';
+  return h + '</div></div>';
+}
+/* 14. 유물 페이지 보강 — 조각·강화 버튼·확률표 (v18 렌더 뒤에 붙인다) */
+function v200RelicExtra(){
+  var box = v200El('pgRelic'); if(!box || !v200Prof()) return;
+  var p = v200EnsureP(); if(!p) return;
+  if(!v200El('v200rates')){
+    var pulls = box.querySelector('.pulls');
+    if(pulls && pulls.parentNode) pulls.insertAdjacentHTML('afterend', v200RelicRatesHTML());
+  }
+  var cards = box.querySelectorAll('.rcard[data-rel]');
+  for(var i = 0; i < cards.length; i++){
+    var id = cards[i].getAttribute('data-rel'), d = v200RelicDef(id), lv = v200RelicLv(id);
+    if(!d || !lv) continue;
+    var tx = cards[i].querySelector('.tx');
+    if(!tx) continue;
+    var c = v200RelicUpCost(id);
+    var sh = +(p.relicShard[id] || 0);
+    var sig = c.lv + ':' + sh + ':' + p.gold + ':' + c.shard;
+    if(cards[i].getAttribute('data-v200') === sig) continue;
+    cards[i].setAttribute('data-v200', sig);
+    var old = tx.querySelector('.v200sh'); if(old && old.parentNode) old.parentNode.removeChild(old);
+    var lab = document.createElement('span');
+    lab.className = 'v200sh';
+    lab.textContent = (c.lv >= c.max) ? ('유물 조각 ' + sh + ' · 최고 단계')
+      : ('유물 조각 ' + sh + '/' + c.shard + ' · 金 ' + fmtComma(c.gold));
+    tx.appendChild(lab);
+    var bar = cards[i].querySelector('.v200btns');
+    if(!bar){ bar = document.createElement('div'); bar.className = 'v200btns'; cards[i].appendChild(bar); }
+    bar.innerHTML = '';
+    var up = document.createElement('button');
+    up.className = 'up';
+    up.setAttribute('data-rup', id);
+    var maxed = c.lv >= c.max;
+    up.textContent = maxed ? ('Lv.' + c.lv + ' 최고') : ('강화 Lv.' + c.next);
+    up.disabled = maxed || sh < c.shard || p.gold < c.gold;
+    bar.appendChild(up);
+  }
+}
+/* v18 렌더가 일어나면 다시 붙인다 */
+var _v200RelicMO = null;
+function v200RelicObserve(){
+  var box = v200El('pgRelic');
+  if(!box || !window.MutationObserver || _v200RelicMO) return;
+  _v200RelicMO = new MutationObserver(function(){
+    try{ _v200RelicMO.disconnect(); }catch(e){}
+    try{ v200RelicExtra(); }catch(e){}
+    try{ v200RelicMO.observe(box, {childList:true, subtree:true}); }catch(e){}
+  });
+  try{ _v200RelicMO.observe(box, {childList:true, subtree:true}); }catch(e){}
+}
+/* 인게임 유물 툴팁 — 현재 레벨·현재 효과만 */
+function v200RelicTip(i){
+  var id = v200RelicEquipped(i), d = v200RelicDef(id);
+  var el = v200El('v200rtip');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'v200rtip';
+    document.body.appendChild(el);
+  }
+  if(!d){
+    el.innerHTML = '<div class="box"><h4>빈 유물 슬롯</h4><p>유물 탭에서 뽑은 유물을 장착하면 이 자리에 표시된다.</p><button type="button" class="x">닫기</button></div>';
+  }else{
+    el.innerHTML = '<div class="box"><h4><i style="background:' + V200_RAR_BG[d.r] + '">' + d.g + '</i>' + d.n + '</h4>'
+      + '<span class="rar" style="background:' + V200_RAR_BG[d.r] + '">' + V200_RAR[d.r] + ' · Lv.' + v200RelicLv(id) + '</span>'
+      + '<div class="eff">현재 효과 · ' + v200RelicEffNow(id) + '</div>'
+      + '<button type="button" class="x">닫기</button></div>';
+  }
+  el.classList.add('on');
+}
+
+/* ============================================================================
+   17. 이자 상한 20 · 보수 하향
+   ============================================================================ */
+INT_MAX_BASE = 20;
+INT_CAP_INK = 400;
+STAGE_BONUS_MIN = 50;
+STAGE_BONUS_MAX = 62;
+intCapNow = function(){
+  if(!G) return INT_MAX_BASE;
+  var cap = INT_MAX_BASE;
+  try{
+    var a = augDef2('int2');
+    if(augLv('int2') > 0) cap += v19AugVal(a, augLv('int2'));
+  }catch(e){}
+  try{ cap += v18RelicIntCap(); }catch(e){}
+  return cap;
+};
+
+/* ============================================================================
+   18. 증강 밸런스 · 문구 정리 (패치 메모 금지)
+   ============================================================================ */
+try{
+  for(var _v200ai = 0; _v200ai < V19_AUGS.length; _v200ai++){
+    var _v200a = V19_AUGS[_v200ai];
+    if(_v200a.id === 'inknow'){ _v200a.per = '먹물 +20 즉시'; _v200a.story = 20; _v200a.inf = 20; }
+    if(_v200a.face){ _v200a.per = _v200a.face + '눈 확률 +3%p'; }
+  }
+}catch(e){}
+v19FacePP = function(){
+  var pp = [0,0,0,0,0,0,0], i;
+  if(G && G.augLv){
+    for(i = 1; i <= 6; i++){ var lv = +(G.augLv['f' + i] || 0); if(lv > 0) pp[i] += 3 * lv; }
+    var l12 = +G.augLv.face12 || 0, l45 = +G.augLv.face45 || 0;
+    if(l12 > 0){ pp[1] += 2.5 * l12; pp[2] += 2.5 * l12; }
+    if(l45 > 0){ pp[4] += 2.5 * l45; pp[5] += 2.5 * l45; }
+  }
+  return pp;
+};
+v19AugPerLabel = function(a, lv){
+  if(!a) return '';
+  if(a.face){ var pc = v19FacePctAt(a.face, Math.max(0, (+lv || 0))); return a.face + '눈 확률 ' + pc.toFixed(1) + '%'; }
+  if(a.cap) return '이자 상한 +' + (3 * Math.max(1, lv));
+  if(a.pct) return '레벨업 비용 -' + (9 * Math.max(1, lv)) + '%';
+  return a.per + (lv > 1 ? ' ×' + lv : '');
+};
+v19AugCardHTML = function(a){
+  var lv = augLv(a.id), nx = lv + 1;
+  var nowTxt = lv ? v19AugPerLabel(a, lv) : '없음';
+  var nextTxt = v19AugPerLabel(a, nx);
+  return '<i class="ico" style="--rc:' + a.col + '">' + a.icon + '</i>'
+    + '<div class="tx"><b>' + a.name + ' <em style="font-style:normal;color:' + a.col + '">'
+    + (lv ? 'Lv.' + lv + ' → Lv.' + nx : 'NEW') + '</em></b>'
+    + '<span>' + a.desc + '</span>'
+    + '<s class="v19cmp">' + (lv ? ('현재 ' + v19Esc(nowTxt) + ' → ') : '') + v19Esc(nextTxt) + '</s></div>'
+    + '<em class="tag" style="--rc:' + a.col + '">' + a.kind + '</em>';
+};
+(function(){
+  var _o = offerAugment;
+  offerAugment = function(){
+    var r = _o.apply(null, arguments);
+    try{ var k = v200El('augKick'); if(k && r) k.textContent = 'AUGMENT · Lv.' + (G ? G.lv : 1) + ' / Lv.10'; }catch(e){}
+    return r;
+  };
+  var _s = showAugList;
+  showAugList = function(){
+    var r = _s.apply(null, arguments);
+    try{ var k = v200El('augKick'); if(k) k.textContent = 'AUGMENTS · 내 증강'; }catch(e){}
+    return r;
+  };
+})();
+
+/* ============================================================================
+   19. 야추 → 다른 영수 버그 — 손패와 주사위를 한 스냅샷으로 묶는다
+   ============================================================================ */
+function v200FaceCounts(v){
+  var c = {}, i;
+  for(i = 0; i < v.length; i++) c[v[i]] = (c[v[i]] || 0) + 1;
+  return c;
+}
+function v200MajorityFace(v){
+  var c = v200FaceCounts(v), best = 1, bc = 0;
+  for(var f = 1; f <= 6; f++) if((c[f] || 0) > bc){ bc = c[f] || 0; best = f; }
+  return best;
+}
+summonPreview = function(hand, snap){
+  var v = (snap && snap.length === 5) ? snap.slice(0, 5) : dice.slice(0, 5);
+  var truth = evaluate(v);
+  var h = hand;
+  /* 손패가 실제 주사위와 다르면 주사위를 진실로 삼는다 — 다른 족보의 영수가 나올 수 없다 */
+  if(!h || !h.id || h.id !== truth.id) h = truth;
+  var map = HAND_MAP[h.id] || HAND_MAP.high;
+  var picks = [];
+  if(map.fixed){
+    var d0 = BY_ID[map.fixed];
+    if(d0) picks.push(v8Pick(d0, 1, 0));
+    return picks;
+  }
+  var faces = handFaces(v, h.id);
+  if(!faces.length){
+    /* 같은 눈 5개가 아닌 '야추' 잔상 → 첫 주사위가 아니라 가장 많은 눈을 쓴다 */
+    faces = [v200MajorityFace(v)];
+  }
+  for(var i = 0; i < faces.length; i++){
+    var f = v200Clamp(faces[i], 1, 6);
+    var d = BY_ID[map.faces[f - 1]];
+    if(d) picks.push(v8Pick(d, 1, f));
+  }
+  return picks;
+};
+/* 같은 스냅샷으로 소환한다 — lastHand·dice·미리보기 3자가 어긋나지 않는다 */
+function v200UnitIds(){
+  var out = [];
+  try{ for(var i = 0; i < G.units.length; i++) out.push(G.units[i].def ? G.units[i].def.id : G.units[i].id); }catch(e){}
+  try{ if(G.bench) for(var b = 0; b < G.bench.length; b++) if(G.bench[b]) out.push(G.bench[b].def ? G.bench[b].def.id : G.bench[b].id); }catch(e){}
+  return out;
+}
+var _v200DoSummonCore = doSummon;
+doSummon = function(){
+  if(v200AugLocked()){ v200Toast('증강을 먼저 고르거나 [증강 선택]으로 복원해', 'bad'); return false; }
+  var snap = dice.slice(0, 5);
+  try{ lastHand = evaluate(snap); }catch(e){}
+  var before = v200UnitIds();
+  var r = _v200DoSummonCore.apply(null, arguments);
+  try{
+    var after = v200UnitIds();
+    V200.lastSummon = null;
+    for(var i = 0; i < after.length; i++) if(before.indexOf(after[i]) < 0){ V200.lastSummon = after[i]; break; }
+  }catch(e){}
+  return r;
+};
+function v200SummonAudit(rounds){
+  rounds = Math.max(1, rounds || 1);
+  var res = { rounds: rounds, checks: 0, bad: [], byHand: {} };
+  var tables = { pair: FACE_PAIR, triple: FACE_TRIPLE, full: FACE_FULL, four: FACE_FOUR, five: FACE_YACHT };
+  function other(f, n){ var o = []; for(var i = 1; i <= 6; i++) if(i !== f) o.push(i); return o[n % o.length]; }
+  var diceSets = [
+    { kind:'five',   make:function(f){ return [f,f,f,f,f]; } },
+    { kind:'four',   make:function(f){ return [f,f,f,f, other(f, 0)]; } },
+    { kind:'full',   make:function(f){ return [f,f,f, other(f, 0), other(f, 0)]; } },
+    { kind:'triple', make:function(f){ return [f,f,f, other(f, 1), other(f, 2)]; } }
+  ];
+  for(var r = 0; r < rounds; r++){
+    for(var s = 0; s < diceSets.length; s++){
+      for(var f = 1; f <= 6; f++){
+        var v = diceSets[s].make(f);
+        var h = evaluate(v);
+        var picks = summonPreview(h, v);
+        var want = tables[diceSets[s].kind][f - 1];
+        var got = picks.length ? picks[0].def.id : null;
+        res.checks++;
+        res.byHand[h.id] = (res.byHand[h.id] || 0) + 1;
+        if(got !== want) res.bad.push({ kind: diceSets[s].kind, face:f, dice:v.slice(), hand:h.id, want:want, got:got });
+      }
+    }
+  }
+  /* 잔상 시나리오 — 야추 손패 + 주사위가 3,3,3,3,2 로 어긋난 경우에도 '백호'가 아니라 진실(포카드 3)로 판정 */
+  var stale = summonPreview({ id:'five', name:'파이브 오브 카인드', glyph:'五' }, [3,3,3,3,2]);
+  res.stale = { got: stale.length ? stale[0].def.id : null, expect:'baihu', ok: !!(stale.length && stale[0].def.id === 'baihu') };
+  res.ok = (res.bad.length === 0);
+  return res;
+}
+
+/* ============================================================================
+   20. 난이도 — 3장부터 1.5배 · 어려움 2.25배(1.5×1.5)
+   ============================================================================ */
+var _v200EnemyMulAt = enemyMulAt;
+enemyMulAt = function(s){
+  var v = _v200EnemyMulAt.apply(null, arguments);
+  try{
+    if(!G) return v;
+    if(G.mode === 'infinite' || G.mode === 'tutorial' || G.mode === 'tutpractice') return v;
+    var ch = 1;
+    try{ ch = v16Chapter(); }catch(e){ ch = 1; }
+    if(ch >= 3) v *= 1.5;
+  }catch(e){}
+  return v;
+};
+function v200DifficultyInfo(){
+  var ch = 1, hard = false;
+  try{ ch = v16Chapter(); }catch(e){}
+  try{ hard = (String(V11_DIFF) === 'hard'); }catch(e){}
+  var chMul = (ch >= 3) ? 1.5 : 1;
+  var hardMul = hard ? 1.5 : 1;
+  return { chapter:ch, hard:hard, chapterMul:chMul, hardMul:hardMul, total:+(chMul * hardMul).toFixed(2) };
+}
+
+/* ============================================================================
+   21. 전체 QA 훅
+   ============================================================================ */
+function v200Audit(){
+  var out = { ver: V200.ver };
+  try{ out.speed = { value: V200.speed, g: G ? G.speed : null }; }catch(e){}
+  try{ out.paused = V200.paused; }catch(e){}
+  try{ out.econ = { bonusMin:STAGE_BONUS_MIN, bonusMax:STAGE_BONUS_MAX, intRate:INT_RATE, capBase:INT_MAX_BASE, capInk:INT_CAP_INK, capNow:intCapNow(), interest:interestNow() }; }catch(e){}
+  try{ out.difficulty = v200DifficultyInfo(); }catch(e){}
+  try{ out.reliqu = { rates:V200_RATES.slice(), shards:(function(){ var p=v200EnsureP(); return p ? p.relicShard : null; })() }; }catch(e){}
+  try{ out.aug = { inknow:(function(){ var a=augDef2('inknow'); return a?{story:a.story,per:a.per}:null; })(), facePP:v19FacePP() }; }catch(e){}
+  try{ out.augMin = { locked:V200.augMin, on:!!(v200El('augment') && v200El('augment').classList.contains('v200min')) }; }catch(e){}
+  try{ out.card = { x:!!v200El('uiClose'), myth:!!v200El('uiMyth'), tutlock:!!(v200El('uinfo') && v200El('uinfo').classList.contains('tutlock')) }; }catch(e){}
+  try{ out.hud = { spd:!!v200El('v200spd'), intCap:(v200El('v200IntCap')||{}).textContent || null, kill:!!(v200El('bbKill') && v200El('bbKill').style.display !== 'none') }; }catch(e){}
+  try{ out.recipeNotes = (function(){ var l=v200El('rlist'); return l ? l.querySelectorAll('.v19need').length : 0; })(); }catch(e){}
+  return out;
+}
+
+/* ============================================================================
+   UI 주입 · 바인딩
+   ============================================================================ */
+function v200Inject(tag, id, cls, html, parent){
+  var el = v200El(id);
+  if(el) return el;
+  el = document.createElement(tag);
+  el.id = id;
+  if(cls) el.className = cls;
+  if(html) el.innerHTML = html;
+  (parent || document.body).appendChild(el);
+  return el;
+}
+function v200BindUI(){
+  /* 일시정지 — #stage 포인터 핸들러가 터치 click 을 삼키므로 문서 캡처에서 직접 처리 */
+  var gear = v200El('gear');
+  if(gear && !gear.__v200){
+    gear.__v200 = 1;
+    V200.gearBound = 1;
+    gear.setAttribute('data-v200', '1');
+    gear.setAttribute('aria-label', '일시정지');
+    gear.setAttribute('title', '일시정지 (길게 누르면 검증 패널)');
+    var lpT = 0, downAt = 0, downX = 0, downY = 0;
+    var clearLp = function(){ if(lpT){ clearTimeout(lpT); lpT = 0; } };
+    var isGear = function(ev){ return !!(ev.target && ev.target.closest && ev.target.closest('#gear')); };
+    document.addEventListener('pointerdown', function(ev){
+      if(!isGear(ev)) return;
+      ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation();
+      downAt = Date.now(); downX = ev.clientX || 0; downY = ev.clientY || 0;
+      clearLp();
+      lpT = setTimeout(function(){ lpT = 0; V200.lpFired = true; v200DebugPanel(); }, 700);
+    }, true);
+    document.addEventListener('pointermove', function(ev){
+      if(!downAt) return;
+      if(Math.abs((ev.clientX || 0) - downX) > 12 || Math.abs((ev.clientY || 0) - downY) > 12) clearLp();
+    }, true);
+    document.addEventListener('pointerup', function(ev){
+      if(!isGear(ev)){ if(downAt){ clearLp(); downAt = 0; V200.lpFired = false; } return; }
+      ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation();
+      var lp = V200.lpFired;
+      clearLp(); downAt = 0;
+      V200.gearClicks = (V200.gearClicks || 0) + 1;
+      V200.lastGearUp = Date.now();
+      if(!lp) v200TogglePause();
+      V200.lpFired = false;
+    }, true);
+    document.addEventListener('pointercancel', function(ev){ if(isGear(ev)){ clearLp(); downAt = 0; V200.lpFired = false; } }, true);
+    /* 마우스·키보드용 click 폴백 (터치에서는 pointerup 이 처리) */
+    gear.addEventListener('click', function(ev){
+      if(V200.lastGearUp && Date.now() - V200.lastGearUp < 700) return;
+      ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation();
+      v200TogglePause();
+    }, true);
+  }
+  var pr = v200El('v200resume');
+  if(pr && !pr.__v200){ pr.__v200 = 1; pr.addEventListener('click', function(){ v200Resume(); }); }
+  var ps = v200El('v200pset');
+  if(ps && !ps.__v200){ ps.__v200 = 1; ps.addEventListener('click', function(){
+    /* 일시정지는 유지한 채 설정만 연다 — 설정을 닫으면 일시정지 화면으로 복귀 */
+    var el = v200El('v200pause'); if(el){ el.classList.remove('on'); el.setAttribute('aria-hidden','true'); }
+    try{ var b = v200El('btlSet'); if(b) b.click(); else v181SetOpen(true); }catch(e){}
+  }); }
+  var pl = v200El('v200plobby');
+  if(pl && !pl.__v200){ pl.__v200 = 1; pl.addEventListener('click', function(){ v200Resume(); v200EndRun(); }); }
+  /* 설정 닫기 → 다시 일시정지 화면 */
+  ['v181setX','v181setSc'].forEach(function(id){
+    var b = v200El(id);
+    if(b && !b.__v200p){ b.__v200p = 1; b.addEventListener('click', function(){ if(v200InStage()) setTimeout(function(){ v200Pause(); }, 60); }); }
+  });
+  /* 배속 */
+  var sp = v200El('v200spd');
+  if(sp && !sp.__v200){
+    sp.__v200 = 1;
+    sp.addEventListener('click', function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest('button[data-s]') : null;
+      if(!b) return;
+      ev.preventDefault(); ev.stopPropagation();
+      setSpeed(+b.getAttribute('data-s'));
+    }, true);
+  }
+  /* 튜토리얼 카드 X 차단 */
+  document.addEventListener('click', v200TutBlock, true);
+  document.addEventListener('touchstart', v200TutBlock, true);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && v200TutOn()){ e.stopImmediatePropagation(); e.preventDefault(); v200Note('esc blocked'); }
+  }, true);
+  /* 증강 최소화 */
+  var mn = v200El('v200augmin');
+  if(mn && !mn.__v200){ mn.__v200 = 1; mn.addEventListener('click', function(ev){ if(V200.augTapAt && Date.now()-V200.augTapAt < 500) return; ev.preventDefault(); ev.stopPropagation(); v200AugMin(); }); }
+  var rs = v200El('v200augrestore');
+  if(rs && !rs.__v200){ rs.__v200 = 1; rs.addEventListener('click', function(ev){ if(V200.augTapAt && Date.now()-V200.augTapAt < 500) return; ev.preventDefault(); ev.stopPropagation(); v200AugRestore(); }); }
+  /* 최소화 중 주요 버튼 차단 */
+  ['draw','reroll','sortie','levelup','btnRecipe','btnUpgrade','hold','mythpop','mergepop'].forEach(function(id){
+    var b = v200El(id);
+    if(b && !b.__v200g){
+      b.__v200g = 1;
+      b.addEventListener('click', function(ev){
+        if(!v200AugLocked()) return;
+        ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation();
+        v200Toast('증강을 먼저 고르거나 [증강 선택]으로 복원해', 'bad');
+      }, true);
+    }
+  });
+  var dr = v200El('diceRow');
+  if(dr && !dr.__v200g){ dr.__v200g = 1; dr.addEventListener('click', function(ev){ if(!v200AugLocked()) return; ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation(); }, true); }
+  /* 증강 카드 — 터치 pointerup 으로 직접 선택 (스테이지 포인터가 click 을 삼키는 경우 대비) */
+  document.addEventListener('pointerup', function(ev){
+    var c = ev.target && ev.target.closest ? ev.target.closest('#augList .augcard') : null;
+    if(!c) return;
+    ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation();
+    if(V200.augMin) return;
+    var id = c.getAttribute('data-id');
+    if(id) pickAugment(id);
+  }, true);
+  /* 유물 교체 모달 */
+  var sw = v200El('v200rswap');
+  if(sw && !sw.__v200){
+    sw.__v200 = 1;
+    sw.addEventListener('click', function(ev){
+      if(V200.lastSwap && Date.now() - V200.lastSwap < 500) return;
+      var row = ev.target && ev.target.closest ? ev.target.closest('[data-slot]') : null;
+      if(row){
+        var slot = +row.getAttribute('data-slot');
+        var id = _v200SwapFrom;
+        if(id){
+          var s = v200RelicSlots();
+          s[slot] = id;
+          v8Save(); try{ v8RenderAll(); }catch(e){}
+          v200Toast('유물 교체 · ' + v200RelicDef(id).n + ' (슬롯 ' + (slot + 1) + ')', 'gold');
+          try{ if(typeof G !== 'undefined' && G && G.phase === 'prep') refreshUI(); }catch(e){}
+        }
+        v200RelicSwapClose();
+        return;
+      }
+      if(ev.target && ev.target.closest && ev.target.closest('.v200swapcancel')) v200RelicSwapClose();
+      if(ev.target === sw) v200RelicSwapClose();
+    });
+  }
+  /* 유물 페이지 — 뽑기/장착/강화를 캡처 단계에서 우리 구현으로 (v18 내부 자동 레벨업 차단) */
+  var out = v200El('out');
+  if(out && !out.__v200r){
+    out.__v200r = 1;
+    out.addEventListener('click', function(ev){
+      var pg = v200El('pgRelic');
+      if(!pg || !pg.classList.contains('on')) return;
+      var t = ev.target; if(!t || !t.closest) return;
+      var b = t.closest('[data-rpull]');
+      if(b){ ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation(); v200RelicPull(+b.getAttribute('data-rpull'), false); return; }
+      b = t.closest('[data-v186rp]');
+      if(b){
+        ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation();
+        var pay = document.querySelector('#v186relicPay [data-v186pay].on');
+        var ticket = !!(pay && pay.getAttribute('data-v186pay') === 'ticket');
+        v200RelicPull(+b.getAttribute('data-v186rp'), ticket);
+        return;
+      }
+      b = t.closest('[data-rticket]');
+      if(b){ ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation(); v200RelicPull(1, true); return; }
+      b = t.closest('[data-requip]');
+      if(b){ ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation(); v200RelicEquip(b.getAttribute('data-requip')); return; }
+      b = t.closest('[data-rup]');
+      if(b){ ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation(); v200RelicUpgrade(b.getAttribute('data-rup')); return; }
+    }, true);
+  }
+  /* 인게임 유물 슬롯 — 현재 레벨·현재 효과만 */
+  var stage = v200El('stage');
+  if(stage && !stage.__v200r){
+    stage.__v200r = 1;
+    stage.addEventListener('click', function(ev){
+      var t = ev.target; if(!t || !t.closest) return;
+      var rs = t.closest('[data-vsl]');
+      if(!rs) return;
+      ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation();
+      v200RelicTip(+rs.getAttribute('data-vsl'));
+    }, true);
+  }
+  /* 인게임 유물 슬롯 — #stage 포인터가 click 을 삼키므로 pointerup 캡처로 직접 */
+  document.addEventListener('pointerdown', function(ev){
+    var t = ev.target; if(!t || !t.closest) return;
+    var rs = t.closest('[data-vsl]');
+    if(!rs) return;
+    ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation();
+    v200RelicTip(+rs.getAttribute('data-vsl'));
+  }, true);
+  /* 유물 툴팁 닫기 */
+  document.addEventListener('click', function(ev){
+    var tip = v200El('v200rtip');
+    if(!tip || !tip.classList.contains('on')) return;
+    if(V200.tipAt && Date.now() - V200.tipAt < 650) return;
+    if(ev.target.closest && ev.target.closest('#v200rtip .x')){
+      tip.classList.remove('on'); ev.preventDefault(); ev.stopPropagation();
+    }
+  }, true);
+  /* 유물 페이지 재렌더 감시 */
+  try{ v200RelicObserve(); v200RelicExtra(); }catch(e){}
+}
+var _v200V8Tab = v8Tab;
+v8Tab = function(name){
+  var r = _v200V8Tab.apply(null, arguments);
+  try{ if(name === 'relic') setTimeout(function(){ v200RelicObserve(); v200RelicExtra(); }, 0); }catch(e){}
+  return r;
+};
+var _v200V8RenderAll = v8RenderAll;
+v8RenderAll = function(){
+  var r = _v200V8RenderAll.apply(null, arguments);
+  try{ v200RelicObserve(); v200RelicExtra(); }catch(e){}
+  return r;
+};
+function v200BuildUI(){
+  if(V200.booted) return;
+  V200.booted = true;
+  v200Inject('div','v200spd','', '<button type="button" data-s="1">x1</button><button type="button" data-s="2">x2</button><button type="button" data-s="3">x3</button>');
+  v200Inject('div','v200pause','', '<div class="box"><h3>일시정지</h3><p id="v200pauseSub">—</p>'
+    + '<button type="button" id="v200resume">계속하기</button>'
+    + '<button type="button" class="ghost" id="v200pset">전투 설정</button>'
+    + '<button type="button" class="ghost small" id="v200plobby">전투를 끝내고 로비로</button></div>');
+  v200Inject('div','v200augrestore','', '<i>✦</i>증강 선택');
+  v200Inject('div','v200rswap','', '<div class="box"><h4>유물 교체</h4><p>이미 두 개를 장착하고 있어.<br>어느 유물과 교체할지 골라줘.</p>'
+    + '<div class="v200swaprows"></div><button type="button" class="x v200swapcancel">취소</button></div>');
+  var abox = document.querySelector('#augment .abox');
+  if(abox && !v200El('v200augmin')){
+    var mb = document.createElement('button');
+    mb.id = 'v200augmin';
+    mb.className = 'v200minbtn';
+    mb.type = 'button';
+    mb.setAttribute('aria-label','증강 창 최소화');
+    mb.textContent = '−';
+    abox.insertBefore(mb, abox.firstChild);
+  }
+  v200BindUI();
+}
+/* 모듈 로드 시 1회 + 부팅 후 1회(요소가 늦게 생기는 경우 대비) */
+try{ v200BuildUI(); }catch(e){}
+setTimeout(function(){ try{ v200BuildUI(); v200TutTick(); }catch(e){} }, 600);
+/* 튜토리얼 감시 */
+V200.tickIv = setInterval(function(){ try{ v200TutTick(); }catch(e){} }, 180);
+/* 시작 배속 적용 */
+v200SpeedLoad();
+setTimeout(function(){ try{ if(G) setSpeed(V200.speed); }catch(e){} }, 300);
+
+/* ============================================================================
+   검증 API
+   ============================================================================ */
+window.__V200__ = {
+  ver: V200.ver,
+  log: function(){ return V200.log.slice(); },
+  state: function(){
+    return {
+      ver: V200.ver, speed: V200.speed, gspeed: (G ? G.speed : null), paused: V200.paused,
+      inStage: v200InStage(), augMin: V200.augMin, augLocked: v200AugLocked(),
+      tut: v200TutOn(), tutStep: (V19T ? V19T.step : ''), fxHide: V200.fxHide,
+      cardLock: !!(v200El('uinfo') && v200El('uinfo').classList.contains('tutlock')),
+      cardX: (function(){ var x=v200El('uiClose'); return x ? getComputedStyle(x).display : null; })(),
+      mythBtn: !!v200El('uiMyth')
+    };
+  },
+  setSpeed: function(v){ setSpeed(v); return V200.speed; },
+  pause: function(){ return v200Pause(); },
+  resume: function(){ return v200Resume(); },
+  pauseState: function(){ return { on: V200.paused, overlay: !!(v200El('v200pause') && v200El('v200pause').classList.contains('on')) }; },
+  battleT: function(){ return G ? +(G.battleT || 0) : null; },
+  timer: function(){ var e=v200El('v18Timer'); return e ? e.textContent : null; },
+  augMinimize: function(){ return v200AugMin(); },
+  augRestore: function(){ return v200AugRestore(); },
+  closeAug: function(){ try{ closeAugList(); return true; }catch(e){ return false; } },
+  relic: {
+    pull: function(n, t){ return v200RelicPull(n, !!t); },
+    grant: function(id){ var r=v200RelicGrant(id); v8Save(); try{ v8RenderAll(); }catch(e){} return r; },
+    equip: function(id){ return v200RelicEquip(id); },
+    upgrade: function(id){ return v200RelicUpgrade(id); },
+    cost: function(id){ return v200RelicUpCost(id); },
+    lv: function(id){ return v200RelicLv(id); },
+    shards: function(){ var p=v200EnsureP(); return p ? p.relicShard : null; },
+    rates: function(){ return V200_RATES.slice(); },
+    slot: function(){ return v200RelicSlots().slice(); },
+    setSlots: function(a, b){ try{ var s=v200RelicSlots(); s[0]=a||null; s[1]=b||null; v8Save(); try{ v8RenderAll(); }catch(e){} return s.slice(); }catch(e){ return null; } }
+  },
+  interest: function(){ return { now: interestNow(), cap: intCapNow(), rate: INT_RATE, base: INT_MAX_BASE, inkCap: INT_CAP_INK }; },
+  bonus: function(){ return { min: STAGE_BONUS_MIN, max: STAGE_BONUS_MAX, avg: Math.round((STAGE_BONUS_MIN + STAGE_BONUS_MAX) / 2) }; },
+  difficulty: function(){ return v200DifficultyInfo(); },
+  storyLvl: function(st){ try{ return v185StoryLvl(st); }catch(e){ return 5; } },
+  mulRatio: function(s){ try{ var x=(s==null)?(G?G.stage:1):s; var b=_v200EnemyMulAt.call(null,x); var n=enemyMulAt(x); return {base:+b.toFixed(4), now:+n.toFixed(4), ratio:+(n/b).toFixed(3)}; }catch(e){ return null; } },
+  enemyMul: function(s){ return enemyMulAt(s == null ? (G ? G.stage : 1) : s); },
+  summonAudit: function(n){ return v200SummonAudit(n); },
+  lastSummon: function(){ return V200.lastSummon || null; },
+  preview: function(v){ var s=(v&&v.length===5)?v.slice(0,5):dice.slice(0,5); var h=evaluate(s); return { hand:h, picks:summonPreview(h, s).map(function(p){ return p.def.id; }), names:summonPreview(h, s).map(function(p){ return p.def.name; }) }; },
+  recipeNotes: function(){ var l=v200El('rlist'); return l ? l.querySelectorAll('.v19need').length : 0; },
+  mythMat: function(){ var d=v200El('uiDoc'); return d ? (d.querySelector('.v200mat') ? d.querySelector('.v200mat').textContent : null) : null; },
+  audit: v200Audit,
+  openCard: function(id, star){ try{ var d=BY_ID[id]; if(!d) return false; var u=makeUnit(d, star||1, 'ally'); u.team='ally'; v161CardOpen(u); return true; }catch(e){ return false; } },
+  closeCard: function(){ try{ v161CardClose(); return true; }catch(e){ return false; } },
+  hitAt: function(x,y){ var e=document.elementFromPoint(x,y); if(!e) return null; return { id:e.id||'', cls:String(e.className||''), tag:e.tagName }; },
+  cardRect: function(){ var e=document.querySelector('#uinfo .uicard'); if(!e) return null; var b=e.getBoundingClientRect(); return {x:+b.x.toFixed(1),y:+b.y.toFixed(1),w:+b.width.toFixed(1),h:+b.height.toFixed(1)}; },
+  gameTime: function(){ return G ? +G.time.toFixed(4) : null; },
+  animProbe: function(sec){ try{ var u=null; for(var i=0;i<G.units.length;i++) if(G.units[i].team==='ally'){ u=G.units[i]; break; } if(!u) return null; var a=u.anim; var n=Math.round((+sec||1)*60); for(var k=0;k<n;k++) update(1/60); return +(u.anim-a).toFixed(4); }catch(e){ return null; } },
+  facePct: function(face, lv){ try{ return +v19FacePctAt(face, lv||0).toFixed(2); }catch(e){ return null; } },
+  gearDbg: function(){ var g=v200El('gear'); return { bound:!!V200.gearBound, attr:g?g.getAttribute('data-v200'):null, clicks:V200.gearClicks||0, lp:V200.lpFired, paused:V200.paused, inStage:v200InStage() }; },
+  newGameTest: function(){ try{ newGame(); return G ? G.speed : null; }catch(e){ return null; } },
+  tab: function(name){ try{ return v8Tab(name); }catch(e){ return null; } },
+  openRecipe: function(){ try{ openRecipe(); return true; }catch(e){ return false; } },
+  closeRecipe: function(){ try{ closeRecipe(); return true; }catch(e){ return false; } },
+  codexDetail: function(id){ try{ return v13OpenDetail(id); }catch(e){ return false; } },
+  clearUnits: function(){ try{
+    for(var i = G.units.length - 1; i >= 0; i--){ var u = G.units[i]; if(u.team !== 'ally') continue; if(u.cell && G.cells[u.cell.r] && G.cells[u.cell.r][u.cell.c] === u) G.cells[u.cell.r][u.cell.c] = null; G.units.splice(i, 1); }
+    if(G.bench){ for(var b = 0; b < G.bench.length; b++) G.bench[b] = null; }
+    refreshUI(); return true; }catch(e){ return false; } },
+  expect: function(face, kind){ try{ var t = {pair:FACE_PAIR, triple:FACE_TRIPLE, full:FACE_FULL, four:FACE_FOUR, five:FACE_YACHT}[kind || 'five']; return t ? t[v200Clamp(face,1,6)-1] : null; }catch(e){ return null; } },
+  setJade: function(n){ try{ var p=v200EnsureP(); p.jade=Math.max(0,Math.round(+n||0)); v8Save(); try{ v8RenderRes(); }catch(e){} return p.jade; }catch(e){ return null; } },
+  setGold: function(n){ try{ var p=v200EnsureP(); p.gold=Math.max(0,Math.round(+n||0)); v8Save(); try{ v8RenderRes(); }catch(e){} return p.gold; }catch(e){ return null; } },
+  setChapter: function(ch){ try{ return window.__V17__.chapterSwitch(ch); }catch(e){ return null; } },
+  setHard: function(on){ try{ return window.__V187__.setHard(!!on); }catch(e){ return null; } },
+  enemies: function(){ try{ return __DBG.state().enemies; }catch(e){ return []; } },
+  units: function(){ try{ return __DBG.state().units; }catch(e){ return []; } },
+  uid: function(){ try{ return { phase:G.phase, stage:G.stage, mode:G.mode, lv:G.lv, cur:G.cur, run:!!G.run, augOpen:!!G.augOpen }; }catch(e){ return null; } },
+  killTut: function(){ try{ v19TutDone(); V19T.active = false; V19T.step = ''; v19TutHide(); }catch(e){} return true; },
+  toLobby: function(){ try{ v8ToLobby('lobby'); return true; }catch(e){ return false; } },
+  leaveRun: function(){ try{ v182LeaveRun(); return true; }catch(e){ return false; } },
+  endRun: function(){ return v200EndRun(); },
+  prepForSummon: function(){ try{ if(!G) return false; G.phase='prep'; G.gate=0; G.lv=10; G.augOpen=false; G.sel=null;
+      for(var i=G.units.length-1;i>=0;i--){ var u=G.units[i]; if(u.team!=='ally') continue; if(u.cell&&G.cells[u.cell.r]) G.cells[u.cell.r][u.cell.c]=null; G.units.splice(i,1); }
+      if(G.bench) for(var b=0;b<G.bench.length;b++) G.bench[b]=null;
+      refreshUI(); return true; }catch(e){ return false; } },
+  relicTip: function(i){ try{ v200RelicTip(i); return true; }catch(e){ return false; } },
+  startRun: function(){ try{ return v8StartRun(); }catch(e){ return false; } },
+  textScan: function(){ try{ var sel='#stage,#out,#augment,#uinfo,#recipe,#pgRelic'; var t=(document.querySelector(sel)||document.body).innerText||''; return t; }catch(e){ return ''; } }
+};
+v200Note('v20.0 module loaded');
 
 /* ===== v18.0 bridge (엔진 스코프) ===== */
 function v18RelicRerollCut(){ return (window.__V18API__ ? window.__V18API__.rerollCut() : 0); }
