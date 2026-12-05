@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#EDE4D1">
-<title>먹먹모모몽 · v19.3 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
+<title>먹먹모모몽 · v19.4 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
 <style>
 :root{
   --ink:#1b140d; --ink2:#120d08; --paper:#efe6d3; --paper2:#c9bda6;
@@ -2755,6 +2755,28 @@ body{font-family:var(--kr);color:var(--ink);user-select:none;-webkit-user-select
 /* v18.2b — 신화 원클릭 소환 버튼 탭 가능하게 (v18R 의 pointer-events:none 상속 차단) */
 #mythpop{pointer-events:auto!important}
 </style>
+<style id="v19_4css">
+/* ============================================================
+   v19.4 — 무늘이 대화창의 진행 버튼([다음]·[시작]·[좋아])을
+   말풍선 위치와 무관하게 화면 오른쪽 하단에 고정한다.
+   (v19css 의 .v19say / [data-place] 규칙보다 우선하도록 id 를 겹쳐 쓴다)
+   ============================================================ */
+#v19tut .v19next{position:fixed;right:16px;bottom:max(20px, env(safe-area-inset-bottom));
+  z-index:12030;display:block;pointer-events:none}
+#v19tut .v19next.off{display:none}
+#v19sayNext{pointer-events:auto;display:block;width:96px;height:48px;padding:0;margin:0;
+  font-family:Georgia,'Noto Serif KR',serif;font-size:15px;font-weight:700;letter-spacing:.06em;
+  line-height:46px;text-align:center;color:#2b2418;border-radius:12px;
+  border:1px solid rgba(112,88,52,.62);
+  background:linear-gradient(180deg,#fdf7e6,#e7d5ae);
+  box-shadow:0 8px 20px -8px rgba(40,26,12,.72),inset 0 0 0 1px rgba(255,255,255,.62);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#v19sayNext:active{transform:translateY(1px);filter:brightness(.98)}
+/* 하단에 놓인 말풍선은 고정 버튼 자리(48px + 여백)를 비워 둔다 */
+#v19tut #v19say{padding-bottom:66px}
+#v19tut #v19say[data-place="top"]{padding-bottom:11px}
+#v19tut #v19say.nonbtn{padding-bottom:11px}
+</style>
 <style id="v19_2css">
 /* ============================================================
    v19.2 — 튜토리얼 10건 수정 (오버레이·스포트라이트·드래그·보스전·연출)
@@ -3467,7 +3489,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
         <div class="v13stage" id="stageCard">
           <img class="v13bgimg" id="v13lobbyBg" alt="" aria-hidden="true" draggable="false">
           <div class="v13mist"></div>
-          <i id="v185ver" aria-hidden="true">v19.3</i>
+          <i id="v185ver" aria-hidden="true">v19.4</i>
 
           <div class="v13chap" id="v12rib">
             <span class="k"><i></i><em id="oChapKick">제1장</em></span>
@@ -3627,7 +3649,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
           <button id="lTest">테스트 +재화</button>
           <button id="lReset" class="ghost">진행 초기화</button>
         </div>
-        <div class="vfoot">MUKMUK MOMOMONG v19.3 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · SYNERGY · HARD MODE</div>
+        <div class="vfoot">MUKMUK MOMOMONG v19.4 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · SYNERGY · HARD MODE</div>
       </div>
     </div>
 
@@ -15625,9 +15647,9 @@ function v16RefreshBoss(){
    H. UI 부팅
    ------------------------------------------------------------ */
 function v16Title(){
-  try{ document.title = '먹먹모모몽 · v19.3 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금'; }catch(e){}
+  try{ document.title = '먹먹모모몽 · v19.4 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금'; }catch(e){}
   var f = document.querySelector('#vset .vfoot');
-  if(f) f.textContent = 'MUKMUK MOMOMONG v19.3 · 3D ROLE DICE · SYNERGY · ID CLOUD SAVE';
+  if(f) f.textContent = 'MUKMUK MOMOMONG v19.4 · 3D ROLE DICE · SYNERGY · ID CLOUD SAVE';
 }
 function v16Brand(){
   var sc = $('stageCard');
@@ -26071,8 +26093,9 @@ function v19TutMount(){
     + '<div class="v19say" id="v19say" role="dialog" aria-live="polite">'
     + '<div class="por"><img id="v19por" alt="무늘이"><b>無</b></div>'
     + '<div class="tx"><b class="nm">무늘이</b><p id="v19sayTx">—</p>'
-    + '<div class="btns"><button id="v19sayNext" type="button">다음</button></div></div>'
-    + '<i class="v19ink"></i></div>');
+    + '</div>'
+    + '<i class="v19ink"></i></div>'
+    + '<div class="v19next" id="v19nextbar"><button id="v19sayNext" type="button">다음</button></div>');
   el.id = 'v19tut';
   el.style.display = 'none';
   document.body.appendChild(el);
@@ -26101,11 +26124,15 @@ function v19TutSay(text, opt){
   var tx = v19El('v19sayTx');
   if(tx) tx.innerHTML = text;
   var btn = v19El('v19sayNext');
+  var nvHide = (opt.btn === false);                       /* v19.4 — 이 단계에는 진행 버튼이 없다 */
   if(btn){
-    btn.style.display = opt.btn === false ? 'none' : '';
+    btn.style.display = nvHide ? 'none' : '';
     btn.textContent = opt.btn || '다음';
   }
+  var nvBar = v19El('v19nextbar');
+  if(nvBar) nvBar.classList.toggle('off', nvHide);        /* v19.4 — 버튼 없는 단계는 고정 바도 숨긴다 */
   var say = v19El('v19say');
+  if(say) say.classList.toggle('nonbtn', nvHide);         /* v19.4 — 버튼 자리를 비우지 않는다 */
   if(say && opt.place) say.setAttribute('data-place', opt.place);
   if(say && !opt.place) say.removeAttribute('data-place');
   el.classList.add('on');
@@ -26416,8 +26443,8 @@ v19TutStep({id:'w2', say:'여기 보면 <b>3이 나온 주사위가 두 개</b> 
 v19TutStep({id:'w3', say:'이런 주사위 조합을 <b>족보</b>라고 해. 족보에 맞는 영수가 나와!<br>3이 두 개면 전사 계열의 문이 열려.', onNext:function(){ v19TutStepNext(); }});
 v19TutStep({id:'w4', say:'<b>먹물 15</b>를 써서 소환해보자!', hl:'#draw', act:true,
   ok:function(){ return !!v19TutHas('lynx'); },
-  onDone:function(){ V19T.nextDice = [6,6,1,3,5]; }});
-v19TutStep({id:'w5', say:'단창 스라소니가 왔네! 소환하면 다음 주사위도 새로 굴러가.<br>보니까 다음엔 <b>6이 두 개</b> — 이번엔 부적 너구리가 나올 조합이야.', onNext:function(){ v19TutStepNext(); }});
+  onDone:function(){}});
+v19TutStep({id:'w5', say:'단창 스라소니가 왔네! 소환하면 다음 주사위도 새로 굴러가.<br>보니까 다음엔 <b>6이 두 개</b> — 이번엔 부적 너구리가 나올 조합이야.', place:'top', onNext:function(){ v19TutStepNext(); }});
 v19TutStep({id:'w6', say:'지금은 <b>먹물이 부족해</b>. 앞에 있는 적을 물리치고 더 모아보자!', hl:'#sortie', act:true,
   ok:function(){ return G && G.phase === 'battle'; }});
 v19TutStep({id:'w7', say:'스라소니가 적을 쓰러뜨리면 먹물을 얻어!', act:true,
@@ -26439,12 +26466,12 @@ v19TutStep({id:'w10', say:'이제 두 번째 문이야. 먹물은 <b>총 45</b>�
     v19TutDice([6,6,1,3,5]);
   }, hl:'#draw',
   ok:function(){ return !!v19TutHas('raccoon'); },
-  onDone:function(){ V19T.nextDice = [6,6,1,3,5]; }});
+  onDone:function(){}});
 v19TutStep({id:'w11', say:'이번에는 이 두 개의 6을 남겨두고, 나머지를 다시 굴려볼까?<br>남길 주사위를 <b>고정</b>하려면 그 주사위를 눌러 선택해.', act:true,
   setup:function(){ V19T.nextDice = [6,6,6,2,4]; },
   hl:'#diceRow',
   ok:function(){ return rerollStep >= 1; }});
-v19TutStep({id:'w12', say:'짠! 6이 하나 더 나왔어. 이제 <b>도술 붉은 여우</b>를 부를 수 있어!<br>리롤은 할수록 먹물이 더 많이 들어. 다음 비용도 꼭 확인해!', hl:'#draw', act:true,
+v19TutStep({id:'w12', say:'짠! 6이 하나 더 나왔어. 이제 <b>도술 여우</b>를 부를 수 있어!<br>리롤은 할수록 먹물이 더 많이 들어. 다음 비용도 꼭 확인해!', hl:'#draw', act:true,
   ok:function(){ return !!v19TutHas('fox'); }});
 v19TutStep({id:'w13', say:'세 명이면 충분해. <b>출진</b>!', hl:'#sortie', act:true,
   ok:function(){ return G && G.phase === 'battle'; }});
@@ -28278,7 +28305,7 @@ v192Set('w11', {
     return !!(sel && sel.length >= 1 && sel.length <= 4);
   }
 });
-v192Set('w12', { say: '짠! 6이 하나 더 나왔어. 이제 <b>도술 붉은 여우</b>를 부를 수 있어!<br>리롤은 할수록 먹물이 더 많이 들어. 다음 비용도 꼭 확인해!' });
+v192Set('w12', { say: '짠! 6이 하나 더 나왔어. 이제 <b>도술 여우</b>를 부를 수 있어!<br>리롤은 할수록 먹물이 더 많이 들어. 다음 비용도 꼭 확인해!' });
 
 /* ---------------- §9 전투 관전 스텝 ---------------- */
 v192Set('w14', {
@@ -28619,6 +28646,93 @@ window.__V193__ = {
       }
     }
     return {steps: list.length, findings: found, count: found.length};
+  }
+};
+
+/* V19_4_MARK */
+/* ============================================================
+   v19.4 — ① 첫 소환 직후 스크립티드 주사위(6 두 개 = 부적 너구리)
+           ② 진행 버튼 오른쪽 하단 고정
+   기존: v19.3 (index_v19_3.html · md5 fce34a78a86e6e1a2ead73a5b80b5907)
+   ============================================================ */
+var V194 = {
+  ver: '19.4',
+  /* 소환을 마치면 주사위가 새로 굴러간다(doSummon 끝의 rollDice). 그 굴림 눈금을 단계별로 고정한다.
+     w4  : 첫 소환(단창 스라소니) 직후 → 6 이 두 개(부적 너구리 조합) — w5 대사와 화면을 맞춘다
+     w10 : 두 번째 문 소환 직후 → 같은 조합(다음 w11 이 '이 두 개의 6'을 가리킨다) */
+  postDice: { w4: [6, 6, 1, 3, 5], w10: [6, 6, 1, 3, 5] },
+  lastPost: ''
+};
+/* v19.3 은 단계 onDone(260ms 폴링)에서 V19T.nextDice 를 예약했다. 소환의 rollDice 는 그보다 먼저
+   동기로 끝나므로 예약이 한 박자 늦었고, w5 화면의 주사위가 랜덤으로 남았다.
+   → 소환 호출 직전에 예약해, 소환 뒤 굴러가는 주사위가 그 눈금으로 착지하게 한다. */
+var _v194Summon = doSummon;
+doSummon = function(){
+  var pd = null;
+  try{
+    if(V19T && V19T.active && V19T.step && V194.postDice[V19T.step]) pd = V194.postDice[V19T.step].slice(0, 5);
+  }catch(e){ pd = null; }
+  if(pd){
+    try{ V19T.nextDice = pd.slice(0, 5); V194.lastPost = V19T.step; }catch(e){}
+  }
+  var r = _v194Summon.apply(null, arguments);
+  if(pd && !r){ try{ V19T.nextDice = null; }catch(e){} }   /* 소환 실패(먹물·자리 부족)면 예약을 되돌린다 */
+  return r;
+};
+
+/* ---------------- 검증용 API (E2E) ---------------- */
+window.__V194__ = {
+  ver: '19.4',
+  state: function(){
+    var out = { ver: '19.4' };
+    try{
+      out.step = V19T.step; out.active = !!V19T.active; out.busy = !!V19T.busy;
+      out.nextDice = V19T.nextDice ? V19T.nextDice.slice(0, 5) : null;
+      out.postDice = V194.postDice[V19T.step] || null;
+      out.lastPost = V194.lastPost;
+      out.dice = dice.slice(0, 5);
+      var h = lastHand || evaluate(dice);
+      out.hand = { id: h.id, name: h.name };
+      out.preview = summonPreview(h).map(function(p){ return p.def.name; });
+      out.ink = G ? G.cur : null;
+      out.phase = G ? G.phase : null;
+      out.mode = G ? G.mode : null;
+      out.units = G ? G.units.filter(function(u){ return u.team === 'ally'; }).map(function(u){ return u.def.id + ':' + u.star; }) : [];
+      var say = document.getElementById('v19say');
+      out.place = say ? say.getAttribute('data-place') : null;
+      out.sayBox = (function(){ if(!say) return null; var b = say.getBoundingClientRect();
+        return { x: +b.x.toFixed(1), y: +b.y.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1) }; })();
+      var tx = document.getElementById('v19sayTx');
+      out.sayText = tx ? tx.textContent : null;
+      out.txBottom = (function(){ if(!tx) return null; var b = tx.getBoundingClientRect(); return +b.bottom.toFixed(1); })();
+      var btn = document.getElementById('v19sayNext');
+      var bar = document.getElementById('v19nextbar');
+      out.bar = bar ? { off: bar.classList.contains('off'), btns: bar.querySelectorAll('button').length } : null;
+      if(btn){
+        var r = btn.getBoundingClientRect(), cs = getComputedStyle(btn);
+        out.btn = { label: btn.textContent, shown: !!(cs.display !== 'none' && cs.visibility !== 'hidden' && r.height > 0),
+                    x: +r.x.toFixed(1), y: +r.y.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1),
+                    pos: cs.position, right: cs.right, bottom: cs.bottom };
+      } else out.btn = null;
+      var pn = document.getElementById('prevName');
+      out.prevName = pn ? pn.textContent : null;
+      var ps = document.getElementById('prevSub');
+      out.prevSub = ps ? ps.textContent : null;
+    }catch(e){ out.err = String(e); }
+    return out;
+  },
+  hitTop: function(x, y){
+    var e = document.elementFromPoint(x, y);
+    if(!e) return 'none';
+    return (e.id ? '#' + e.id : e.tagName) + (typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : '');
+  },
+  btnHit: function(){
+    var b = document.getElementById('v19sayNext');
+    if(!b) return { ok: false, why: 'no-btn' };
+    var r = b.getBoundingClientRect();
+    var cx = r.x + r.width / 2, cy = r.y + r.height / 2;
+    var top = this.hitTop(cx, cy);
+    return { ok: top.indexOf('#v19sayNext') === 0, top: top, cx: +cx.toFixed(1), cy: +cy.toFixed(1) };
   }
 };
 
