@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#EDE4D1">
-<title>먹먹모모몽 · v20.0 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
+<title>먹먹모모몽 · v20.1 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
 <style>
 :root{
   --ink:#1b140d; --ink2:#120d08; --paper:#efe6d3; --paper2:#c9bda6;
@@ -2973,6 +2973,39 @@ body{ margin:0 !important; padding:0 !important }
 #v200rtip .x{display:block;width:100%;height:34px;margin-top:10px;border-radius:8px;cursor:pointer;
   font:800 12px var(--kr);color:#4a3a26;border:1px solid #b39a73;background:rgba(255,246,227,.85)}
 </style>
+<style id="v20_1css">
+/* ============================================================================
+   v20.1 — 다이나믹 배치 · 특수 기믹 힌트 칩
+   ============================================================================ */
+#v201chip{
+  position:absolute; left:50%; top:326px; transform:translateX(-50%);
+  z-index:10; display:none; max-width:330px; min-width:132px;
+  padding:3px 9px 4px; text-align:center; pointer-events:none;
+  font-family:var(--kr,"Noto Sans KR",sans-serif); color:#2c2117;
+  background:linear-gradient(180deg,rgba(249,242,224,.96),rgba(236,223,193,.95));
+  border:1px solid rgba(96,70,40,.55); border-radius:3px;
+  box-shadow:0 2px 6px rgba(40,28,14,.22), inset 0 0 0 1px rgba(255,250,236,.55);
+  backdrop-filter:blur(1px);
+}
+#v201chip b{display:block;font-size:11px;line-height:1.25;letter-spacing:.2px;color:#6b241b;font-weight:800}
+#v201chip b.f{color:#3d4a63;font-weight:700;font-size:10px}
+#v201chip s{display:block;text-decoration:none;font-size:9px;line-height:1.3;color:#4a3a26;font-weight:600}
+#v201chip u{display:block;text-decoration:none;font-size:8.5px;line-height:1.3;color:#7a6a4e;font-weight:600}
+#v201chip em{display:block;font-style:normal;font-size:8.5px;line-height:1.3;color:#2e5e96;font-weight:700}
+#v201chip.k-assassin{border-color:rgba(138,43,34,.6)}
+#v201chip.k-assassin b{color:#8a2b22}
+#v201chip.k-ironwall{border-color:rgba(120,90,40,.7);background:linear-gradient(180deg,rgba(250,242,218,.97),rgba(232,216,178,.96))}
+#v201chip.k-ironwall b{color:#6a4a12}
+#v201chip.k-dps{border-color:rgba(63,143,74,.6)}
+#v201chip.k-dps b{color:#2f6b39}
+#v201chip.k-solo{border-color:rgba(106,62,146,.6)}
+#v201chip.k-solo b{color:#5b3a86}
+@media (max-height:720px){
+  #v201chip{max-width:300px;padding:2px 8px 3px}
+  #v201chip b{font-size:10px}
+  #v201chip s,#v201chip u,#v201chip em{font-size:8px}
+}
+</style>
 <style id="v19_2css">
 /* ============================================================
    v19.2 — 튜토리얼 10건 수정 (오버레이·스포트라이트·드래그·보스전·연출)
@@ -3665,7 +3698,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
         <div class="v13stage" id="stageCard">
           <img class="v13bgimg" id="v13lobbyBg" alt="" aria-hidden="true" draggable="false">
           <div class="v13mist"></div>
-          <i id="v185ver" aria-hidden="true">v20.0</i>
+          <i id="v185ver" aria-hidden="true">v20.1</i>
 
           <div class="v13chap" id="v12rib">
             <span class="k"><i></i><em id="oChapKick">제1장</em></span>
@@ -3825,7 +3858,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
           <button id="lTest">테스트 +재화</button>
           <button id="lReset" class="ghost">진행 초기화</button>
         </div>
-        <div class="vfoot">MUKMUK MOMOMONG v20.0 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · SYNERGY · HARD MODE</div>
+        <div class="vfoot">MUKMUK MOMOMONG v20.1 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · SYNERGY · HARD MODE</div>
       </div>
     </div>
 
@@ -15792,9 +15825,9 @@ function v16RefreshBoss(){
    H. UI 부팅
    ------------------------------------------------------------ */
 function v16Title(){
-  try{ document.title = '먹먹모모몽 · v20.0 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금'; }catch(e){}
+  try{ document.title = '먹먹모모몽 · v20.1 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금'; }catch(e){}
   var f = document.querySelector('#vset .vfoot');
-  if(f) f.textContent = 'MUKMUK MOMOMONG v20.0 · 3D ROLE DICE · SYNERGY · ID CLOUD SAVE';
+  if(f) f.textContent = 'MUKMUK MOMOMONG v20.1 · 3D ROLE DICE · SYNERGY · ID CLOUD SAVE';
 }
 function v16Brand(){
   var sc = $('stageCard');
@@ -31252,6 +31285,1029 @@ window.__V200__ = {
   textScan: function(){ try{ var sel='#stage,#out,#augment,#uinfo,#recipe,#pgRelic'; var t=(document.querySelector(sel)||document.body).innerText||''; return t; }catch(e){ return ''; } }
 };
 v200Note('v20.0 module loaded');
+
+/* V20_1_MARK */
+/* ============================================================================
+   v20.1 — 다이나믹 배치 · 특수 기믹 스테이지 개편
+   기준: v20.0 정본 · 스토리 150문 + 무한의 탑 1~100층
+   ---------------------------------------------------------------------------
+   A. 진형 9종 (일렬·쐐기·역쐐기·양익 포위·2중 전열·3중 진형·포대진·마름모·물결)
+      → 문/층마다 결정적으로 섞어 배치 (튜토리얼 1-1~1-4 및 w1~w43 은 절대 불변)
+   B. 특수 기믹 4종
+      ① 암살자 급습   — 암살자 다수(최대 8기)가 개전과 동시에 아군 후열로 도약
+      ② 화력 시험     — 탱커+힐러 극방어 · 18초 안에 절반을 못 깎으면 화력 부족 패배
+      ③ 단독 보스     — 잡몹 없이 압도적 체력·공격의 보스 1기 (50% 이하 격노)
+      ④ 철벽진        — 앞줄 9기 철벽(정면 돌파 불가) + 후열 유리대포 2기
+                        · 유리대포를 암살자로 끊으면 철벽이 스스로 무너진다
+                        · 암살자를 투입하지 않으면 30초 시간 초과 패배
+   C. 정비 화면에 적 배치 + 기믹/진형 힌트 칩 + 특수 유닛 라벨(철벽/유리대포/도약)
+   ============================================================================ */
+var V201 = {
+  ver: '20.1',
+  cur: null,
+  key: '',
+  log: [],
+  err: [],
+  walls: [],
+  cores: [],
+  boss: null,
+  crumbled: false,
+  enraged: false,
+  repairT: 0,
+  chipT: 0,
+  dps: { on:false, init:0, failed:false, left:0 },
+  events: []
+};
+function v201Clamp(v, a, b){ v = +v || 0; return v < a ? a : (v > b ? b : v); }
+function v201Note(s){ try{ V201.log.push(s); if(V201.log.length > 240) V201.log.shift(); }catch(e){} }
+function v201Push(k, o){
+  try{
+    var rec = { k:k, t: (G ? +(G.battleT || 0).toFixed(2) : 0) };
+    if(o) for(var q in o) rec[q] = o[q];
+    V201.events.push(rec); if(V201.events.length > 300) V201.events.shift();
+  }catch(e){}
+}
+
+/* ------------------------------------------------------------
+   A-1. 진형 정의 — 적 진영 3행 × 9열, 앞줄(r=2)부터 채운다
+   ------------------------------------------------------------ */
+var V201_FORM_NAME = {
+  line: '일렬 종대', wedge: '쐐기진', invwedge: '역쐐기', wings: '양익 포위',
+  double: '2중 전열', triple: '3중 진형', battery: '원거리 포대진',
+  diamond: '마름모', crest: '물결진', arrow: '화살촉진', hammer: '망치진', column: '종심 종대', fork: '삼지창진',
+  crescent: '초승달진', twin: '쌍둥이 진', spread: '산개 포진'
+};
+var V201_FORM = {
+  line: [],
+  wedge: [[4,2],[3,2],[5,2],[3,1],[5,1],[2,1],[6,1],[2,0],[6,0],[1,0],[7,0],[4,1],[4,0],[1,1],[7,1]],
+  invwedge: [[2,2],[6,2],[1,2],[7,2],[3,2],[5,2],[0,2],[8,2],[4,2],[2,1],[6,1],[3,1],[5,1],[1,1],[7,1],[0,1],[8,1],[4,1],[3,0],[5,0],[4,0],[2,0],[6,0],[1,0],[7,0],[0,0],[8,0]],
+  wings: [[1,2],[7,2],[1,1],[7,1],[0,2],[8,2],[0,1],[8,1],[4,1],[2,1],[6,1],[4,0],[3,1],[5,1],[2,2],[6,2]],
+  double: [[3,2],[5,2],[4,2],[2,2],[6,2],[3,1],[5,1],[4,1],[2,1],[6,1],[1,2],[7,2],[1,1],[7,1]],
+  triple: [[4,2],[3,2],[5,2],[4,1],[2,2],[6,2],[3,1],[5,1],[4,0],[2,1],[6,1],[1,1],[7,1],[0,1],[8,1]],
+  battery: [[4,2],[3,2],[5,2],[2,2],[6,2],[4,1],[3,1],[5,1],[1,0],[3,0],[5,0],[7,0],[0,0],[8,0],[2,0],[6,0],[4,0]],
+  diamond: [[4,2],[3,1],[5,1],[2,1],[6,1],[4,1],[3,2],[5,2],[2,0],[6,0],[1,1],[7,1],[4,0],[0,2],[8,2]],
+  crest: [[2,2],[4,2],[6,2],[1,1],[3,1],[5,1],[7,1],[0,0],[2,0],[4,0],[6,0],[8,0],[0,1],[8,1],[3,2],[5,2]],
+  arrow: [[4,2],[3,2],[5,2],[4,1],[2,1],[6,1],[4,0],[1,1],[7,1],[2,0],[6,0]],
+  hammer: [[4,2],[3,2],[5,2],[2,2],[6,2],[1,1],[7,1],[0,0],[8,0],[4,1],[3,1],[5,1]],
+  column: [[4,2],[4,1],[4,0],[3,2],[5,2],[3,1],[5,1],[2,2],[6,2],[2,1],[6,1],[3,0],[5,0]],
+  fork: [[2,2],[6,2],[4,2],[1,1],[7,1],[3,1],[5,1],[0,0],[8,0],[2,0],[6,0],[4,0],[1,2],[7,2]],
+  crescent: [[0,2],[1,1],[2,0],[3,0],[4,1],[5,0],[6,0],[7,1],[8,2],[2,1],[6,1],[4,0]],
+  twin: [[2,2],[6,2],[2,1],[6,1],[2,0],[6,0],[4,2],[4,1],[4,0],[0,1],[8,1]],
+  spread: [[0,2],[2,2],[4,2],[6,2],[8,2],[1,1],[3,1],[5,1],[7,1],[0,0],[2,0],[4,0],[6,0],[8,0],[4,1]]
+};
+var V201_FORM_KEYS = ['wedge', 'invwedge', 'wings', 'double', 'battery', 'triple', 'diamond', 'crest', 'line', 'arrow', 'hammer', 'column', 'fork', 'crescent', 'twin', 'spread'];
+function v201Cells(pattern, mirror, shift){
+  var out = [], seen = {}, i, k;
+  var sh = shift | 0;
+  function add(c0, r){
+    var c = mirror ? (COLS - 1 - c0) : c0;
+    c += sh;
+    if(c < 0) c = 0;
+    if(c >= COLS) c = COLS - 1;
+    if(c < 0 || c >= COLS || r < 0 || r >= FOE_ROWS) return;
+    var kk = r * COLS + c;
+    if(seen[kk]) return;
+    seen[kk] = 1; out.push([c, r]);
+  }
+  var base = V201_FORM[pattern] || [];
+  for(i = 0; i < base.length; i++) add(base[i][0], base[i][1]);
+  for(var r = FOE_ROWS - 1; r >= 0; r--){
+    for(k = 0; k < CENTER_ORDER.length; k++) add(CENTER_ORDER[k], r);
+  }
+  return out;
+}
+function v201Hash(a, b){ var x = (a | 0) * 73856093 ^ (b | 0) * 19349663; x = x < 0 ? -x : x; return x; }
+function v201FormForStory(ch, door){
+  return V201_FORM_KEYS[v201Hash(ch * 17 + 3, door * 29 + 7) % V201_FORM_KEYS.length];
+}
+function v201RawStory(ch, door){
+  var h = v201Hash(ch * 7 + door, 13);
+  return { formation: v201FormForStory(ch, door), mirror: h % 2, shift: ((h >> 2) % 3) - 1 };
+}
+function v201Sig(o){ return o.formation + '|' + o.mirror + '|' + o.shift; }
+function v201FormForFloor(f){
+  return V201_FORM_KEYS[v201Hash(f * 31 + 5, 11) % V201_FORM_KEYS.length];
+}
+
+/* ------------------------------------------------------------
+   A-2. 기믹 배치표 — 스토리(장-문) · 무한의 탑(층)
+   ------------------------------------------------------------ */
+var V201_STORY_GIM = {
+  '1-8': 'assassin', '1-13': 'dps',
+  '2-4': 'ironwall', '2-9': 'assassin', '2-15': 'solo',
+  '3-3': 'dps', '3-8': 'ironwall', '3-12': 'assassin', '3-15': 'solo',
+  '4-2': 'assassin', '4-6': 'ironwall', '4-10': 'dps', '4-15': 'solo',
+  '5-3': 'dps', '5-7': 'ironwall', '5-11': 'assassin', '5-15': 'solo',
+  '6-2': 'assassin', '6-5': 'ironwall', '6-9': 'dps', '6-15': 'solo',
+  '7-4': 'ironwall', '7-8': 'dps', '7-12': 'assassin', '7-15': 'solo',
+  '8-3': 'assassin', '8-7': 'ironwall', '8-11': 'dps', '8-15': 'solo',
+  '9-2': 'dps', '9-6': 'ironwall', '9-10': 'assassin', '9-15': 'solo',
+  '10-4': 'ironwall', '10-7': 'assassin', '10-10': 'dps', '10-15': 'solo'
+};
+var V201_GIM_NAME = {
+  assassin: '암살자 급습', dps: '화력 시험', solo: '단독 보스', ironwall: '철벽진'
+};
+var V201_GIM_ICON = { assassin: '圖', dps: '火', solo: '王', ironwall: '壁' };
+function v201GimHint(kind, plan){
+  if(kind === 'assassin') return '암살자 ' + (plan && plan.count ? plan.count : '') + '기 · 개전 후열 도약';
+  if(kind === 'dps') return '탱커+힐러 · 화력 부족이면 시간 초과';
+  if(kind === 'solo') return '잡몹 없음 · 보스 1기 · 50% 격노';
+  if(kind === 'ironwall') return '후열 유리대포를 암살자로 끊어라';
+  return '';
+}
+function v201TowerGim(f){
+  var m = f % 10;
+  if(m === 0) return 'solo';
+  if(m === 3) return 'assassin';
+  if(m === 6) return 'ironwall';
+  if(m === 9) return 'dps';
+  return '';
+}
+function v201Mode(){
+  try{
+    if(!G) return 'story';
+    if(G.mode === 'infinite' || (G.run && G.run.inf)) return 'infinite';
+    return 'story';
+  }catch(e){ return 'story'; }
+}
+function v201PlanFor(ch, door, mode, floor){
+  if(mode === 'infinite'){
+    var f = floor | 0;
+    var kind = v201TowerGim(f);
+    return { kind: kind, formation: v201FormForFloor(f), mirror: v201Hash(f * 13 + 1, 7) % 2, shift: (v201Hash(f * 5 + 9, 3) % 3) - 1,
+             ch: 0, door: 0, floor: f, name: kind ? V201_GIM_NAME[kind] : '', key: 'inf-' + f };
+  }
+  var g = V201_STORY_GIM[ch + '-' + door] || '';
+  var raw = v201RawStory(ch, door);
+  if(door > 1){
+    var prev = v201RawStory(ch, door - 1), guard = 0;
+    while(v201Sig(raw) === v201Sig(prev) && guard++ < 4) raw.shift = ((raw.shift + 2) % 3) - 1;
+  }
+  return { kind: g, formation: raw.formation, mirror: raw.mirror, shift: raw.shift,
+           ch: ch, door: door, floor: 0, name: g ? V201_GIM_NAME[g] : '', key: ch + '-' + door };
+}
+function v201TutorialGuard(){
+  try{
+    if(typeof v19TutOn === 'function' && v19TutOn()) return true;
+  }catch(e){}
+  try{
+    if(typeof V19T !== 'undefined' && V19T && (V19T.active || (G && (G.mode === 'tutorial' || G.mode === 'tutpractice'))) && (V19T.stageOverride || V19T.practice)) return true;
+  }catch(e){}
+  try{
+    if(G && (G.mode === 'tutorial' || G.mode === 'tutpractice')) return true;
+    if(G && v16Chapter() === 1 && G.stage <= 4) return true;      /* 1-1~1-4 튜토리얼 문 불변 */
+  }catch(e){}
+  return false;
+}
+function v201Tier(){
+  try{
+    if(v201Mode() === 'infinite'){ return v201Clamp(infLowTier(G.stage), 1, 6); }
+  }catch(e){}
+  var ch = 1; try{ ch = v16Chapter(); }catch(e){ ch = 1; }
+  return v201Clamp(1 + Math.floor((ch - 1) / 2), 1, 6);
+}
+function v201Pool(role, maxTier){
+  var a = [], i, f;
+  for(i = 0; i < V16_FOES.length; i++){
+    f = V16_FOES[i];
+    if(role && f.role !== role) continue;
+    if(f.t > maxTier) continue;
+    a.push(f);
+  }
+  if(!a.length){ for(i = 0; i < V16_FOES.length; i++) if(!role || V16_FOES[i].role === role) a.push(V16_FOES[i]); }
+  if(!a.length) a = [V16_FOES[0]];
+  a.sort(function(x, y){ return (y.t - x.t) || (x.id < y.id ? -1 : 1); });
+  return a;
+}
+function v201IsFront(def){ return !!(def && (def.role === 'tanker' || def.role === 'warrior' || def.role === 'assassin')); }
+
+/* ------------------------------------------------------------
+   A-3. 유닛 생성·배치
+   ------------------------------------------------------------ */
+function v201ClearFoes(){
+  if(!G) return;
+  for(var r = 0; r < ROWS; r++) for(var c = 0; c < COLS; c++){
+    var o = G.cells[r] && G.cells[r][c];
+    if(o && o.team === 'foe') G.cells[r][c] = null;
+  }
+  G.enemies = [];
+  G.bossRef = null;
+}
+function v201MakeFoe(id, star, hp, atk, tag, name){
+  var def = v16Foe(id);
+  if(name){
+    var d2 = {}, k;
+    for(k in def) d2[k] = def[k];
+    d2.name = name;
+    def = d2;
+  }
+  var u = makeUnit(def, star || 1, 'foe');
+  u.maxHp = Math.max(1, Math.round(hp));
+  u.hp = u.maxHp;
+  u.atk = Math.max(0, Math.round(atk * 10) / 10);
+  u.v201tag = tag || '';
+  if(def.role === 'assassin'){ u.assassinBurst = V17_FOE_ASSASSIN_BURST; }
+  return u;
+}
+function v201Put(u, c, r){
+  if(!G || !G.cells[r] || G.cells[r][c]) return false;
+  u.cell = { c: c, r: r };
+  G.cells[r][c] = u;
+  var p = gridPos(c, r);
+  u.x = p.x; u.y = p.y; u.homeX = p.x; u.homeY = p.y;
+  u.spawnCell = { c: c, r: r };
+  u.state = 'idle'; u.facing = 1;
+  G.enemies.push(u);
+  return true;
+}
+function v201Face(u, t){
+  if(!u || !t) return;
+  u.facing = t.x < u.x ? -1 : 1;
+}
+function v201Base(){
+  var hp = 0, atk = 0, n = 0, i;
+  for(i = 0; i < G.enemies.length; i++){
+    var e = G.enemies[i];
+    hp += Math.max(0, e.maxHp || 0);
+    atk += Math.max(0, e.atk || 0);
+    n++;
+  }
+  if(!n){ hp = 600; atk = 60; n = 1; }
+  return { hp: hp, atk: atk, n: n };
+}
+function v201StageWeight(ch, door){
+  try{
+    var sd = V16_ALL_STAGES[(ch - 1) * STAGE_MAX + (door - 1)];
+    if(!sd) return 0;
+    var mul = sd.mul || 1, star = sd.star || 1, w = 0, i;
+    var mobs = sd.mobs || [];
+    for(i = 0; i < mobs.length; i++){
+      var u = makeUnit(v16Foe(mobs[i]), star, 'foe');
+      w += Math.max(0, u.maxHp) * mul;
+    }
+    return w;
+  }catch(e){ return 0; }
+}
+/* 기준 총량 — 같은 장에서 가장 무거운 문(보스 제외 잡몹)의 체력 총합.
+   기믹 수치를 '그 문의 작은 무리'가 아니라 '그 장의 난이도'에 맞춘다. */
+function v201RefTotal(base){
+  try{
+    if(v201Mode() === 'infinite') return base.hp;
+    var ch = v16Chapter(), maxW = 0, i, w;
+    for(i = 1; i <= STAGE_MAX; i++){ w = v201StageWeight(ch, i); if(w > maxW) maxW = w; }
+    var curW = v201StageWeight(ch, G.stage) || 0;
+    if(curW <= 0 || maxW <= 0) return base.hp;
+    return Math.max(base.hp, base.hp * (maxW / curW));
+  }catch(e){ return base.hp; }
+}
+function v201Arrange(units, pattern, mirror){
+  var cells = v201Cells(pattern, mirror);
+  var melee = [], ranged = [], i;
+  for(i = 0; i < units.length; i++) (v201IsFront(units[i].def) ? melee : ranged).push(units[i]);
+  melee.sort(function(a, b){ return (b.def.t - a.def.t) || (a.def.id < b.def.id ? -1 : 1); });
+  ranged.sort(function(a, b){ return (b.def.t - a.def.t) || (a.def.id < b.def.id ? -1 : 1); });
+  var order = melee.concat(ranged);
+  var used = 0;
+  for(i = 0; i < order.length && i < cells.length; i++){
+    v201Put(order[i], cells[i][0], cells[i][1]);
+    used++;
+  }
+  /* 자리가 모자라면 남은 빈 적 칸에라도 세운다 */
+  for(i = used; i < order.length; i++){
+    var spot = v201FreeFoeCell();
+    if(!spot) break;
+    v201Put(order[i], spot.c, spot.r);
+  }
+  return used;
+}
+function v201FreeFoeCell(pref){
+  var r, c, i;
+  if(pref) for(i = 0; i < pref.length; i++){
+    var p = pref[i];
+    if(G.cells[p[1]] && !G.cells[p[1]][p[0]]) return { c: p[0], r: p[1] };
+  }
+  for(r = FOE_ROWS - 1; r >= 0; r--) for(i = 0; i < CENTER_ORDER.length; i++){
+    c = CENTER_ORDER[i];
+    if(!G.cells[r][c]) return { c: c, r: r };
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------
+   A-4. 기믹별 편성
+   ------------------------------------------------------------ */
+function v201BuildAssassin(plan, base){
+  var ch = 1; try{ ch = v16Chapter(); }catch(e){}
+  var mode = v201Mode();
+  var soft = (mode === 'story' && ch <= 4);
+  var count = 8;
+  if(mode === 'story'){
+    if(ch <= 2) count = 4;
+    else if(ch === 3) count = 6;
+    else count = 8;
+  }else{
+    count = 8;
+  }
+  var tier = v201Tier();
+  var pool = v201Pool('assassin', tier);
+  var ref = v201RefTotal(base);
+  var atkRef = base.atk * (ref / Math.max(1, base.hp));
+  var hpEach = Math.max(90, Math.round(ref / count * (soft ? 0.95 : 1.3)));
+  var atkEach = Math.max(6, atkRef / count * (soft ? 0.2 : 0.33));
+  var cells = v201Cells(plan.formation === 'line' ? 'wedge' : plan.formation, plan.mirror, plan.shift);
+  var made = [], i;
+  for(i = 0; i < count; i++){
+    var d = pool[i % pool.length];
+    var u = v201MakeFoe(d.id, 1, hpEach * (0.9 + 0.1 * (i % 3)), atkEach, 'jump', d.name);
+    made.push(u);
+  }
+  var used = 0;
+  for(i = 0; i < made.length && i < cells.length; i++){
+    if(v201Put(made[i], cells[i][0], cells[i][1])) used++;
+  }
+  for(i = used; i < made.length; i++){
+    var sp = v201FreeFoeCell();
+    if(sp && v201Put(made[i], sp.c, sp.r)) used++;
+  }
+  plan.count = used;
+  return used;
+}
+function v201BuildDps(plan, base){
+  var ch = 1; try{ ch = v16Chapter(); }catch(e){}
+  var nTank = ch >= 6 ? 4 : 3, nHeal = ch >= 6 ? 3 : 2;
+  var tier = v201Tier();
+  var tanks = v201Pool('tanker', tier), heals = v201Pool('healer', tier);
+  var ref = v201RefTotal(base);
+  var atkRef = base.atk * (ref / Math.max(1, base.hp));
+  var soft = (v201Mode() === 'story' && ch <= 4);
+  var tankHp = ref * (v201Mode() === 'infinite' ? 0.22 : (soft ? 0.26 : 0.34));
+  var healHp = ref * (v201Mode() === 'infinite' ? 0.04 : (soft ? 0.045 : 0.065));
+  var tankAtk = atkRef / Math.max(1, base.n) * 0.22;
+  var healAtk = atkRef / Math.max(1, base.n) * 0.12;
+  var cells = V201_FORM.triple;
+  var made = [], i;
+  for(i = 0; i < nTank; i++){
+    var td = tanks[i % tanks.length];
+    made.push({ u: v201MakeFoe(td.id, 1, tankHp, tankAtk, 'hold', td.name), front: true });
+  }
+  for(i = 0; i < nHeal; i++){
+    var hd = heals[i % heals.length];
+    made.push({ u: v201MakeFoe(hd.id, 1, healHp, healAtk, 'hold', hd.name), front: false });
+  }
+  var meleeCells = [], backCells = [], used = {};
+  for(i = 0; i < cells.length; i++){
+    if(cells[i][1] === 2 && meleeCells.length < nTank) meleeCells.push(cells[i]);
+    else if(cells[i][1] <= 1 && backCells.length < nHeal) backCells.push(cells[i]);
+  }
+  for(i = 0; i < nTank; i++){
+    var c1 = meleeCells[i] || v201FreeFoeCell() || [4, 2];
+    v201Put(made[i].u, c1[0], c1[1]);
+  }
+  for(i = 0; i < nHeal; i++){
+    var c2 = backCells[i] || v201FreeFoeCell() || [4, 0];
+    v201Put(made[nTank + i].u, c2[0], c2[1]);
+  }
+  var total = 0;
+  for(i = 0; i < G.enemies.length; i++) total += G.enemies[i].maxHp;
+  V201.dps.on = true;
+  V201.dps.soft = soft;
+  V201.dps.init = total;
+  V201.dps.left = total;
+  V201.dps.failed = false;
+  V201.dps.need = Math.round(total / 20);
+  plan.count = nTank + nHeal;
+  plan.need = Math.round(total / 20);
+  return nTank + nHeal;
+}
+function v201BuildSolo(plan, base){
+  var sd = null;
+  try{ sd = stageDef(G.stage) || {}; }catch(e){ sd = {}; }
+  var tier = v201Tier();
+  var id = sd.boss;
+  if(!id){
+    var pool = v201Pool('warrior', 6).concat(v201Pool('tanker', 6));
+    var pick = null;
+    for(var i = 0; i < pool.length; i++){ if(pool[i].t >= Math.max(3, tier)){ pick = pool[i]; break; } }
+    if(!pick) pick = pool[0] || V16_FOES[0];
+    id = pick.id;
+  }
+  var nm = (sd.bossName || '') + '';
+  if(!nm){ try{ nm = v16Foe(id).name; }catch(e){ nm = '고대의 수호자'; } }
+  var ref = v201RefTotal(base);
+  var soft = (v201Mode() === 'story' && v201Tier() <= 2);
+  var hp = Math.max(900, Math.round(ref * (soft ? 0.45 : 0.55)));
+  var atkRef = base.atk * (ref / Math.max(1, base.hp));
+  var atk = Math.max(8, atkRef / Math.max(1, base.n) * (soft ? 0.6 : 0.8));
+  var b = v201MakeFoe(id, (sd.bossStar || 1), hp, atk, 'boss', nm);
+  b.boss = true;
+  b.v201cap = 0.035;
+  var cell = v201FreeFoeCell([[4, 1], [4, 0], [3, 1], [5, 1]]);
+  if(cell) v201Put(b, cell.c, cell.r);
+  G.bossRef = b;
+  V201.boss = b;
+  V201.enraged = false;
+  plan.count = 1;
+  plan.bossName = nm;
+  return 1;
+}
+function v201BuildIronwall(plan, base){
+  var tier = v201Tier();
+  var tanks = v201Pool('tanker', tier);
+  var cores = v201Pool('archer', tier).concat(v201Pool('mage', tier));
+  var ref = v201RefTotal(base);
+  var atkRef = base.atk * (ref / Math.max(1, base.hp));
+  var wallHp = Math.max(4000, Math.round(ref * 4));
+  var wallAtk = Math.max(3, atkRef / Math.max(1, base.n) * 0.45);
+  var coreHp = Math.max(50, Math.round(ref * 0.012));
+  var coreAtk = 0;
+  V201.walls = []; V201.cores = [];
+  V201.crumbled = false; V201.repairT = 0;
+  /* 앞줄 9기 철벽 — 2행(c0~c8)을 완전히 막는다 */
+  for(var c = 0; c < COLS; c++){
+    var td = tanks[c % tanks.length];
+    var w = v201MakeFoe(td.id, 1, wallHp, wallAtk, 'wall', '철벽 ' + td.name);
+    w.v201cap = 0.03;
+    w.v201hold = 1;
+    if(v201Put(w, c, 2)) V201.walls.push(w);
+  }
+  /* 후열 유리대포 2기 — 체력 극소, 철벽을 유지한다(이동·공격 없음) */
+  var coreCells = [[4, 0], [5, 0]];
+  for(var i = 0; i < 2; i++){
+    var cd = cores[i % cores.length];
+    var core = v201MakeFoe(cd.id, 1, coreHp, coreAtk, 'core', '유리대포 · ' + cd.name);
+    core.v201root = true;
+    core.v201core = 1;
+    core.v201cap = 0.5;
+    if(v201Put(core, coreCells[i][0], coreCells[i][1])) V201.cores.push(core);
+  }
+  plan.count = V201.walls.length + V201.cores.length;
+  plan.wallHp = wallHp; plan.coreHp = coreHp;
+  return plan.count;
+}
+function v201Rebuild(plan){
+  var base = v201Base();
+  v201ClearFoes();
+  V201.boss = null; V201.walls = []; V201.cores = [];
+  V201.crumbled = false; V201.enraged = false;
+  V201.dps.on = false; V201.dps.init = 0; V201.dps.failed = false;
+  var n = 0;
+  if(plan.kind === 'assassin') n = v201BuildAssassin(plan, base);
+  else if(plan.kind === 'dps') n = v201BuildDps(plan, base);
+  else if(plan.kind === 'solo') n = v201BuildSolo(plan, base);
+  else if(plan.kind === 'ironwall') n = v201BuildIronwall(plan, base);
+  for(var i = 0; i < G.enemies.length; i++) v201Face(G.enemies[i], { x: W / 2, y: H });
+  G.stageQuota = G.enemies.length;
+  G.kills = 0;
+  plan.total = base.hp;
+  v201Note('spawn ' + plan.key + ' ' + (plan.kind || plan.formation) + ' n=' + G.enemies.length + ' baseHp=' + Math.round(base.hp));
+  return n;
+}
+function v201Reposition(plan){
+  if(!G || !G.enemies || !G.enemies.length) return 0;
+  var boss = null, mobs = [], i;
+  for(i = 0; i < G.enemies.length; i++){
+    if(G.enemies[i].boss) boss = G.enemies[i]; else mobs.push(G.enemies[i]);
+  }
+  /* 기존 적을 모두 떼어 내고 진형에 다시 앉힌다(수치·보스는 그대로) */
+  for(i = 0; i < G.enemies.length; i++){
+    var u = G.enemies[i];
+    if(u.cell && G.cells[u.cell.r] && G.cells[u.cell.r][u.cell.c] === u) G.cells[u.cell.r][u.cell.c] = null;
+  }
+  G.enemies = [];
+  var cells = v201Cells(plan.formation, plan.mirror, plan.shift);
+  var melee = [], ranged = [];
+  for(i = 0; i < mobs.length; i++) (v201IsFront(mobs[i].def) ? melee : ranged).push(mobs[i]);
+  var order = melee.concat(ranged);
+  var placed = 0;
+  for(i = 0; i < order.length && i < cells.length; i++){
+    if(v201Put(order[i], cells[i][0], cells[i][1])) placed++;
+  }
+  if(boss){
+    var bc = v201FreeFoeCell([[4, 0], [4, 1], [3, 0], [5, 0]]);
+    if(bc){ v201Put(boss, bc.c, bc.r); G.bossRef = boss; placed++; }
+  }
+  G.stageQuota = G.enemies.length;
+  G.kills = 0;
+  return placed;
+}
+
+/* ------------------------------------------------------------
+   B. 스폰 후처리 (모든 spawnStageEnemies 호출을 감싼다)
+   ------------------------------------------------------------ */
+var _v201Spawn = spawnStageEnemies;
+spawnStageEnemies = function(){
+  var r = _v201Spawn.apply(null, arguments);
+  try{ v201AfterSpawn(); }catch(e){ V201.err.push('spawn:' + e); v201Note('ERR spawn ' + e); }
+  return r;
+};
+function v201AfterSpawn(){
+  if(!G) return;
+  if(v201TutorialGuard()){
+    V201.cur = null; V201.key = '';
+    v201PaintChip();
+    return;
+  }
+  var mode = v201Mode();
+  var ch = 1; try{ ch = v16Chapter(); }catch(e){ ch = 1; }
+  var plan = v201PlanFor(ch, G.stage, mode, G.stage);
+  plan.formation = plan.formation || 'line';
+  V201.key = plan.key;
+  V201.cur = plan;
+  if(plan.kind) v201Rebuild(plan);
+  else v201Reposition(plan);
+  V201.events = [];
+  v201Push('spawn', { key: plan.key, kind: plan.kind || '', form: plan.formation, n: G.enemies.length });
+  v201PaintChip();
+  if(V201.toastKey !== plan.key && plan.kind){
+    V201.toastKey = plan.key;
+    try{ toast('기믹 · ' + plan.name + ' · ' + v201GimHint(plan.kind, plan), 'gold'); }catch(e){}
+  }
+}
+
+/* ------------------------------------------------------------
+   C. 전투 훅 — 개전 도약 · 철벽 붕괴 · 화력 시험 · 격노
+   ------------------------------------------------------------ */
+var _v201Passives = battleStartPassives;
+battleStartPassives = function(){
+  var r = _v201Passives.apply(null, arguments);
+  try{ v201OnBattleStart(); }catch(e){ V201.err.push('start:' + e); }
+  return r;
+};
+function v201AllyBackCells(n){
+  var pref = [], out = [], i, c, r;
+  for(r = ALLY_START; r < ROWS; r++){
+    var order = CENTER_ORDER.slice();
+    for(i = 0; i < order.length; i++) pref.push([order[i], r]);
+  }
+  var seen = {};
+  for(i = 0; i < pref.length && out.length < n; i++){
+    c = pref[i][0]; r = pref[i][1];
+    if(!G.cells[r] || G.cells[r][c]) continue;
+    var k = r * COLS + c;
+    if(seen[k]) continue;
+    seen[k] = 1; out.push({ c: c, r: r });
+  }
+  return out;
+}
+function v201OnBattleStart(){
+  if(!G || !V201.cur || !V201.cur.kind) return;
+  if(v201TutorialGuard()) return;
+  var i, u;
+  if(V201.cur.kind === 'assassin'){
+    var spots = v201AllyBackCells(12);
+    var used = 0, moved = 0;
+    for(i = 0; i < G.enemies.length; i++){
+      u = G.enemies[i];
+      if(!u || u.state === 'dead' || !u.cell || u.def.role !== 'assassin') continue;
+      var dst = spots[used] || null;
+      if(!dst){ var free = v201FreeAllyCell(); dst = free; }
+      if(dst && jumpTo(u, dst)){
+        used++; moved++;
+        u.jumped = true;
+        try{ skillBurst(u.x, u.y, '150,60,48', L.hexW * 1.7, 0.45); }catch(e){}
+        G.texts.push({ x: u.x, y: u.y - unitH(u) * 0.95, s: '후열 도약', t: 0, life: 0.9, col: '#8a2b22', size: 9, vy: -26 });
+      }
+    }
+    V201.jumpCount = moved;
+    try{ V201.jumpCells = []; for(var jc = 0; jc < G.enemies.length; jc++){ var je = G.enemies[jc]; if(je && je.jumped && je.cell) V201.jumpCells.push({ c:je.cell.c, r:je.cell.r }); } }catch(e){}
+    v201Push('jump', { n: moved });
+  }else if(V201.cur.kind === 'ironwall'){
+    var target = v201LivingCores();
+    var aj = 0;
+    for(i = 0; i < G.units.length; i++){
+      u = G.units[i];
+      if(!u || u.team !== 'ally' || u.state === 'dead' || !u.cell) continue;
+      if(u.def.role !== 'assassin') continue;
+      var dst2 = v201CoreAdjacent(target);
+      if(!dst2) dst2 = v201FreeFoeCell([[4, 1], [3, 1], [5, 1], [4, 0], [3, 0], [5, 0]]);
+      if(dst2 && jumpTo(u, dst2)){
+        aj++;
+        u.jumped = true;
+        var lock = v201NearestCore(u);
+        if(lock){ u.v201hunt = lock; u.tgt = lock; u.tgtKind = 'foe'; }
+        u.v201shadow = 2.4;   /* 은신 도약 — 착지 후 2.4초간 철벽의 반격을 받지 않는다 */
+        try{ skillBurst(u.x, u.y, '123,94,168', L.hexW * 1.8, 0.5); }catch(e){}
+        G.texts.push({ x: u.x, y: u.y - unitH(u) * 0.95, s: '철벽 배후', t: 0, life: 0.9, col: '#5b3a86', size: 9, vy: -26 });
+      }
+    }
+    V201.allyJump = aj;
+    v201Push('allyjump', { n: aj, cores: target.length });
+  }
+}
+function v201NearestCore(u){
+  var cores = v201LivingCores(), best = null, bd = 99;
+  if(!u || !u.cell) return cores.length ? cores[0] : null;
+  for(var i = 0; i < cores.length; i++){
+    if(!cores[i].cell) continue;
+    var d = hexDist(u.cell, cores[i].cell);
+    if(d < bd){ bd = d; best = cores[i]; }
+  }
+  return best;
+}
+function v201LivingCores(){
+  var out = [];
+  for(var i = 0; i < V201.cores.length; i++){
+    var c = V201.cores[i];
+    if(c && c.state !== 'dead' && c.hp > 0) out.push(c);
+  }
+  return out;
+}
+function v201CoreAdjacent(cores){
+  if(!cores || !cores.length) return null;
+  for(var i = 0; i < cores.length; i++){
+    var c = cores[i];
+    if(!c.cell) continue;
+    var ns = hexNeighbors(c.cell.c, c.cell.r);
+    for(var k = 0; k < ns.length; k++){
+      var cc = ns[k][0], rr = ns[k][1];
+      if(rr >= FOE_ROWS) continue;                 /* 적 진영 안에서만 */
+      if(G.cells[rr][cc]) continue;
+      return { c: cc, r: rr };
+    }
+  }
+  return null;
+}
+function v201FreeAllyCell(){
+  for(var r = ROWS - 1; r >= ALLY_START; r--) for(var i = 0; i < CENTER_ORDER.length; i++){
+    var c = CENTER_ORDER[i];
+    if(!G.cells[r][c]) return { c: c, r: r };
+  }
+  return null;
+}
+function v201Crumble(){
+  if(V201.crumbled) return;
+  V201.crumbled = true;
+  V201.crumbleN = (V201.crumbleN || 0) + 1;
+  var n = 0;
+  for(var i = 0; i < V201.walls.length; i++){
+    var w = V201.walls[i];
+    if(!w || w.state === 'dead' || w.hp <= 0) continue;
+    w.hp = 1; w.shield = 0; w.stunT = Math.max(w.stunT || 0, 2.4);
+    w.v201cap = 0;
+    G.texts.push({ x: w.x, y: w.y - unitH(w) * 0.95, s: '철벽 붕괴', t: 0, life: 1.0, col: '#8a2b22', size: 10, vy: -30, bold: true });
+    try{ burst(w.x, w.y - 12, 14, '120,90,60', 120, 3); }catch(e){}
+    n++;
+  }
+  try{ shake(9); }catch(e){}
+  try{ callOut('철벽 붕괴', '후열 유리대포가 끊기자 앞줄이 무너진다'); }catch(e){}
+  v201Push('crumble', { walls: n });
+}
+function v201DpsCheck(){
+  if(!V201.dps.on || V201.dps.failed) return;
+  if((G.battleT || 0) < 26) return;
+  var left = 0, i;
+  for(i = 0; i < G.enemies.length; i++){
+    var e = G.enemies[i];
+    if(!e || e.state === 'dead') continue;
+    left += Math.max(0, e.hp);
+  }
+  V201.dps.left = left;
+  if(left > V201.dps.init * 0.30){
+    V201.dps.failed = true;
+    V201.dps.on = false;
+    try{ callOut('화력 부족', '제한 시간 안에 적을 밀어내지 못했다'); }catch(e){}
+    G.texts.push({ x: W / 2, y: H * 0.42, s: '화력 부족', t: 0, life: 1.2, col: '#8a2b22', size: 18, vy: -18, bold: true });
+    v201Push('dpsfail', { left: left, init: V201.dps.init, t: +(G.battleT || 0).toFixed(2) });
+    v201Note('dpsfail ' + V201.key + ' left=' + Math.round(left) + '/' + Math.round(V201.dps.init));
+    try{ stageLose(); }catch(e){ V201.err.push('dpslose:' + e); }
+  }else{
+    v201Push('dpsok', { left: left, init: V201.dps.init });
+  }
+}
+var _v201StepUnit = stepUnit;
+stepUnit = function(u, dt, foes){
+  if(u && u.state !== 'dead' && (u.v201root || u.v201hold)){
+    var pool = u.team === 'ally' ? livingFoes() : livingAllies();
+    var tgt = null;
+    if(u.v201hold && u.cell){
+      /* 철벽은 자리를 지킨 채 사거리 안의 적만 친다 */
+      var i2, best = null, bd = 99;
+      for(i2 = 0; i2 < pool.length; i2++){
+        var pv = pool[i2];
+        if(!pv || !pv.cell) continue;
+        var d2 = hexDist(u.cell, pv.cell);
+        if(d2 < bd){ bd = d2; best = pv; }
+      }
+      if(best && bd <= (u.rangeCells || 1)) tgt = best;
+    }
+    if(tgt){
+      u.tgt = tgt; u.tgtKind = 'foe';
+      return _v201StepUnit.call(null, u, dt, foes);
+    }
+    u.anim += dt;
+    if(u.flash > 0) u.flash = Math.max(0, u.flash - dt * 3);
+    if(u.spawnT > 0) u.spawnT = Math.max(0, u.spawnT - dt);
+    if(u.hitT > 0) u.hitT = Math.max(0, u.hitT - dt);
+    if(u.stunT > 0) u.stunT = Math.max(0, u.stunT - dt);
+    u.state = 'idle';
+    return;
+  }
+  return _v201StepUnit.apply(null, arguments);
+};
+var _v201UpdateBattle = updateBattle;
+updateBattle = function(dt){
+  var r = _v201UpdateBattle.apply(null, arguments);
+  try{ v201BattleTick(dt); }catch(e){ V201.err.push('tick:' + e); }
+  return r;
+};
+function v201BattleTick(dt){
+  if(!G || G.phase !== 'battle' || G.gate || !V201.cur) return;
+  var k = V201.cur.kind;
+  if(k === 'ironwall'){
+    for(var si2 = 0; si2 < G.units.length; si2++){
+      var su = G.units[si2];
+      if(su && su.v201shadow > 0) su.v201shadow = Math.max(0, su.v201shadow - dt);
+    }
+    if(!V201.crumbled && V201.cores.length){
+      var aliveC = v201LivingCores();
+      if(aliveC.length === 0){ v201Crumble(); }
+      else if(aliveC.length < V201.cores.length){
+        /* 쌍둥이 핵 — 한 축이 끊기면 나머지도 함께 무너진다 */
+        for(var kc = 0; kc < aliveC.length; kc++){
+          var kk = aliveC[kc];
+          if(!kk || kk.state === 'dead') continue;
+          G.texts.push({ x:kk.x, y:kk.y - unitH(kk) * 0.95, s:'결계 붕괴', t:0, life:0.9, col:'#8a2b22', size:10, vy:-26 });
+          try{ killUnit(kk, null); }catch(e){}
+        }
+        v201Push('corepair', { alive: aliveC.length });
+        v201Crumble();
+      }
+    }
+    /* 아군 암살자는 살아 있는 유리대포를 최우선으로 노린다 */
+    if(!V201.crumbled && v201LivingCores().length){
+      for(var ai = 0; ai < G.units.length; ai++){
+        var au = G.units[ai];
+        if(!au || au.team !== 'ally' || au.state === 'dead' || !au.cell) continue;
+        if(au.def.role !== 'assassin') continue;
+        if(au.tgt && au.tgt.state !== 'dead' && au.tgt.v201tag === 'core') continue;
+        var nc = v201NearestCore(au);
+        if(nc){ au.tgt = nc; au.tgtKind = 'foe'; }
+      }
+    }
+    if(!V201.crumbled){
+      V201.repairT += dt;
+      if(V201.repairT >= 1){
+        V201.repairT = 0;
+        for(var i = 0; i < V201.walls.length; i++){
+          var w = V201.walls[i];
+          if(!w || w.state === 'dead' || w.hp <= 0) continue;
+          w.hp = Math.min(w.maxHp, w.hp + w.maxHp * 0.008);
+        }
+        for(var j = 0; j < V201.cores.length; j++){
+          var cc = V201.cores[j];
+          if(cc && cc.state !== 'dead' && cc.hp > 0 && G.texts.length < 40){
+            G.texts.push({ x: cc.x, y: cc.y - unitH(cc) * 0.9, s: '철벽 수리', t: 0, life: 0.7, col: '#3f8f4a', size: 8, vy: -20 });
+          }
+        }
+      }
+    }
+  }else if(k === 'dps'){
+    V201.repairT += dt;
+    if(V201.repairT >= 1){
+      V201.repairT = 0;
+      for(var di = 0; di < G.enemies.length; di++){
+        var de = G.enemies[di];
+        if(!de || de.state === 'dead' || de.hp <= 0) continue;
+        de.hp = Math.min(de.maxHp, de.hp + de.maxHp * (V201.dps.soft ? 0.0015 : 0.005));
+      }
+      var left0 = 0;
+      for(var dj = 0; dj < G.enemies.length; dj++){ if(G.enemies[dj] && G.enemies[dj].state !== 'dead') left0 += Math.max(0, G.enemies[dj].hp); }
+      V201.dps.left = left0;
+    }
+    v201DpsCheck();
+  }else if(k === 'solo'){
+    if(V201.boss && !V201.enraged && V201.boss.state !== 'dead' && V201.boss.hp > 0 && V201.boss.hp <= V201.boss.maxHp * 0.5){
+      V201.enraged = true;
+      V201.boss.atk = Math.round(V201.boss.atk * 1.2 * 10) / 10;
+      G.texts.push({ x: V201.boss.x, y: V201.boss.y - unitH(V201.boss), s: '격노', t: 0, life: 1.1, col: '#8a2b22', size: 13, vy: -30, bold: true });
+      try{ shake(7); }catch(e){}
+      v201Push('enrage', { id: V201.boss.def.id });
+    }
+  }
+  V201.chipT += dt;
+  if(V201.chipT >= 0.25){ V201.chipT = 0; v201PaintChip(); }
+}
+
+/* ------------------------------------------------------------
+   D. 정비 화면 힌트 — DOM 칩 + 캔버스 라벨
+   ------------------------------------------------------------ */
+function v201Fmt(n){ try{ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }catch(e){ return String(n); } }
+function v201PaintChip(){
+  var host = document.getElementById('stage');
+  if(!host) return;
+  var el = document.getElementById('v201chip');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'v201chip';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    host.appendChild(el);
+  }
+  var p = V201.cur;
+  var onStage = false;
+  try{ onStage = !!(G && (G.run || G.phase === 'battle' || G.phase === 'prep')); }catch(e){}
+  if(!p || !onStage){ el.style.display = 'none'; return; }
+  var html = '';
+  var fname = V201_FORM_NAME[p.formation] || '일렬 종대';
+  if(p.kind){
+    html += '<b class="g">' + (V201_GIM_ICON[p.kind] || '!') + ' ' + p.name + '</b>';
+    html += '<s>' + v201GimHint(p.kind, p) + '</s>';
+  }else{
+    html += '<b class="f">진형 · ' + fname + '</b><s>적 배치를 보고 대응하라</s>';
+  }
+  html += '<u>' + (p.kind ? '기믹 전용 배치' : ('진형 · ' + fname)) + '</u>';
+  if(p.kind === 'dps' && V201.dps.on){
+    var pct = V201.dps.init > 0 ? Math.max(0, Math.round(V201.dps.left / V201.dps.init * 100)) : 0;
+    html += '<em>남은 적 ' + pct + '% · 필요 화력 ' + v201Fmt(V201.dps.need || 0) + '/s</em>';
+  }
+  if(p.kind === 'ironwall'){
+    html += '<em>철벽 ' + (V201.crumbled ? '붕괴' : '유지') + ' · 유리대포 ' + v201LivingCores().length + '/2</em>';
+  }
+  if(el.getAttribute('data-v201') !== html){
+    el.setAttribute('data-v201', html);
+    el.innerHTML = html;
+  }
+  try{ if(L && L.gy1) el.style.top = Math.round(L.gy1 + 7) + 'px'; }catch(e){}
+  el.style.display = 'block';
+  el.className = 'v201chip' + (p.kind ? ' gim' : '') + (p.kind ? (' k-' + p.kind) : '');
+}
+function v201LabelFor(u){
+  if(!u || !u.v201tag) return '';
+  if(u.v201tag === 'wall') return '철벽';
+  if(u.v201tag === 'core') return '유리대포';
+  if(u.v201tag === 'jump') return '도약';
+  if(u.v201tag === 'hold') return '수비';
+  return '';
+}
+function v201DrawOverlay(){
+  if(!G || !V201.cur) return;
+  var i, u, lbl;
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for(i = 0; i < G.enemies.length; i++){
+    u = G.enemies[i];
+    if(!u || u.state === 'dead' || !u.cell) continue;
+    lbl = v201LabelFor(u);
+    if(!lbl) continue;
+    var y = u.y + 7;
+    var tw = Math.max(22, lbl.length * 6.2 + 6);
+    ctx.font = '600 7.4px "Noto Sans KR", sans-serif';
+    ctx.fillStyle = (u.v201tag === 'core') ? 'rgba(206,166,60,.94)' : (u.v201tag === 'wall' ? 'rgba(58,70,92,.9)' : 'rgba(138,43,34,.9)');
+    ctx.fillRect(u.x - tw / 2, y - 5.4, tw, 10.8);
+    ctx.fillStyle = '#fff8e6';
+    ctx.fillText(lbl, u.x, y + 0.2);
+  }
+  ctx.restore();
+}
+/* ------------------------------------------------------------
+   B-2. 피해 훅 — 철벽 피해 상한 · 유리대포 결계(암살자만 타격 가능)
+   ------------------------------------------------------------ */
+var _v201Damage = damage;
+damage = function(t, dmg, from, opts){
+  try{
+    if(t && t.v201shadow > 0 && from && from.team === 'foe' && !(opts && opts.reflect)) return 0;
+    if(t && t.v201core && !(opts && opts.reflect)){
+      var byAssassin = !!(from && from.team === 'ally' && from.def && from.def.role === 'assassin');
+      if(byAssassin){ v201Push('corehit', { from: from.def.id, dmg: Math.round(dmg) }); }
+      if(!byAssassin){
+        if(G && G.texts && G.texts.length < 30 && Math.random() < 0.18){
+          G.texts.push({ x:t.x, y:t.y - unitH(t) * 0.9, s:'결계', t:0, life:0.5, col:'#6a5a8a', size:8, vy:-18 });
+        }
+        return 0;
+      }
+    }
+    if(t && t.v201cap && t.maxHp > 0){
+      var cap = Math.max(1, Math.round(t.maxHp * t.v201cap));
+      if(dmg > cap) dmg = cap;
+    }
+  }catch(e){}
+  return _v201Damage.apply(null, arguments);
+};
+var _v201Draw = draw;
+draw = function(){
+  _v201Draw.apply(null, arguments);
+  try{ v201DrawOverlay(); }catch(e){}
+};
+
+/* ------------------------------------------------------------
+   E. 미리보기(표/검증용) — 실제 스폰 없이 배치 계산
+   ------------------------------------------------------------ */
+function v201StageDefFor(ch, door){
+  try{ return V16_ALL_STAGES[(ch - 1) * STAGE_MAX + (door - 1)] || null; }catch(e){ return null; }
+}
+function v201Preview(ch, door){
+  var sd = v201StageDefFor(ch, door);
+  if(!sd) return null;
+  var plan = v201PlanFor(ch, door, 'story', 0);
+  var out = { key: plan.key, kind: plan.kind || '', name: plan.name || '',
+              formation: plan.formation, formName: V201_FORM_NAME[plan.formation] || '',
+              count: 0, cells: [] };
+  if(plan.kind === 'ironwall'){
+    out.count = 11;
+    for(var c = 0; c < COLS; c++) out.cells.push({ c: c, r: 2, role: 'tanker', tag: 'wall' });
+    out.cells.push({ c: 4, r: 0, role: 'archer', tag: 'core' });
+    out.cells.push({ c: 5, r: 0, role: 'archer', tag: 'core' });
+    return out;
+  }
+  if(plan.kind === 'solo'){
+    out.count = 1; out.cells.push({ c: 4, r: 1, role: 'boss', tag: 'boss' });
+    return out;
+  }
+  if(plan.kind === 'dps'){
+    var nT = ch >= 6 ? 4 : 3, nH = ch >= 6 ? 3 : 2;
+    out.count = nT + nH;
+    var cells = V201_FORM.triple, mc = [], bc = [];
+    for(var i = 0; i < cells.length; i++){
+      if(cells[i][1] === 2 && mc.length < nT) mc.push(cells[i]);
+      else if(cells[i][1] <= 1 && bc.length < nH) bc.push(cells[i]);
+    }
+    for(var a = 0; a < nT; a++) out.cells.push({ c: mc[a][0], r: mc[a][1], role: 'tanker', tag: 'hold' });
+    for(var b = 0; b < nH; b++) out.cells.push({ c: bc[b][0], r: bc[b][1], role: 'healer', tag: 'hold' });
+    return out;
+  }
+  var mobs = (sd.mobs || []).slice();
+  var cells2 = v201Cells(plan.formation, plan.mirror, plan.shift);
+  var melee = [], ranged = [], j;
+  for(j = 0; j < mobs.length; j++){
+    var f = v16Foe(mobs[j]);
+    out.cells.push({ c: 0, r: 0, role: f.role, tag: plan.kind === 'assassin' ? 'jump' : '' });
+    (v201IsFront(f) ? melee : ranged).push(f);
+  }
+  var order = melee.concat(ranged);
+  for(j = 0; j < order.length && j < cells2.length; j++){
+    out.cells[j].c = cells2[j][0]; out.cells[j].r = cells2[j][1];
+  }
+  out.count = order.length;
+  return out;
+}
+function v201TowerPreview(f){
+  var plan = v201PlanFor(0, 0, 'infinite', f);
+  var out = { floor: f, kind: plan.kind || '', name: plan.name || '', formation: plan.formation,
+              formName: V201_FORM_NAME[plan.formation] || '', count: 0, cells: [] };
+  var sd = null;
+  try{ sd = v181InfDef(f); }catch(e){ sd = null; }
+  var n = sd ? (sd.mobs || []).length : 6;
+  if(plan.kind === 'ironwall') return (function(){ var p = v201Preview(1, 1); out.count = 11; out.cells = p.cells; return out; })();
+  if(plan.kind === 'solo'){ out.count = 1; out.cells = [{ c: 4, r: 1, role: 'boss', tag: 'boss' }]; return out; }
+  var cells = v201Cells(plan.formation, plan.mirror, plan.shift);
+  out.count = plan.kind === 'assassin' ? 8 : n;
+  for(var i = 0; i < out.count && i < cells.length; i++){
+    out.cells.push({ c: cells[i][0], r: cells[i][1], role: '', tag: plan.kind === 'assassin' ? 'jump' : '' });
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------
+   F. 검증 API
+   ------------------------------------------------------------ */
+window.__V201__ = {
+  ver: V201.ver,
+  plan: function(){
+    if(!V201.cur) return null;
+    var p = V201.cur, o = { key:p.key, kind:p.kind || '', name:p.name || '', formation:p.formation,
+      formName: V201_FORM_NAME[p.formation], ch:p.ch, door:p.door, floor:p.floor,
+      hint: v201GimHint(p.kind, p) };
+    return o;
+  },
+  info: function(){
+    return {
+      ver: V201.ver, key: V201.key, kind: V201.cur ? V201.cur.kind : '',
+      count: G ? G.enemies.length : 0,
+      walls: V201.walls.length, cores: V201.cores.length, coresAlive: v201LivingCores().length,
+      crumbled: !!V201.crumbled, crumbleN: V201.crumbleN || 0, jumpCount: V201.jumpCount || 0, jumpCells: (V201.jumpCells || []).slice(), allyJump: V201.allyJump || 0,
+      dps: { on: V201.dps.on, init: V201.dps.init, left: V201.dps.left, failed: V201.dps.failed, need: V201.dps.need || 0 },
+      boss: (G && G.bossRef) ? { id: G.bossRef.def.id, name: G.bossRef.def.name, hp: Math.round(G.bossRef.maxHp), atk: G.bossRef.atk } : null,
+      enemies: (G ? G.enemies : []).map(function(e){
+        return { id:e.def.id, name:e.def.name, role:e.def.role, hp:Math.round(e.maxHp), atk:e.atk,
+                 c:e.cell ? e.cell.c : -1, r:e.cell ? e.cell.r : -1, tag:e.v201tag || '', boss:!!e.boss };
+      })
+    };
+  },
+  events: function(){ return V201.events.slice(); },
+  log: function(){ return V201.log.slice(); },
+  errors: function(){ return V201.err.slice(); },
+  storyTable: function(){
+    var out = [], ch, d;
+    for(ch = 1; ch <= 10; ch++) for(d = 1; d <= 15; d++){
+      var p = v201PlanFor(ch, d, 'story', 0);
+      out.push({ ch: ch, door: d, key: p.key, kind: p.kind || '', name: p.name || '',
+                 formation: p.formation, formName: V201_FORM_NAME[p.formation] });
+    }
+    return out;
+  },
+  towerTable: function(n){
+    var out = [], f;
+    for(f = 1; f <= (n || 100); f++){
+      var p = v201PlanFor(0, 0, 'infinite', f);
+      out.push({ floor: f, kind: p.kind || '', name: p.name || '', formation: p.formation, formName: V201_FORM_NAME[p.formation] });
+    }
+    return out;
+  },
+  preview: function(ch, door){ return v201Preview(ch, door); },
+  towerPreview: function(f){ return v201TowerPreview(f); },
+  formations: function(){ return V201_FORM_NAME; }
+};
 
 /* ===== v18.0 bridge (엔진 스코프) ===== */
 function v18RelicRerollCut(){ return (window.__V18API__ ? window.__V18API__.rerollCut() : 0); }
