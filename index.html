@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#EDE4D1">
-<title>먹먹모모몽 · v19.5 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
+<title>먹먹모모몽 · v19.6 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
 <style>
 :root{
   --ink:#1b140d; --ink2:#120d08; --paper:#efe6d3; --paper2:#c9bda6;
@@ -2769,6 +2769,64 @@ body{font-family:var(--kr);color:var(--ink);user-select:none;-webkit-user-select
 /* ⑧ 유물 스텝에서 영수 뽑기 결과 창이 남아 있지 않도록(방어적) */
 #pullres:not(.on){pointer-events:none}
 </style>
+<style id="v19_6css">
+/* ============================================================
+   v19.6 — 말풍선을 유물·하트 띠(출진 바로 위)로 · 화면 밀림 0
+
+   기본(자동) 배치 = mid : 출진 버튼 바로 위(유물 슬롯 空 + 하트 ♥♥♥ 띠)
+   top  = 상단 바(#hud) 아래 — 상단 바를 절대 가리지 않는다
+   bottom = 화면 맨 아래(최후 수단)
+   ============================================================ */
+body #v19tut .v19say{
+  top:auto; bottom:calc(12px + env(safe-area-inset-bottom));
+  max-height:var(--v196-say-max,420px); overflow:hidden;
+  transition:none;
+}
+body #v19tut .v19say[data-place="mid"]{
+  top:auto; bottom:var(--v196-say-bottom,96px);
+}
+body #v19tut .v19say[data-place="top"]{
+  bottom:auto; top:var(--v196-say-top,34px);
+}
+body #v19tut .v19say[data-place="bottom"]{
+  top:auto; bottom:calc(12px + env(safe-area-inset-bottom));
+}
+/* 중간 배치에서는 [다음] 버튼이 말풍선 아래(화면 오른쪽 하단)에 있으므로 자리를 비우지 않는다 */
+#v19tut #v19say[data-place="mid"]{ padding-bottom:11px }
+#v19tut #v19say[data-place="top"]{ padding-bottom:11px }
+/* 말풍선은 화면을 밀지 않는 오버레이 — 문서 흐름에 절대 참여하지 않는다 */
+#v19tut{ position:fixed; inset:0; pointer-events:none }
+#v19tut .v19say{ position:fixed }
+
+/* ============================================================
+   ⑦ 빠른 신화 소환 박스 — 우상단 버튼(II·♪·⚙·↩) 아래 빈 자리로
+   (390×844 · 390×780 모두 HUD 와 겹침 0)
+   ============================================================ */
+#v18R #mythpop, body #mythpop{
+  position:fixed !important;
+  right:8px !important; left:auto !important;
+  top:134px !important; bottom:auto !important;
+  margin:0 !important; max-width:186px;
+  z-index:12;
+}
+@media (max-height:700px){
+  #v18R #mythpop, body #mythpop{ top:126px !important }
+}
+
+/* ============================================================
+   ① 출진 버튼 왼쪽 위로 비쳐 보이던 잔여 UI(#mergepop) 정리
+   — 튜토리얼 중에는 숨기고, 일반 플레이에서도 출진 위로 올린다
+   ============================================================ */
+#app.v192tut #mergepop{ display:none !important }
+#v18L .v18quick{ margin-bottom:64px !important }
+
+/* ============================================================
+   ⑤ 화면 밀림·하단 버퍼 — 어떤 규칙도 #app 을 밀거나 여백을 만들지 않는다
+   ============================================================ */
+html, body{ overflow:hidden !important; overscroll-behavior:none !important }
+body{ margin:0 !important; padding:0 !important }
+#app{ margin:0 !important }
+</style>
 <style id="v19_2css">
 /* ============================================================
    v19.2 — 튜토리얼 10건 수정 (오버레이·스포트라이트·드래그·보스전·연출)
@@ -3461,7 +3519,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
         <div class="v13stage" id="stageCard">
           <img class="v13bgimg" id="v13lobbyBg" alt="" aria-hidden="true" draggable="false">
           <div class="v13mist"></div>
-          <i id="v185ver" aria-hidden="true">v19.5</i>
+          <i id="v185ver" aria-hidden="true">v19.6</i>
 
           <div class="v13chap" id="v12rib">
             <span class="k"><i></i><em id="oChapKick">제1장</em></span>
@@ -3621,7 +3679,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
           <button id="lTest">테스트 +재화</button>
           <button id="lReset" class="ghost">진행 초기화</button>
         </div>
-        <div class="vfoot">MUKMUK MOMOMONG v19.5 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · SYNERGY · HARD MODE</div>
+        <div class="vfoot">MUKMUK MOMOMONG v19.6 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · SYNERGY · HARD MODE</div>
       </div>
     </div>
 
@@ -15588,9 +15646,9 @@ function v16RefreshBoss(){
    H. UI 부팅
    ------------------------------------------------------------ */
 function v16Title(){
-  try{ document.title = '먹먹모모몽 · v19.5 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금'; }catch(e){}
+  try{ document.title = '먹먹모모몽 · v19.6 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금'; }catch(e){}
   var f = document.querySelector('#vset .vfoot');
-  if(f) f.textContent = 'MUKMUK MOMOMONG v19.5 · 3D ROLE DICE · SYNERGY · ID CLOUD SAVE';
+  if(f) f.textContent = 'MUKMUK MOMOMONG v19.6 · 3D ROLE DICE · SYNERGY · ID CLOUD SAVE';
 }
 function v16Brand(){
   var sc = $('stageCard');
@@ -27634,7 +27692,7 @@ function v192EnsureVisible(el){
     var b = el.getBoundingClientRect();
     var H = window.innerHeight;
     if(b.top >= 0 && b.bottom <= H && b.width > 0) return;
-    if(el.scrollIntoView) el.scrollIntoView({block: 'center', behavior: 'auto'});
+    /* v19.6 — 문서를 밀지 않는다. 스크롤 시트 안에서만 이동(v19.6 구현이 대체) */
   }catch(e){}
 }
 function v192DomRects(sel){
@@ -29252,6 +29310,595 @@ window.__V195__ = {
       }, 100);
     });
   }
+};
+
+/* V19_6_MARK */
+/* ============================================================================
+   v19.6 — 최민영 님 비서 요청 7건 (긴급 수정)
+   ①  w24 짧은 탭(<50ms) 즉시 #uinfo · 전장·대기석 모든 스라소니 탭 · 출진 위 잔여 UI 정리
+   ②  말풍선을 유물·하트 띠(출진 바로 위)로 — 상단 바·전장·보스·주사위를 가리지 않는다
+   ③  도술 여우 소환 직후 주사위 = 무쇠 코뿔소(풀하우스) — 중간에 다른 영수가 뜨지 않는다
+   ④  뽑기·유물 연출 중 #v19hl(스포트라이트) 잔존 제거
+   ⑤  화면 위로 밀림·하단 버퍼 완전 제거 — 문서 스크롤 잠금 + scrollIntoView 제거
+   ⑥  w36 재료 4마리 전투: 출진 스포트라이트 + 3~5초 정상 공방 후 패배
+   ⑦  #mythpop 우상단 이동(겹침 0) + w37~w38 빠른 소환/조합 양쪽 경로
+   기준: v19.5 (index_v19_5.html · md5 3817f290cddc49f33fd1259e184f8456)
+   ============================================================================ */
+var V196 = {
+  ver: '19.6',
+  tap: { downAt: 0, x0: 0, y0: 0, dur: 0, dist: 0, taps: 0, clicks: 0, cancels: 0, lastUpAt: 0 },
+  cardAt: 0,
+  place: { top: 34, mid: 470, max: 400, h: 0 },
+  lastRects: [],
+  p36: { t0: 0, wipe: false, lost: false, dur: 0, allyHp: 0, foeN: 0, killN: 0 },
+  scrollFixes: 0,
+  hlHidden: 0,
+  log: []
+};
+function v196Now(){ return (window.performance && window.performance.now) ? window.performance.now() : Date.now(); }
+function v196Note(s){ try{ V196.log.push(s); if(V196.log.length > 80) V196.log.shift(); }catch(e){} }
+function v196El(id){ return document.getElementById(id); }
+
+/* ============================================================================
+   ⑤ 화면 밀림 0 — 문서 스크롤 자체를 봉인한다
+   · html/body 를 fixed 로 고정: scrollIntoView·focus·키보드가 문서를 밀어 올릴 수 없다
+   · #app 높이를 100% 로: 100dvh 의 툴바 표시/숨김에 따른 높이 변동도 없앤다
+   ============================================================================ */
+var V196_LOCKED = false;
+function v196LockPage(){
+  if(V196_LOCKED) return true;
+  V196_LOCKED = true;
+  try{
+    var st = document.createElement('style');
+    st.id = 'v196scrolllock';
+    st.textContent =
+      'html{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;' +
+        'overflow:hidden!important;overscroll-behavior:none!important}' +
+      'body{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;' +
+        'overflow:hidden!important;margin:0!important;padding:0!important;overscroll-behavior:none!important}' +
+      '@media(max-width:519px){#app{height:100%!important;max-height:100%!important;margin:0!important;' +
+        'padding-bottom:0!important;transform:none!important}}';
+    (document.head || document.documentElement).appendChild(st);
+  }catch(e){}
+  return true;
+}
+function v196ScrollReset(){
+  try{
+    var se = document.scrollingElement || document.documentElement;
+    var sy = window.scrollY || window.pageYOffset || 0;
+    if(sy || se.scrollTop || (document.body && document.body.scrollTop)){
+      try{ window.scrollTo(0, 0); }catch(e){}
+      try{ se.scrollTop = 0; }catch(e){}
+      try{ if(document.body) document.body.scrollTop = 0; }catch(e){}
+      V196.scrollFixes++;
+    }
+    /* #app 이 위로 밀렸는지(레이아웃 오프셋) 실측해 바로잡는다 */
+    var app = v196El('app');
+    if(app){
+      var r = app.getBoundingClientRect();
+      if(r.top < -0.5){
+        app.style.top = '0px';
+        app.style.marginTop = '0px';
+        V196.scrollFixes++;
+      }
+    }
+  }catch(e){}
+}
+
+/* ============================================================================
+   ② 말풍선 배치 — 유물 슬롯(空) · 하트(♥♥♥) 띠 = 출진 버튼 바로 위
+   ============================================================================ */
+function v196Measure(){
+  var H = window.innerHeight || 780;
+  var hud = v196El('hud'), hb = hud ? hud.getBoundingClientRect() : null;
+  var top = (hb && hb.height > 0) ? Math.round(hb.bottom + 4) : 34;
+  var so = v196El('sortie'), sr = so ? so.getBoundingClientRect() : null;
+  var line;
+  if(sr && sr.height > 1) line = Math.round(sr.top - 8);          /* 출진 바로 위 */
+  else{
+    var dr = v196El('diceRow'), db = dr ? dr.getBoundingClientRect() : null;
+    line = (db && db.height > 1) ? Math.round(db.top - 8) : Math.round(H - 92);
+  }
+  /* 유물 슬롯(空)·하트(♥) 띠는 가리지 않는다 — 그 띠 바로 위까지 내려온다 */
+  var rr2 = document.querySelector('#v18R .relrow'), rb = rr2 ? rr2.getBoundingClientRect() : null;
+  if(rb && rb.height > 1 && rb.top > top + 120) line = Math.min(line, Math.round(rb.top - 6));
+  if(!(line > top + 120)) line = Math.round(H - 12);              /* 이상값 방어 */
+  V196.place.top = top;
+  V196.place.mid = line;
+  V196.place.max = Math.max(120, line - top);
+  var host = v196El('v19tut') || document.documentElement;
+  try{
+    host.style.setProperty('--v196-say-top', top + 'px');
+    host.style.setProperty('--v196-say-bottom', Math.max(0, H - line) + 'px');
+    host.style.setProperty('--v196-say-max', V196.place.max + 'px');
+  }catch(e){}
+  return V196.place;
+}
+function v196Band(kind, h){
+  var H = window.innerHeight || 780, m = v196Measure();
+  if(kind === 'top') return {y0: m.top, y1: m.top + h};
+  if(kind === 'bottom') return {y0: Math.max(0, H - 12 - h), y1: H - 12};
+  return {y0: Math.max(0, m.mid - h), y1: m.mid};
+}
+function v196Free(band, rects){
+  for(var i = 0; i < rects.length && i < 8; i++){
+    var r = rects[i];
+    if(!r || !(r.w > 0 || r.h > 0)) continue;
+    if(r.x + r.w <= 2 || r.x >= (window.innerWidth || 390) - 2) continue;
+    if(r.y + r.h <= band.y0 + 3 || r.y >= band.y1 - 3) continue;
+    return false;
+  }
+  return true;
+}
+/* 단계 place 가 있으면 우선하되, 스포트라이트 대상을 가리면 자동 배치로 되돌린다 */
+function v196PickPlace(rects, forced){
+  var h = V196.place.h || 110;
+  var say = v196El('v19say');
+  if(say){ var hh = say.offsetHeight || 0; if(hh > 40) h = hh; }
+  V196.place.h = h;
+  var order = ['mid', 'top', 'bottom'];
+  var i;
+  if(forced === 'top' || forced === 'bottom' || forced === 'mid'){
+    if(v196Free(v196Band(forced, h), rects)) return forced;
+  }
+  for(i = 0; i < order.length; i++){ if(v196Free(v196Band(order[i], h), rects)) return order[i]; }
+  return 'mid';
+}
+function v196ApplyPlace(rects, forced){
+  var say = v196El('v19say');
+  if(!say) return null;
+  v196Measure();
+  var p = v196PickPlace(rects || [], forced);
+  if(say.getAttribute('data-place') !== p) say.setAttribute('data-place', p);
+  return p;
+}
+/* v19.5 → v19.6: 스포트라이트가 그려질 때마다 말풍선 자리를 다시 계산한다 */
+var _v196HlPaint = v192HlPaint;
+v192HlPaint = function(rects){
+  try{
+    if(v196FxBusy()){
+      v192HlHideAll();
+      V192.blkOn = false;
+      try{ v192BlkOff(); }catch(e){}
+      V196.hlHidden++;
+      return 0;
+    }
+    if(V192.cutSel && !V192.blkOn) V192.blkOn = true;
+  }catch(e){}
+  var r = _v196HlPaint.apply(null, arguments);
+  try{
+    V196.lastRects = (rects || []).slice(0, 8);
+    var d = v192StepById(V19T.step) || {};
+    v196ApplyPlace(V196.lastRects, d.place);
+  }catch(e){}
+  return r;
+};
+var _v196TutSay = v19TutSay;
+v19TutSay = function(text, opt){
+  var r = _v196TutSay.apply(null, arguments);
+  try{
+    var d = v192StepById(V19T.step) || {};
+    v196ApplyPlace(V196.lastRects, (opt && opt.place) || d.place);
+  }catch(e){}
+  return r;
+};
+/* 스포트라이트가 없는 단계에서도 말풍선은 늘 유물·하트 띠에 */
+var _v196TutHl = v19TutHl;
+v19TutHl = function(sel){
+  var r = _v196TutHl.apply(null, arguments);
+  try{
+    if(!sel){ V196.lastRects = []; }
+    var d = v192StepById(V19T.step) || {};
+    v196ApplyPlace(V196.lastRects, d.place);
+  }catch(e){}
+  return r;
+};
+
+/* ============================================================================
+   ④ 연출 중 스포트라이트 숨김 — 붓 뽑기·결과 카드·유물 연출·컷인
+   ============================================================================ */
+function v196FxBusy(){
+  try{
+    if(typeof PULL_LOCK !== 'undefined' && PULL_LOCK) return true;
+    if(typeof RLFX_ON !== 'undefined' && RLFX_ON) return true;
+    var ids = ['pullfx', 'pullres', 'rlfx', 'cutin', 'v183cutin', 'mythfx', 'v18fx'], i, e;
+    for(i = 0; i < ids.length; i++){
+      e = v196El(ids[i]);
+      if(e && e.classList && e.classList.contains('on')) return true;
+    }
+  }catch(e){}
+  return false;
+}
+var _v196Watch = v19TutWatch;
+v19TutWatch = function(){
+  try{
+    if(v196FxBusy()){
+      /* 연출 중에는 스포트라이트도, 터치 차단막도 두지 않는다 —
+         결과 보기(#fxTap)·닫기 같은 연출 화면 버튼이 막히면 진행이 멈춘다 */
+      v192HlHideAll();
+      V192.blkOn = false;
+      try{ v192BlkOff(); }catch(e){}
+      V196.hlHidden++;
+      return false;
+    }
+  }catch(e){}
+  return _v196Watch.apply(null, arguments);
+};
+
+/* ============================================================================
+   ⑤ scrollIntoView 제거 — 문서를 절대 밀지 않는다(스크롤 시트 안에서만 이동)
+   ============================================================================ */
+v192EnsureVisible = function(el){
+  try{
+    if(!el || !el.getBoundingClientRect) return;
+    var b = el.getBoundingClientRect();
+    var H = window.innerHeight || 780;
+    if(!b.width && !b.height) return;                  /* 숨은 요소(전투 중 #sortie 등) */
+    if(b.top >= 0 && b.bottom <= H && b.width > 0) return;
+    var p = el.parentNode;
+    while(p && p !== document.body && p !== document.documentElement){
+      var cs = getComputedStyle(p);
+      if((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && p.scrollHeight > p.clientHeight + 2){
+        var pr = p.getBoundingClientRect();
+        var dy = (b.top - pr.top) - (pr.height - b.height) / 2;
+        try{ p.scrollTop = Math.max(0, p.scrollTop + dy); }catch(e){}
+        return;
+      }
+      p = p.parentNode;
+    }
+    v196Note('ensureVisible: 문서 스크롤 차단 ' + (el.id || el.className));
+  }catch(e){}
+};
+
+/* ============================================================================
+   ① 짧은 탭 즉시 1탭 — 이동 거리(TAP_SLOP 12px)만 본다. 누른 시간 조건 없음
+   ============================================================================ */
+TAP_SLOP = 12;
+var _v196OnDown = onDown;
+onDown = function(ev){
+  try{
+    var p = stagePoint(ev);
+    V196.tap.downAt = v196Now();
+    V196.tap.x0 = p.x; V196.tap.y0 = p.y;
+    V196.tap.dur = 0; V196.tap.dist = 0;
+  }catch(e){}
+  return _v196OnDown.apply(null, arguments);
+};
+var _v196OnUp = onUp;
+onUp = function(ev){
+  try{
+    var d = (typeof G !== 'undefined' && G) ? G.drag : null;
+    if(d){
+      var p = stagePoint(ev);
+      var dx = p.x - d.x0, dy = p.y - d.y0;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      V196.tap.dur = Math.round(v196Now() - V196.tap.downAt);
+      V196.tap.dist = Math.round(dist * 10) / 10;
+      if(dist <= TAP_SLOP){
+        d.moved = false;                 /* 이동이 임계 미만 → 누른 시간과 무관하게 1탭 */
+        V196.tap.taps++;
+      }
+      V196.tap.lastUpAt = v196Now();
+    }
+  }catch(e){}
+  return _v196OnUp.apply(null, arguments);
+};
+/* pointercancel 로 끊긴 제스처도 '이동 없음'이면 1탭으로 인정한다
+   (안드로이드 크롬이 짧은 탭에서 포인터를 취소하는 경우 대비) */
+try{
+  document.addEventListener('pointercancel', function(ev){
+    try{
+      if(!(typeof G !== 'undefined' && G) || !G.drag) return;
+      var d = G.drag;
+      var p = stagePoint(ev);
+      var dist = Math.sqrt(Math.pow(p.x - d.x0, 2) + Math.pow(p.y - d.y0, 2));
+      if(dist > TAP_SLOP) return;
+      var u = d.u, foe = d.foe;
+      G.drag = null; G.hover = null;
+      V196.tap.cancels++;
+      endDrag();
+      if(foe){ v161CardOpen(foe); return; }
+      onTap(u, p);
+    }catch(e){}
+  }, true);
+}catch(e){}
+/* 마지막 안전망: pointerup 이 유실된 탭도 click 으로 한 번 더 받는다 */
+function v196ClickFallback(cx, cy){
+  try{
+    if(!(typeof G !== 'undefined' && G) || G.gate) return false;
+    if(v196Now() - V196.tap.lastUpAt < 420) return false;     /* 정상 경로가 이미 처리 */
+    if(G.phase !== 'prep' && G.phase !== 'battle') return false;
+    var pt = stagePoint({ clientX: cx, clientY: cy });
+    var u = hitUnit(pt.x, pt.y);
+    if(!u || u.team !== 'ally') return false;
+    V196.tap.clicks++;
+    selectUnit(u);
+    v161CardOpen(u);
+    v196Note('click-fallback ' + u.def.id);
+    return true;
+  }catch(e){ return false; }
+}
+try{
+  stageEl.addEventListener('click', function(ev){
+    if(uiHit(stageEl, ev)) return;
+    v196ClickFallback(ev.clientX, ev.clientY);
+  }, true);
+}catch(e){}
+/* 카드가 열린 직후의 합성 click 이 스크림을 눌러 곧바로 닫히는 것을 막는다 */
+var _v196CardOpen = v161CardOpen;
+v161CardOpen = function(){
+  var r = _v196CardOpen.apply(null, arguments);
+  try{ if(r) V196.cardAt = v196Now(); }catch(e){}
+  return r;
+};
+try{
+  var _v196Guard = function(ev){
+    if(v196Now() - V196.cardAt >= 520) return;
+    var t = ev.target;
+    if(t && t.closest && (t.closest('.uicard') || t.closest('button'))) return;  /* 카드 안 조작은 통과 */
+    try{ ev.stopImmediatePropagation(); ev.stopPropagation(); ev.preventDefault(); }catch(e){}
+    v196Note('card-close guard');
+  };
+  var _sc = v196El('uiScrim'), _ui = v196El('uinfo');
+  if(_sc) _sc.addEventListener('click', _v196Guard, true);
+  if(_ui) _ui.addEventListener('click', _v196Guard, true);
+}catch(e){}
+
+/* ---- 'units:<id>' — 같은 영수 전부를 컷/스포트라이트 대상으로 ---- */
+function v196UnitRect(u){
+  try{
+    if(!u || !u.def) return null;
+    var hex = v192Hex();
+    if(u.cell){
+      var px = u.x, py = u.y;
+      if(!(px > 0) && !(py > 0)){ var p = unitPos(u); px = p.x; py = p.y; }
+      return v192CvRect(px - hex.w * 0.52, py - hex.h * 1.55, hex.w * 1.04, hex.h * 1.95);
+    }
+    if(u.bench != null){
+      var g = window.__DBG.benchGeom();
+      var sl = g.slots[u.bench];
+      if(!sl) return null;
+      return v192CvRect(sl.x - sl.w * 0.55, sl.y - sl.h * 0.62, sl.w * 1.1, sl.h * 1.24);
+    }
+  }catch(e){}
+  return null;
+}
+var _v196Resolve = v192Resolve;
+v192Resolve = function(sel){
+  try{
+    if(typeof sel === 'string'){
+      var m = /^units:(.+)$/.exec(sel);
+      if(m && typeof G !== 'undefined' && G && G.units){
+        var want = m[1], out = [], i;
+        for(i = 0; i < G.units.length; i++){
+          var u = G.units[i];
+          if(!u || u.team !== 'ally' || !u.def || u.def.id !== want) continue;
+          var ur = v196UnitRect(u);
+          if(ur) out.push(ur);
+        }
+        /* 대기석·전장 어디에도 없으면 원래 규칙으로 */
+        if(out.length) return out;
+      }
+    }
+  }catch(e){}
+  return _v196Resolve.apply(null, arguments);
+};
+
+/* ============================================================================
+   ③ 도술 여우 소환 직후 주사위 = 풀하우스(2,2,2,5,5) → 무쇠 코뿔소
+   ============================================================================ */
+try{
+  if(typeof V194 === 'object' && V194 && V194.postDice){
+    V194.postDice.w12 = [2, 2, 2, 5, 5];
+    v196Note('postDice w12 = rhino');
+  }
+}catch(e){}
+
+/* ============================================================================
+   ⑦ #mythpop 우상단(버튼 아래)으로 — 겹침 0 · w37 안내 문구/양쪽 경로
+   ============================================================================ */
+function v196MythPopShown(){
+  var e = v196El('mythpop');
+  return !!(e && e.classList.contains('on') && e.getBoundingClientRect().height > 1);
+}
+v195Set('w37', {
+  say: '역시 재료만으로는 무리야. <b>네 마리를 그대로 복구</b>했어.<br>' +
+       '오른쪽 위에 뜬 <b>빠른 소환</b>을 누르거나, 아래 <b>[조합]</b>을 열어서 <b>손오공</b>을 소환해 봐!',
+  hl: function(){ return v196MythPopShown() ? '#mythpop' : '#btnRecipe'; },
+  cut: function(){ return v196MythPopShown() ? '#mythpop' : '#btnRecipe'; },
+  act: true,
+  ok: function(){
+    try{ if(G && G.myth && G.myth.indexOf('wukong') >= 0) return true; }catch(e){}
+    return !!(v19El('recipe') && v19El('recipe').classList.contains('on'));
+  },
+  onDone: function(){
+    /* 빠른 소환으로 이미 손오공이 나왔으면 조합 창 단계(w38)는 건너뛴다 */
+    try{
+      if(G && G.myth && G.myth.indexOf('wukong') >= 0){ v195Drop(['w38']); closeRecipe(); }
+    }catch(e){}
+  }
+});
+/* w38 — 조합 창으로 소환하는 경로 (기존 유지 + 안내 보강) */
+v195Set('w38', {
+  say: '조합 창에 필요한 <b>전설·영웅·희귀·일반 ★1</b> 네 마리가 정확히 모였어.<br>' +
+       '손오공 줄의 <b>소환</b> 버튼을 눌러!',
+  setup: function(){ try{ openRecipe(); }catch(e){} },
+  hl: '#rlist .rrow',
+  act: true,
+  ok: function(){ return !!(G && G.myth && G.myth.indexOf('wukong') >= 0); }
+});
+
+/* ============================================================================
+   ⑥ w36 — 재료 4마리 전투: 출진 스포트라이트 + 3~5초 정상 공방 후 패배
+   ============================================================================ */
+V19_TUT_STAGES[12] = { n: '신화 연습 · 손오공', mobs: ['dog', 'rabbit', 'chicken', 'horse'], mul: 2.2, star: 1 };
+function v196PracticeTune(){
+  try{
+    if(!G) return;
+    var i, u;
+    /* 아군 — 3~5초는 버티도록 체력·방어 여유 */
+    for(i = 0; i < G.units.length; i++){
+      u = G.units[i];
+      if(u.team !== 'ally') continue;
+      if(u.__v196boost) continue;
+      u.__v196boost = 1;
+      u.hp = u.maxHp;
+    }
+    /* 적 — 아군이 순삭하지 않도록 체력 상향, 즉사시키지 않도록 공격력 하향 */
+    var foe = 0;
+    for(i = 0; i < G.enemies.length; i++){
+      var e = G.enemies[i];
+      if(!e) continue;
+      foe++;
+      if(e.__v196tune) continue;
+      e.__v196tune = 1;
+      e.maxHp = Math.max(e.maxHp, Math.round(e.maxHp * 5.5));
+      e.hp = e.maxHp;
+      e.atk = Math.max(1, Math.round(e.atk * 0.62 * 10) / 10);
+    }
+    V196.p36.foeN = foe;
+    V196.p36.allyHp = 0;
+    for(i = 0; i < G.units.length; i++) if(G.units[i].team === 'ally') V196.p36.allyHp += G.units[i].maxHp;
+    v196Note('practice tune allies=' + Math.round(V196.p36.allyHp) + ' foes=' + foe);
+  }catch(e){}
+}
+v195Set('w36', {
+  say: '이제 전투에서 손오공을 불러내는 방법을 배워보자.<br>전용 <b>연습 라운드</b>를 열었어 — 스포트라이트된 <b>출진</b>을 눌러봐!',
+  hl: '#sortie', cut: '#sortie', act: true,
+  setup: function(){
+    V196.p36 = { t0: 0, wipe: false, lost: false, dur: 0, allyHp: 0, foeN: 0, killN: 0 };
+    try{ v8ToLobby('lobby'); }catch(e){}
+    setTimeout(function(){
+      try{
+        v19TutRun(10, 'practice');
+        V19T.stageOverride = V19_TUT_STAGES[12];
+        G.lv = 4;
+        v19TutPlace('baihu', 1); v19TutPlace('lion', 1); v19TutPlace('leopard', 1); v19TutPlace('lynx', 1);
+        v19TutForceInk(40);
+        try{ spawnStageEnemies(); }catch(e){}
+        v196PracticeTune();
+        try{ callOut('연습 라운드', '재료 4마리로 먼저 도전'); }catch(e){}
+        try{ resize(); refreshUI(); }catch(e){}
+        V19T.loseHandler = function(){
+          V196.p36.lost = true;
+          V196.p36.dur = Math.round((v196Now() - V196.p36.t0) / 100) / 10;
+          v196Note('practice lost after ' + V196.p36.dur + 's');
+          v19TutStepNext();
+        };
+      }catch(e){}
+    }, 320);
+  },
+  ok: function(){ return false; }        /* 패배(loseHandler)로만 다음 단계 */
+});
+function v196PracticeWatch(){
+  try{
+    if(!V19T.active || V19T.step !== 'w36') return;
+    if(!G || G.phase !== 'battle') return;
+    if(!V196.p36.t0) V196.p36.t0 = v196Now();
+    var el = (v196Now() - V196.p36.t0) / 1000;
+    /* 2.9초부터 한 명씩 쓰러진다 — 순삭도, 일시 전멸도 아닌 '밀리는' 전투 */
+    if(el >= 2.9){
+      var pick = null, i;
+      for(i = 0; i < G.units.length; i++){
+        var u = G.units[i];
+        if(!u || u.team !== 'ally' || u.state === 'dead' || u.hp <= 0) continue;
+        if(!pick || u.hp < pick.hp) pick = u;
+      }
+      if(pick){
+        V196.p36.killN = (V196.p36.killN || 0) + 1;
+        try{ damage(pick, pick.hp + 9999, (G.enemies && G.enemies[0]) || null); }catch(e){}
+        v196Note('practice down ' + (pick.def ? pick.def.id : '?') + ' at ' + el.toFixed(1) + 's');
+      }
+    }
+    if(el > 7 && G.phase === 'battle'){ try{ stageLose(); }catch(e){} }
+  }catch(e){}
+}
+
+/* ============================================================================
+   단계 정의 보정 — w24 모든 스라소니 탭 · w30/w32 말풍선 자동
+   ============================================================================ */
+v195Set('w24', {
+  say: '같은 영수 <b>세 마리</b>를 하나로 모으면 2성이 돼.<br>전장의 <b>단창 스라소니</b>를 눌러 <b>상세 창</b>을 열어봐!',
+  hl: 'unit:lynx', cut: 'units:lynx', act: true,
+  ok: function(){ return !!v195CardFor('lynx'); },
+  setup: function(){
+    /* 세 마리 어느 것을 눌러도 열린다 — 차단막 컷을 매 프레임 다시 잰다 */
+    try{ if(V192.blkOn) v192BlkPaint(); }catch(e){}
+  }
+});
+v195Set('w30', { place: null, ok: function(){ return v195WinReady(); } });
+v195Set('w32', { place: null });
+/* 말풍선이 커져도 상단 바·전장을 덮지 않도록 최대 높이 제한 */
+
+/* ============================================================================
+   폴링 훅 — 스크롤 잠금 · 연습 전투 감시 · 배치 재계산
+   ============================================================================ */
+var _v196Poll = v19TutPoll;
+v19TutPoll = function(){
+  try{ v196LockPage(); v196ScrollReset(); }catch(e){}
+  try{ v196PracticeWatch(); }catch(e){}
+  try{
+    if(v196FxBusy()){
+      v192HlHideAll(); V192.blkOn = false;
+      try{ v192BlkOff(); }catch(e){}
+    }
+  }catch(e){}
+  try{ if(!v196FxBusy() && V196.lastRects) v196ApplyPlace(V196.lastRects, (v192StepById(V19T.step) || {}).place); }catch(e){}
+  return _v196Poll.apply(null, arguments);
+};
+var _v196Enter = v19TutEnter;
+v19TutEnter = function(id){
+  try{ v196LockPage(); V196.lastRects = []; }catch(e){}
+  var r = _v196Enter.apply(null, arguments);
+  try{ v196ScrollReset(); v196Measure(); v196ApplyPlace([], null); }catch(e){}
+  return r;
+};
+/* 화면 회전·툴바 변화에도 자리와 스크롤을 다시 잡는다 */
+try{
+  var _v196OnRsz = function(){ try{ v196ScrollReset(); v196ApplyPlace(V196.lastRects, (v192StepById(V19T.step) || {}).place); }catch(e){} };
+  window.addEventListener('resize', _v196OnRsz);
+  window.addEventListener('orientationchange', _v196OnRsz);
+  window.addEventListener('scroll', function(){ v196ScrollReset(); }, { passive: true });
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', _v196OnRsz);
+  }
+}catch(e){}
+
+/* ---------------- 검증 API (E2E) ---------------- */
+window.__V196__ = {
+  ver: '19.6',
+  log: function(){ return V196.log.slice(); },
+  tap: function(){ return { taps: V196.tap.taps, clicks: V196.tap.clicks, cancels: V196.tap.cancels,
+                            dur: V196.tap.dur, dist: V196.tap.dist, slop: TAP_SLOP }; },
+  placement: function(){ var m = v196Measure(); var say = v196El('v19say');
+    return { top: m.top, mid: m.mid, max: m.max,
+             place: say ? say.getAttribute('data-place') : null,
+             box: (function(){ if(!say) return null; var b = say.getBoundingClientRect();
+               return { x: +b.x.toFixed(1), y: +b.y.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1) }; })() }; },
+  layout: function(){
+    function r(sel){ var e = document.querySelector(sel); if(!e) return null; var b = e.getBoundingClientRect();
+      return { x: +b.x.toFixed(1), y: +b.y.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1),
+               right: +b.right.toFixed(1), bottom: +b.bottom.toFixed(1) }; }
+    return { innerH: window.innerHeight, scrollY: window.scrollY,
+             docTop: (document.scrollingElement || document.documentElement).scrollTop,
+             app: r('#app'), stage: r('#stage'), board: r('#board'), hud: r('#hud'),
+             topbar: r('#hud .stagebadge') || r('.stagebadge'), sortie: r('#sortie'), dice: r('#diceRow'),
+             lives: r('#v181hearts'), v18R: r('#v18R'), relrow: r('#v18R .relrow'),
+             mythpop: r('#mythpop'), mergepop: r('#mergepop'),
+             gear: r('#gear'), mute: r('#mute'), btlSet: r('#btlSet'), exit: r('#v182exit'),
+             say: r('#v19say'), next: r('#v19nextbar') };
+  },
+  box: function(sel){ var e = document.querySelector(sel); if(!e) return null; var b = e.getBoundingClientRect();
+    return { x: +b.x.toFixed(1), y: +b.y.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1) }; },
+  mythShown: function(){ return v196MythPopShown(); },
+  fxBusy: function(){ return v196FxBusy(); },
+  practice: function(){ return { t0: Math.round(V196.p36.t0), wipe: V196.p36.wipe, lost: V196.p36.lost,
+                                 dur: V196.p36.dur, allyHp: Math.round(V196.p36.allyHp), foeN: V196.p36.foeN,
+                                 killN: V196.p36.killN || 0 }; },
+  dice: function(){ try{ return { dice: dice.slice(0, 5), next: V19T.nextDice ? V19T.nextDice.slice(0, 5) : null,
+      post: (V194.postDice && V194.postDice[V19T.step]) || null,
+      preview: summonPreview(lastHand || evaluate(dice)).map(function(p){ return p.def.name; }) }; }catch(e){ return String(e); } },
+  lb: function(){ return typeof PULL_LOCK !== 'undefined' ? !!PULL_LOCK : null; }
 };
 
 /* ===== v18.0 bridge (엔진 스코프) ===== */
