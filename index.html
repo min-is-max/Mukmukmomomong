@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#EDE4D1">
-<title>먹먹모모몽 · v19.2 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
+<title>먹먹모모몽 · v19.3 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
 <style>
 :root{
   --ink:#1b140d; --ink2:#120d08; --paper:#efe6d3; --paper2:#c9bda6;
@@ -2775,7 +2775,8 @@ body{font-family:var(--kr);color:var(--ink);user-select:none;-webkit-user-select
   50%{box-shadow:0 0 0 5px rgba(255,244,214,.75),0 0 24px 7px rgba(198,152,58,.5)}}
 
 /* §5 드래그 후 '출전' 자리를 덮던 잔존 인라인 바 제거 + 출전 버튼 상시 유지 */
-#unitbar{display:none!important}
+/* v19.3 — 유닛 탭에서 상태·3합성 바를 다시 연다. 출전 버튼과 겹치던 9px를 띄운다 */
+#unitbar{bottom:16px}
 #app.selOn #sortie{opacity:1!important;pointer-events:auto!important;transform:none!important}
 
 /* §3 튜토리얼 중 족보표 버튼이 다른 막에 가려지지 않게 */
@@ -3466,7 +3467,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
         <div class="v13stage" id="stageCard">
           <img class="v13bgimg" id="v13lobbyBg" alt="" aria-hidden="true" draggable="false">
           <div class="v13mist"></div>
-          <i id="v185ver" aria-hidden="true">v19.2</i>
+          <i id="v185ver" aria-hidden="true">v19.3</i>
 
           <div class="v13chap" id="v12rib">
             <span class="k"><i></i><em id="oChapKick">제1장</em></span>
@@ -3626,7 +3627,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
           <button id="lTest">테스트 +재화</button>
           <button id="lReset" class="ghost">진행 초기화</button>
         </div>
-        <div class="vfoot">MUKMUK MOMOMONG v19.2 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · SYNERGY · HARD MODE</div>
+        <div class="vfoot">MUKMUK MOMOMONG v19.3 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · SYNERGY · HARD MODE</div>
       </div>
     </div>
 
@@ -9609,6 +9610,8 @@ function selectUnit(u){
     mb.disabled = !ok;
     mb.textContent = (+u.def.t === 6) ? '신화 3합성 불가' : (u.star >= STAR_MAX ? '★★★ 최고' : (ok ? '3합성 ★' + (u.star+1) : '3합성 부족'));
   }
+  /* v19.3 — 드래그로 이동·배치한 제스처에서는 바를 열지 않는다(탭에서만) */
+  if(typeof V193 !== 'undefined' && V193.noBar){ bar.classList.remove('on'); return; }
   bar.classList.add('on');
 }
 function unitBarRefresh(){ if(G && G.sel) selectUnit(G.sel); }
@@ -9746,6 +9749,7 @@ function endDrag(){
 function onDown(ev){
   if(!G || G.gate) return;
   endDrag();                                       // v10.2 — 누르는 순간 이전 드래그 잔재를 먼저 지운다
+  if(typeof V193 !== 'undefined'){ V193.noBar = false; V193.barOnAt = (v193BarOn() ? 1 : 0); }   // v19.3 — 새 제스처는 탭부터
   var pt = stagePoint(ev);
   var hint = $('hint'); if(hint) hint.classList.add('off');
   closeKit();
@@ -9766,6 +9770,7 @@ function onMove(ev){
   if(!d.u) return;                                  // 빈 곳에서 시작한 누름 → 드래그 아님
   if(!d.moved && Math.hypot(pt.x - d.x0, pt.y - d.y0) > TAP_SLOP){
     d.moved = true;
+    if(typeof V193 !== 'undefined'){ V193.noBar = true; V193.drags++; }   // v19.3 — 이 제스처는 드래그
     dragGhostShow(d.u);
   }
   if(d.moved){
@@ -9817,8 +9822,12 @@ function onTap(u, pt){
         return;
       }
     }
-    /* v16.1 — 하단 요약 대신 화면 중앙 정보 카드(스탯 + 패시브·액티브)를 연다 */
-    v161CardOpen(u); return;
+    /* v19.3 — 일반 탭은 하단 상태·3합성 바(#unitbar)를 연다.
+       바가 이미 이 유닛으로 열려 있으면 한 번 더 탭한 것으로 보고 상세 정보 카드를 연다. */
+    var _ub = document.getElementById('unitbar');
+    if(typeof V193 !== 'undefined') V193.taps++;
+    if(_ub && _ub.classList.contains('on') && G.sel === u){ v161CardOpen(u); return; }
+    selectUnit(u); return;
   }
   var sel = G.sel;
   if(sel && G.phase === 'prep'){
@@ -15616,9 +15625,9 @@ function v16RefreshBoss(){
    H. UI 부팅
    ------------------------------------------------------------ */
 function v16Title(){
-  try{ document.title = '먹먹모모몽 · v19.2 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금'; }catch(e){}
+  try{ document.title = '먹먹모모몽 · v19.3 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금'; }catch(e){}
   var f = document.querySelector('#vset .vfoot');
-  if(f) f.textContent = 'MUKMUK MOMOMONG v19.2 · 3D ROLE DICE · SYNERGY · ID CLOUD SAVE';
+  if(f) f.textContent = 'MUKMUK MOMOMONG v19.3 · 3D ROLE DICE · SYNERGY · ID CLOUD SAVE';
 }
 function v16Brand(){
   var sc = $('stageCard');
@@ -26062,8 +26071,7 @@ function v19TutMount(){
     + '<div class="v19say" id="v19say" role="dialog" aria-live="polite">'
     + '<div class="por"><img id="v19por" alt="무늘이"><b>無</b></div>'
     + '<div class="tx"><b class="nm">무늘이</b><p id="v19sayTx">—</p>'
-    + '<div class="btns"><button id="v19sayNext" type="button">다음</button>'
-    + '<button id="v19saySkip" type="button" class="ghost">튜토리얼 건너뛰기</button></div></div>'
+    + '<div class="btns"><button id="v19sayNext" type="button">다음</button></div></div>'
     + '<i class="v19ink"></i></div>');
   el.id = 'v19tut';
   el.style.display = 'none';
@@ -26074,11 +26082,7 @@ function v19TutMount(){
     if(por && src){ por.src = src; por.style.display = 'block'; }
   }catch(e){}
   v19El('v19sayNext').addEventListener('click', function(){ v19TutNext(); });
-  v19El('v19saySkip').addEventListener('click', function(){
-    if(window.confirm && !window.confirm('튜토리얼을 건너뛸까? 다시 보기는 환경설정에서 할 수 있다.')) return;
-    v19TutDone();
-    try{ v8ToLobby('lobby'); }catch(e){}
-  });
+  /* v19.3 — 튜토리얼 건너뛰기 버튼·확인창 제거. 처음부터 끝까지 안내를 따라 진행한다. */
   el.classList.add('on');
   return el;
 }
@@ -26101,8 +26105,6 @@ function v19TutSay(text, opt){
     btn.style.display = opt.btn === false ? 'none' : '';
     btn.textContent = opt.btn || '다음';
   }
-  var skip = v19El('v19saySkip');
-  if(skip) skip.style.display = opt.skip === false ? 'none' : '';
   var say = v19El('v19say');
   if(say && opt.place) say.setAttribute('data-place', opt.place);
   if(say && !opt.place) say.removeAttribute('data-place');
@@ -26337,7 +26339,7 @@ function v19TutEnter(id){
   if(def.setup){ try{ def.setup(); }catch(e){} }
   var say = def.say || '';
   if(typeof say === 'function') say = say();
-  var opt = {btn: def.btn === false ? false : (def.btn || '다음'), skip: def.skip !== false, place: def.place};
+  var opt = {btn: def.btn === false ? false : (def.btn || '다음'), place: def.place};
   if(def.btn === false){ opt.btn = false; }
   /* 행동 단계는 '다음' 없이 실제 조작으로만 넘어간다 */
   if(def.act && def.ok){ opt.btn = false; }
@@ -26427,7 +26429,7 @@ v19TutStep({id:'w9', say:'조합별로 어떤 영수가 나오는지 확인했�
   ok:function(){ return !(v19El('codex') && v19El('codex').classList.contains('on')); },
   onDone:function(){}});
 /* ---------- 1-2 ---------- */
-v19TutStep({id:'w10', say:'이제 두 번째 문이야. 먹물을 <b>총 45</b>로 맞춰줬어 (추가 지급이 아니라 45로 정리).<br>지금 소환하면 마법사 <b>부적 너구리</b>가 나와.', act:true,
+v19TutStep({id:'w10', say:'이제 두 번째 문이야. 먹물은 <b>총 45</b>로 맞춰뒀어.<br>지금 소환하면 마법사 <b>부적 너구리</b>가 나와.', act:true,
   setup:function(){
     v19TutRun(2, 'tutorial');
     v19TutStage(V19_TUT_STAGES[2]);
@@ -26499,7 +26501,7 @@ v19TutStep({id:'w24', say:'같은 영수 <b>세 마리</b>를 하나로 모으�
 v19TutStep({id:'w25', say:'이게 <b>성급 합성</b>이야. 먹물을 쓰는 <b>먹물 강화</b>와는 다른 기능이지.<br>합성하면 먹물 강화는 <b>초기화</b>돼 — 그래서 강화는 합성 뒤에 하는 게 좋아.', btn:'다음', onNext:function(){ v19TutStepNext(); }});
 v19TutStep({id:'w26', say:'이제 실제로 <b>강화</b>를 한 번 해보자. [강화]를 눌러 스라소니를 강화해봐!', hl:'#btnUpgrade', act:true,
   ok:function(){ if(!G) return false; for(var i = 0; i < G.units.length; i++){ var u = G.units[i]; if(u.team === 'ally' && (u.lvl || 1) > 1) return true; } return false; }});
-v19TutStep({id:'w27', say:'수치가 올랐고, 발밑에 <b>금테와 단계 표시</b>가 생겼어. 성급(별)과 강화 단계는 다른 표시야.', btn:'다음', onNext:function(){ v19TutStepNext(); }});
+v19TutStep({id:'w27', say:'수치가 올랐고, 발밑에 <b>금테와 단계 표시</b>가 생겼어. <b>성급 별</b>과 <b>강화 단계</b>는 다른 표시야.', btn:'다음', onNext:function(){ v19TutStepNext(); }});
 v19TutStep({id:'w28', say:'자, 이제 출진해서 확인해보자!', hl:'#sortie', act:true,
   ok:function(){ return G && G.phase === 'battle'; }});
 v19TutStep({id:'w29', say:'강화한 스라소니가 더 강해진 게 보이지?', act:true,
@@ -26546,7 +26548,7 @@ v19TutStep({id:'w34', say:'로비로 돌아왔어. 이제 <b>첫 신화 10연뽑
   },
   hl:'#sPull10',
   ok:function(){ try{ return !!(P && (P.unlocked.wukong || (P.pendingPull && P.pendingPull.results && P.pendingPull.results.some(function(r){ return r.id === 'wukong'; })))); }catch(e){ return false; } }});
-v19TutStep({id:'w35', say:'첫 신화 영수, <b>손오공</b>이야! 축하해!<br>영구 영수(로비에서 뽑은 손오공)와 전투 중 <b>합성 소환</b>은 다른 시스템이야 — 둘 다 쓸 수 있어.', btn:'좋아', onNext:function(){
+v19TutStep({id:'w35', say:'첫 신화 영수, <b>손오공</b>이야! 축하해!<br>로비에서 뽑은 <b>영구 영수</b>와 전투 중 <b>합성 소환</b>은 다른 시스템이야 — 둘 다 쓸 수 있어.', btn:'좋아', onNext:function(){
     try{ v8HidePull(); }catch(e){}
     v19TutStepNext();
   }});
@@ -26588,7 +26590,7 @@ v19TutStep({id:'w38', say:'손오공 조합에 필요한 <b>전설·영웅·희�
   setup:function(){ try{ openRecipe(); }catch(e){} },
   hl:'#rlist .rrow',
   ok:function(){ return !!(G && G.myth && G.myth.indexOf('wukong') >= 0); }});
-v19TutStep({id:'w39', say:'<b>손오공 강림!</b> 재료 네 마리는 정확히 사라지고 한 마리만 남았어.<br>이번엔 다를 거야 — 출진!', hl:'#sortie', act:true,
+v19TutStep({id:'w39', say:'<b>손오공 강림!</b> 재료 네 마리가 사라지고 <b>손오공 한 마리</b>만 남았어.<br>이번엔 다를 거야 — 출진!', hl:'#sortie', act:true,
   setup:function(){ try{ closeRecipe(); }catch(e){} V19T.winHandler = function(){ v19TutStepNext(); }; },
   ok:function(){ return G && G.phase === 'battle'; }});
 v19TutStep({id:'w40', say:'압도적이지? 이게 신화 합성의 힘이야.', act:true,
@@ -26607,7 +26609,7 @@ v19TutStep({id:'w42', say:'획득한 유물의 효과를 수치로 확인했지?
   setup:function(){ try{ v8Tab('relic'); }catch(e){} },
   hl:'[data-requip]',
   ok:function(){ try{ var r = window.__V18__.relicState(); var s = r.slots || []; return !!(s[0] || s[1]); }catch(e){ return false; } }});
-v19TutStep({id:'w43', say:'완벽해! 전체 튜토리얼 완료야.<br>이제 자유롭게 플레이해. 다시 보고 싶으면 <b>환경설정 → 튜토리얼 다시 보기</b>를 누르면 돼(보상은 지급되지 않아).',
+v19TutStep({id:'w43', say:'완벽해! 전체 튜토리얼 완료야.<br>이제 자유롭게 플레이해. 다시 보고 싶으면 <b>환경설정 → 튜토리얼 다시 보기</b>를 누르면 돼. 보상은 지급되지 않아.',
   btn:'완료',
   setup:function(){
     try{ closeRecipe(); }catch(e){}
@@ -28245,7 +28247,7 @@ v192Set('w3', { say: '이런 주사위 조합을 <b>족보</b>라고 해. 족보
 /* ---------------- §9 전투 관전 스텝에도 진행 버튼 ---------------- */
 v192Set('w7', {
   act: false, btn: '다음', hl: null,
-  say: '스라소니가 적을 쓰러뜨리면 먹물을 얻어!<br>전투가 끝나면 다음으로 넘어가. (바로 넘어가려면 <b>다음</b>)',
+  say: '스라소니가 적을 쓰러뜨리면 먹물을 얻어!<br>전투가 끝나면 다음으로 넘어가. 바로 넘어가려면 <b>다음</b>을 눌러',
   btnFn: function(){ v192QuietEnd(); v19TutStepNext(); }
 });
 
@@ -28286,7 +28288,7 @@ v192Set('w14', {
     V19T.loseHandler = function(){ v192QuietEnd(); v19TutStepNext(); };
   },
   ok: function(){ return !!(G && G.gate > 0); },
-  say: '좋아, 세 명이 힘을 합쳐 이겼어!<br>전투가 끝나면 다음으로 넘어가. (바로 넘어가려면 <b>다음</b>)',
+  say: '좋아, 세 명이 힘을 합쳐 이겼어!<br>전투가 끝나면 다음으로 넘어가. 바로 넘어가려면 <b>다음</b>을 눌러',
   btnFn: function(){ v192QuietEnd(); v19TutStepNext(); }
 });
 
@@ -28328,20 +28330,20 @@ v192Set('w22', {
     V19T.loseHandler = function(){ v192QuietEnd(); v19TutStepNext(); };
   },
   ok: function(){ return !!(G && G.gate > 0); },
-  say: '네 명의 힘이야. 다음 문으로 가자!<br>전투가 끝나면 다음으로 넘어가. (바로 넘어가려면 <b>다음</b>)',
+  say: '네 명의 힘이야. 다음 문으로 가자!<br>전투가 끝나면 다음으로 넘어가. 바로 넘어가려면 <b>다음</b>을 눌러',
   btnFn: function(){ v192QuietEnd(); v19TutStepNext(); }
 });
 
 /* ---------------- §6 3합성 — 유닛 → 팝업의 3합성 버튼 ---------------- */
 v192Set('w24', {
-  say: '같은 영수 <b>세 마리</b>를 하나로 모으면 2성이 돼.<br>먼저 전장의 <b>단창 스라소니</b>를 눌러봐.',
+  say: '같은 영수 <b>세 마리</b>를 하나로 모으면 2성이 돼.<br>먼저 전장의 <b>단창 스라소니</b>를 눌러 아래 <b>상태 바</b>를 열어봐.',
   hl: 'unit:lynx', cut: 'unit:lynx',
-  ok: function(){ var el = v192El('uinfo'); return !!(el && el.classList.contains('on')); }
+  ok: function(){ var el = v192El('unitbar'); return !!(el && el.classList.contains('on') && getComputedStyle(el).display !== 'none'); }
 });
 v192InsertAfter('w24', {
   id: 'w24b',
-  say: '열린 카드에서 <b>3합성</b>을 눌러봐!',
-  hl: '#uiMerge', cut: '#uiMerge', act: true,
+  say: '아래에 열린 <b>상태 바</b>에서 <b>3합성</b>을 눌러봐!',
+  hl: '#ubMerge', cut: '#ubMerge', act: true,
   ok: function(){ return !!v19TutAnyStar('lynx', 2); },
   onDone: function(){ try{ v161CardClose(); }catch(e){} }
 });
@@ -28373,7 +28375,7 @@ v192InsertAfter('w26a', {
   ok: function(){ var el = v192El('upgrade'); return !(el && el.classList.contains('on')); }
 });
 v192Set('w27', {
-  say: '수치가 올랐고, 발밑에 <b>금테와 단계 표시</b>가 생겼어. 성급(별)과 강화 단계는 다른 표시야.'
+  say: '수치가 올랐고, 발밑에 <b>금테와 단계 표시</b>가 생겼어. <b>성급 별</b>과 <b>강화 단계</b>는 다른 표시야.'
 });
 
 v192Set('w29', {
@@ -28383,7 +28385,7 @@ v192Set('w29', {
     V19T.loseHandler = function(){ v192QuietEnd(); v19TutStepNext(); };
   },
   ok: function(){ return !!(G && G.gate > 0); },
-  say: '강화한 스라소니가 더 강해진 게 보이지?<br>전투가 끝나면 다음으로 넘어가. (바로 넘어가려면 <b>다음</b>)',
+  say: '강화한 스라소니가 더 강해진 게 보이지?<br>전투가 끝나면 다음으로 넘어가. 바로 넘어가려면 <b>다음</b>을 눌러',
   btnFn: function(){ v192QuietEnd(); v19TutStepNext(); }
 });
 
@@ -28494,7 +28496,7 @@ v192Set('w38', {
 v192Set('w40', {
   act: false, btn: '다음', hl: null,
   setup: function(){ V19T.winHandler = function(){ v19TutStepNext(); }; },
-  say: '압도적이지? 이게 신화 합성의 힘이야.<br>전투가 끝나면 다음으로 넘어가. (바로 넘어가려면 <b>다음</b>)',
+  say: '압도적이지? 이게 신화 합성의 힘이야.<br>전투가 끝나면 다음으로 넘어가. 바로 넘어가려면 <b>다음</b>을 눌러',
   btnFn: function(){ v192QuietEnd(); v19TutStepNext(); }
 });
 v192Set('w41', {
@@ -28506,7 +28508,7 @@ v192Set('w41', {
   ok: function(){ try{ var n = 0; for(var k in (P.relics || {})) if(P.relics[k] > 0) n++; return n > 0; }catch(e){ return false; } }
 });
 v192Set('w43', {
-  say: '완벽해! 전체 튜토리얼 완료야.<br>이제 자유롭게 플레이해. 다시 보고 싶으면 <b>환경설정 → 튜토리얼 다시 보기</b>를 누르면 돼(보상은 지급되지 않아).'
+  say: '완벽해! 전체 튜토리얼 완료야.<br>이제 자유롭게 플레이해. 다시 보고 싶으면 <b>환경설정 → 튜토리얼 다시 보기</b>를 누르면 돼. 보상은 지급되지 않아.'
 });
 
 /* ---------------- §8-b-c 보조: 백룡 재도전 ---------------- */
@@ -28526,6 +28528,99 @@ function v192WhiteRetry(){
     try{ v19TutHl('#sortie'); }catch(e){}
   }catch(e){}
 }
+
+/* V19_3_MARK */
+/* ============================================================
+   v19.3 — 유닛 탭 시 상태·3합성 바(#unitbar) 복구 (드래그 직후에만 억제)
+   기준: v19.2 (index_v19_2.html · md5 811c6353d6b86f2045c2ded2036adc1d)
+   · 본문 수정은 apply_v19_3.py 가 원본 함수(selectUnit/onDown/onMove/onTap)에 직접 넣는다.
+   · 이 블록은 상태 플래그(V193)와 검증 API(__V193__)만 담는다.
+   ============================================================ */
+var V193 = { ver: '19.3', noBar: false, barOnAt: 0, taps: 0, drags: 0 };
+
+function v193El(id){ return document.getElementById(id); }
+function v193BarOn(){
+  var b = v193El('unitbar');
+  if(!b) return false;
+  return b.classList.contains('on') && getComputedStyle(b).display !== 'none';
+}
+
+/* ---------------- 검증 API (E2E·리포트용) ---------------- */
+window.__V193__ = {
+  ver: '19.3',
+  state: function(){
+    var out = {};
+    try{
+      var b = v193El('unitbar');
+      var cs = b ? getComputedStyle(b) : null;
+      var r = b ? b.getBoundingClientRect() : null;
+      out.bar = b ? {on: b.classList.contains('on'), shown: v193BarOn(), disp: cs.display,
+                     vis: cs.visibility, op: cs.opacity, pe: cs.pointerEvents,
+                     x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height)} : null;
+      out.noBar = !!V193.noBar;
+      out.sel = (function(){ try{ return (typeof G !== 'undefined' && G && G.sel) ? G.sel.def.id : null; }catch(e){ return null; } })();
+      out.card = (function(){ var e = v193El('uinfo'); return !!(e && e.classList.contains('on')); })();
+      var so = v193El('sortie');
+      if(so){ var sc = getComputedStyle(so), sr = so.getBoundingClientRect();
+        out.sortie = {op: sc.opacity, pe: sc.pointerEvents, y: Math.round(sr.y),
+                      h: Math.round(sr.height), dis: !!so.disabled, shown: sr.height > 0}; }
+      var mb = v193El('ubMerge');
+      if(mb){ var mr = mb.getBoundingClientRect();
+        out.ubMerge = {txt: mb.textContent, dis: !!mb.disabled, x: Math.round(mr.x), y: Math.round(mr.y),
+                       w: Math.round(mr.width), h: Math.round(mr.height)}; }
+      var sb = v193El('ubSell');
+      if(sb){ var sbr = sb.getBoundingClientRect();
+        out.ubSell = {txt: sb.textContent, dis: !!sb.disabled, x: Math.round(sbr.x), y: Math.round(sbr.y),
+                      w: Math.round(sbr.width), h: Math.round(sbr.height)}; }
+      var up = v193El('ubUp');
+      if(up){ var upr = up.getBoundingClientRect();
+        out.ubUp = {txt: up.textContent, dis: !!up.disabled, x: Math.round(upr.x), y: Math.round(upr.y),
+                    w: Math.round(upr.width), h: Math.round(upr.height)}; }
+      out.skipAny = (function(){ var t = v193El('v19tut'); if(!t) return -1; var n = 0, bs = t.querySelectorAll('button');
+        for(var i = 0; i < bs.length; i++){ if(String(bs[i].textContent || '').indexOf('건너뛰') >= 0) n++; } return n; })();
+      var un = v193El('uName'); if(un) out.uName = un.textContent;
+      var pos = v193El('uPos'); if(pos) out.uPos = pos.textContent;
+      var hp = v193El('uHpTx'); if(hp) out.uHp = hp.textContent;
+      out.say = (function(){ var t = v193El('v19sayTx'); return t ? t.textContent : null; })();
+    }catch(e){ out.err = String(e); }
+    return out;
+  },
+  hitTop: function(x, y){
+    var e = document.elementFromPoint(x, y);
+    if(!e) return 'none';
+    return (e.id ? '#' + e.id : e.tagName) + (typeof e.className === 'string' && e.className ? '.' + e.className : '');
+  },
+  says: function(){
+    var out = [];
+    try{
+      for(var i = 0; i < V19_TUT_STEPS.length; i++){
+        var d = V19_TUT_STEPS[i], s = d.say;
+        if(typeof s === 'function'){ try{ s = s(); }catch(e){ s = ''; } }
+        out.push({i: i, id: d.id, say: String(s == null ? '' : s)});
+      }
+    }catch(e){ out.push({err: String(e)}); }
+    return out;
+  },
+  /* 대사 전수 점검 — 괄호 메모·개발자 노트·버전 표기 흔적 */
+  audit: function(){
+    var list = this.says(), found = [];
+    var pats = [
+      {k: 'paren', re: /\([^)]{0,90}\)/g},
+      {k: 'paren-full', re: /（[^）]{0,90}）/g},
+      {k: 'bracket', re: /\[[^\]]{0,60}\]/g},
+      {k: 'devnote', re: /(추가 지급|TODO|FIXME|XXX|임시|테스트용|개발자|메모|수정 필요|지급이 아니라)/g},
+      {k: 'version', re: /v\d+\.\d+/g}
+    ];
+    for(var i = 0; i < list.length; i++){
+      var plain = String(list[i].say || '').replace(/<[^>]+>/g, '');
+      for(var p = 0; p < pats.length; p++){
+        var m = plain.match(pats[p].re);
+        if(m && m.length) found.push({id: list[i].id, kind: pats[p].k, hit: m.slice(0, 4), text: plain.slice(0, 160)});
+      }
+    }
+    return {steps: list.length, findings: found, count: found.length};
+  }
+};
 
 /* ===== v18.0 bridge (엔진 스코프) ===== */
 function v18RelicRerollCut(){ return (window.__V18API__ ? window.__V18API__.rerollCut() : 0); }
