@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#EDE4D1">
-<title>먹먹모모몽 · v20.1 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
+<title>먹먹모모몽 · v20.2 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
 <style>
 :root{
   --ink:#1b140d; --ink2:#120d08; --paper:#efe6d3; --paper2:#c9bda6;
@@ -3006,6 +3006,175 @@ body{ margin:0 !important; padding:0 !important }
   #v201chip s,#v201chip u,#v201chip em{font-size:8px}
 }
 </style>
+<style id="v20_2css">
+/* ============================================================================
+   v20.2 — 대기석 비가림 · 스테이지 정보(ⓘ) · 전판 딜/힐 리포트
+   ============================================================================ */
+
+/* v20.1 중앙 상시 배지 — 대기석을 덮지 않도록 완전히 숨긴다 */
+#v201chip{ display:none !important; }
+
+/* ---- 모모몽 좌·우 버튼 ---- */
+.v202btn{
+  position:absolute; z-index:12; margin:0; padding:0; display:none;
+  align-items:center; justify-content:center; box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none;
+  touch-action:manipulation; cursor:pointer; pointer-events:auto;
+  font-family:var(--kr,"Noto Sans KR",sans-serif); color:#2c2117;
+  background:linear-gradient(180deg,rgba(250,244,229,.97),rgba(232,217,185,.95));
+  border:1px solid rgba(96,70,40,.62); border-radius:50%;
+  box-shadow:0 2px 7px rgba(40,28,14,.30), inset 0 1px 0 rgba(255,251,238,.8);
+}
+.v202btn.on{ display:inline-flex; }
+.v202btn:active{ transform:scale(.94); }
+#v202info{ width:34px; height:34px; }
+#v202info b{
+  font-family:Georgia,"Times New Roman",var(--serif,serif); font-style:italic;
+  font-size:19px; line-height:1; font-weight:700; color:#5b3a1e;
+  text-shadow:0 1px 0 rgba(255,250,236,.85); transform:translateY(-.5px);
+}
+#v202rep{ width:46px; height:34px; border-radius:17px; }
+#v202rep b{
+  font-size:10px; font-weight:900; letter-spacing:-.02em; line-height:1;
+  color:#7d2b1f; text-shadow:0 1px 0 rgba(255,250,236,.8);
+}
+
+/* ---- 팝업 공통 ---- */
+.v202mo{
+  position:absolute; inset:0; z-index:120; display:none; place-items:center; padding:14px;
+  background:radial-gradient(82% 62% at 50% 38%,rgba(24,16,10,.70),rgba(9,6,3,.90));
+  font-family:var(--kr,"Noto Sans KR",sans-serif); color:#2c2117;
+}
+.v202mo.on{ display:grid; }
+.v202box{
+  position:relative; width:100%; max-width:344px; max-height:100%;
+  display:flex; flex-direction:column; overflow:hidden;
+  border-radius:4px; padding:12px 12px 10px;
+  background:linear-gradient(180deg,#f7f0de,#ebdfc4 62%,#e0d1b0);
+  border:1px solid rgba(120,92,50,.60);
+  box-shadow:0 22px 54px -18px rgba(0,0,0,.92), inset 0 1px 0 rgba(255,252,242,.9);
+}
+.v202x{
+  position:absolute; right:7px; top:7px; width:26px; height:26px; padding:0;
+  display:grid; place-items:center; cursor:pointer;
+  font-size:12px; line-height:1; color:#5d4527;
+  background:rgba(255,250,238,.6); border:1px solid rgba(120,92,50,.42); border-radius:3px;
+}
+.v202hd{ padding:1px 30px 8px 1px; border-bottom:1px solid rgba(120,92,50,.28); }
+.v202hd em{
+  display:block; font-style:normal; font-family:var(--mono,monospace);
+  font-size:8.5px; letter-spacing:.16em; color:#8a6f45; font-weight:800;
+}
+.v202hd h3{ margin:2px 0 3px; font-family:var(--serif,serif); font-size:17px; font-weight:900; letter-spacing:-.01em; color:#33240f; }
+.v202hd s{ display:flex; flex-wrap:wrap; gap:4px; text-decoration:none; }
+.v202hd s b{
+  font-family:var(--kr,sans-serif); font-size:9px; font-weight:800; letter-spacing:0;
+  padding:1px 5px; border-radius:3px; color:#f6ecce;
+  background:linear-gradient(180deg,rgba(58,42,24,.92),rgba(34,24,13,.95));
+}
+.v202hd s b.m{ background:linear-gradient(180deg,#8a6f45,#6d5433); }
+.v202hd s b.r{ background:linear-gradient(180deg,#a3382a,#7d2519); }
+.v202bd{ flex:1 1 auto; min-height:0; overflow:auto; -webkit-overflow-scrolling:touch; padding:9px 1px 2px; }
+
+/* ---- 스테이지 정보 ---- */
+.v202row{ display:flex; gap:7px; padding:5px 0; border-bottom:1px dashed rgba(120,92,50,.20); }
+.v202row:last-child{ border-bottom:0; }
+.v202row > b{
+  flex:0 0 46px; font-size:10px; font-weight:900; color:#7a6134; letter-spacing:-.01em; padding-top:1px;
+}
+.v202row > span{ flex:1 1 auto; font-size:10.5px; line-height:1.45; color:#33240f; font-weight:600; }
+.v202row.tip > span{ color:#4a3a26; }
+.v202row.col{ display:block; }
+.v202row.col > b{ display:block; margin-bottom:5px; }
+.ecl{ display:flex; flex-wrap:wrap; gap:4px; }
+.ec{
+  display:inline-flex; align-items:center; gap:3px; padding:2px 5px; border-radius:3px;
+  font-style:normal; font-size:9px; font-weight:800; color:#2f2415;
+  background:rgba(255,250,236,.62); border:1px solid rgba(120,92,50,.30);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);
+  border-left:3px solid var(--c,#7a6a4e);
+}
+.ec em{ font-style:normal; }
+.ec s{ text-decoration:none; font-family:var(--mono,monospace); font-size:8.5px; color:#6b5533; }
+.ec u{
+  text-decoration:none; font-size:7.5px; font-weight:900; padding:0 3px; border-radius:2px;
+  color:#fff6e0; background:rgba(106,62,146,.85);
+}
+.ec u.bs{ background:rgba(163,56,42,.9); }
+
+/* ---- 전판 딜·힐 ---- */
+.v202tot{ display:flex; gap:6px; padding:8px 0 2px; }
+.v202tot .t{
+  flex:1 1 0; display:flex; align-items:baseline; justify-content:space-between; gap:4px;
+  padding:5px 8px 6px; border-radius:3px; background:rgba(255,250,236,.62);
+  border:1px solid rgba(120,92,50,.28);
+}
+.v202tot .t em{ font-style:normal; font-size:9px; font-weight:800; color:#7a6134; }
+.v202tot .t b{ font-family:var(--mono,monospace); font-size:13px; font-weight:900; letter-spacing:-.02em; }
+.v202tot .t.d b{ color:#95301f; }
+.v202tot .t.h b{ color:#2b6b4d; }
+.v202u{
+  display:flex; align-items:center; gap:7px; padding:6px 2px;
+  border-bottom:1px dashed rgba(120,92,50,.20);
+}
+.v202u:last-child{ border-bottom:0; }
+.v202u .ic{
+  flex:0 0 34px; width:34px; height:34px; border-radius:4px; overflow:hidden;
+  display:grid; place-items:center; background:rgba(255,252,244,.75);
+  border:1px solid var(--c,#7a6a4e); box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);
+}
+.v202u .ic img{ width:100%; height:100%; object-fit:contain; object-position:center bottom; }
+.v202u .ic b{ font-family:var(--serif,serif); font-size:15px; color:var(--c,#7a6a4e); }
+.v202u .nm{ flex:0 0 74px; min-width:0; }
+.v202u .nm > b{ display:block; font-size:11px; font-weight:900; color:#2f2110; letter-spacing:-.02em;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.v202u .nm s{ display:flex; align-items:center; gap:3px; text-decoration:none; margin-top:2px; }
+.v202u .nm s i{ font-style:normal; font-size:8px; font-weight:800; }
+.v202u .nm s .gr{ color:#8a6f45; }
+.v202u .nm s .ro{ color:var(--c,#7a6a4e); }
+.v202u .nm s .st{ color:#b8862b; }
+.v202u .bars{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.bar{
+  position:relative; height:14px; border-radius:3px; overflow:hidden;
+  background:rgba(80,60,30,.14); box-shadow:inset 0 0 0 1px rgba(120,92,50,.16);
+}
+.bar > i{ position:absolute; left:0; top:0; bottom:0; display:block; border-radius:3px; }
+.bar.d > i{ background:linear-gradient(180deg,#c4583f,#95301f); }
+.bar.h > i{ background:linear-gradient(180deg,#49a377,#2b6b4d); }
+.bar > em{
+  position:absolute; right:5px; top:0; bottom:0; display:flex; align-items:center; gap:4px;
+  font-style:normal; font-family:var(--mono,monospace); font-size:9px; font-weight:900; color:#2a1c0e;
+  text-shadow:0 1px 0 rgba(255,250,236,.75);
+}
+.bar > em > s{ text-decoration:none; font-size:8px; color:#5d4527; opacity:.85; }
+.v202empty{ padding:16px 6px 18px; text-align:center; }
+.v202empty > b{ display:block; font-family:var(--serif,serif); font-size:14px; color:#33240f; margin-bottom:6px; }
+.v202empty > span{ display:block; font-size:10.5px; line-height:1.6; color:#5d4527; }
+.v202empty i{ font-style:normal; color:#95301f; font-weight:900; }
+.v202ft{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding-top:7px; margin-top:6px; border-top:1px solid rgba(120,92,50,.28);
+}
+.v202ft span{ font-size:8.5px; font-weight:700; color:#8a6f45; letter-spacing:-.01em; }
+.v202ft .v202ok{
+  padding:5px 14px 6px; cursor:pointer; border-radius:3px;
+  font-family:var(--kr,sans-serif); font-size:10.5px; font-weight:900; color:#f8eed8;
+  background:linear-gradient(180deg,#6d5433,#3d2c17); border:1px solid rgba(58,42,24,.9);
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.25);
+}
+/* ---- 일시정지 모달에서 연 나가기 확인창 — 일시정지(z 20050)보다 위 ---- */
+#v182exitbox.v202over{ z-index:20060 !important; }
+/* 확인창이 떠 있는 동안 일시정지 카드는 비워 둔다(뒤로 가려짐 없이 한 겹으로 보이게) */
+#v200pause.v202dim > .box{ opacity:0; transition:opacity .16s ease; }
+#v182exitbox.v202over .box{ box-shadow:0 24px 60px -16px rgba(0,0,0,.95), 0 0 0 1px rgba(216,171,93,.55); }
+
+@media (max-height:560px){
+  .v202box{ padding:9px 9px 7px; }
+  .v202hd h3{ font-size:15px; }
+  .v202u .ic{ flex-basis:28px; width:28px; height:28px; }
+  .v202u .nm{ flex-basis:64px; }
+}
+</style>
 <style id="v19_2css">
 /* ============================================================
    v19.2 — 튜토리얼 10건 수정 (오버레이·스포트라이트·드래그·보스전·연출)
@@ -3698,7 +3867,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
         <div class="v13stage" id="stageCard">
           <img class="v13bgimg" id="v13lobbyBg" alt="" aria-hidden="true" draggable="false">
           <div class="v13mist"></div>
-          <i id="v185ver" aria-hidden="true">v20.1</i>
+          <i id="v185ver" aria-hidden="true">v20.2</i>
 
           <div class="v13chap" id="v12rib">
             <span class="k"><i></i><em id="oChapKick">제1장</em></span>
@@ -3858,7 +4027,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
           <button id="lTest">테스트 +재화</button>
           <button id="lReset" class="ghost">진행 초기화</button>
         </div>
-        <div class="vfoot">MUKMUK MOMOMONG v20.1 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · SYNERGY · HARD MODE</div>
+        <div class="vfoot">MUKMUK MOMOMONG v20.2 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · SYNERGY · HARD MODE</div>
       </div>
     </div>
 
@@ -6261,7 +6430,7 @@ function doAttack(u){
   var hp = headPoint(u);
   u.atkCount = (u.atkCount || 0) + 1;
   if(u.tgtKind === 'ally'){
-    G.shots.push({k:'heal', x:hp.x, y:hp.y, sx:hp.x, sy:hp.y, tx:t.x, ty:t.y-unitH(t)*0.5,
+    G.shots.push({k:'heal', src:u, x:hp.x, y:hp.y, sx:hp.x, sy:hp.y, tx:t.x, ty:t.y-unitH(t)*0.5,
       t:0, dur:0.42, dmg:u.heal, tgt:t, team:u.team, col:'123,168,146'});
     addMana(u, 10);
     return;
@@ -7149,7 +7318,7 @@ function updateShots(dt){
       var t = s.tgt;
       if(t && t.state !== 'dead'){
         if(s.k === 'heal'){
-          t.hp = Math.min(t.maxHp, t.hp + s.dmg);
+          t.hp = v202HealShot(t, s.dmg, s.src);
           G.texts.push({x:t.x, y:t.y - unitH(t)*0.75, s:'+' + Math.round(s.dmg), t:0, life:0.8, col:'#2f7d5a', size:10.5, vy:-34});
           G.vfx.push({k:'healring', x:t.x, y:t.y, t:0, dur:0.5, r:L.colW*0.4});
         }else{
@@ -15825,9 +15994,9 @@ function v16RefreshBoss(){
    H. UI 부팅
    ------------------------------------------------------------ */
 function v16Title(){
-  try{ document.title = '먹먹모모몽 · v20.1 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금'; }catch(e){}
+  try{ document.title = '먹먹모모몽 · v20.2 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금'; }catch(e){}
   var f = document.querySelector('#vset .vfoot');
-  if(f) f.textContent = 'MUKMUK MOMOMONG v20.1 · 3D ROLE DICE · SYNERGY · ID CLOUD SAVE';
+  if(f) f.textContent = 'MUKMUK MOMOMONG v20.2 · 3D ROLE DICE · SYNERGY · ID CLOUD SAVE';
 }
 function v16Brand(){
   var sc = $('stageCard');
@@ -32307,6 +32476,851 @@ window.__V201__ = {
   preview: function(ch, door){ return v201Preview(ch, door); },
   towerPreview: function(f){ return v201TowerPreview(f); },
   formations: function(){ return V201_FORM_NAME; }
+};
+
+/* V20_2_MARK */
+/* ============================================================================
+   v20.2 — 대기석 비가림 해소 · 스테이지 정보(ⓘ) · 전판 딜량/힐량 리포트
+   기준: v20.1 정본 (work_v20_1/index_v20_1.html · md5 6b9349e61ecf8d44cbeb0c62e625ab06)
+   ---------------------------------------------------------------------------
+   1. 정비 화면 한가운데(top:326 · left:50%)에서 대기석 1~15번 칸을 덮던
+      #v201chip 상시 배지를 없앤다. (기믹·진형 안내는 ⓘ 팝업으로 옮긴다)
+   2. 모모몽 왼쪽 아래 ⓘ 버튼 — 이번 스테이지 정보 팝업
+      · 스테이지명 / 일반 진형 또는 특수 기믹 / 공략 팁 / 적 구성·특수 라벨
+      · 좌측 Lv.·배치·최대 HUD 와 겹치지 않게 빈 칸에만 놓는다
+   3. 모모몽 오른쪽 '딜·힐' 버튼 — 전판 딜량·힐량 리포트 팝업
+      · 전투 중 아군이 적에게 넣은 실제 피해(damage() 반환값)를 유닛별 집계
+      · 아군에게 넣은 실제 회복량(healUnit · 힐 탄의 실제 회복분)을 유닛별 집계
+      · 전투 종료(승리/패배) 시 '직전 라운드(전판)' 스냅샷으로 저장
+      · 첫 라운드 정비처럼 기록이 없으면 안내 문구를 보여준다
+      · 유물 슬롯 2개·하트 HUD 와 겹치지 않게 빈 칸에만 놓는다
+   · 튜토리얼(w1~w43 · 1-1~1-4) 진행 중에는 두 버튼 모두 숨긴다
+   ============================================================================ */
+var V202 = {
+  ver: '20.2',
+  dom: null,
+  acc: { on: false, dmg: {}, heal: {}, ref: {}, seq: 0 },
+  prev: null,
+  prevAt: 0,
+  src: null,
+  panel: '',
+  tick: 0,
+  sig: '',
+  comp: null,
+  icon: {}
+};
+
+function v202Note(s){ try{ V201.log.push('[v202] ' + s); if(V201.log.length > 260) V201.log.shift(); }catch(e){} }
+function v202Fmt(n){
+  n = Math.round(+n || 0);
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function v202Esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+  });
+}
+function v202Pct(a, b){ if(!b) return 0; return Math.max(0, Math.min(100, (a / b) * 100)); }
+
+/* ------------------------------------------------------------
+   §0. 튜토리얼 판정 — w1~w43 · 1-1~1-4 에서는 새 UI 를 숨긴다
+   ------------------------------------------------------------ */
+function v202Tut(){
+  try{ if(typeof v201TutorialGuard === 'function' && v201TutorialGuard()) return true; }catch(e){}
+  try{
+    if(typeof G !== 'undefined' && G && (G.mode === 'tutorial' || G.mode === 'tutpractice')) return true;
+  }catch(e){}
+  try{
+    if(typeof V19T !== 'undefined' && V19T && V19T.active) return true;
+  }catch(e){}
+  return false;
+}
+function v202OnStage(){
+  try{ return !!(G && (G.run || G.phase === 'battle' || G.phase === 'prep')); }catch(e){ return false; }
+}
+
+/* ------------------------------------------------------------
+   §1. #v201chip 제거 — 대기석을 가리던 중앙 상시 배지
+   ------------------------------------------------------------ */
+function v202KillChip(){
+  var el = document.getElementById('v201chip');
+  if(el && el.parentNode) el.parentNode.removeChild(el);
+}
+/* v20.1 은 배치 직후·전투 중 0.25초마다 칩을 다시 그린다 → 그리기 자체를 막는다 */
+v201PaintChip = function(){ v202KillChip(); };
+
+/* ------------------------------------------------------------
+   §2. 딜량·힐량 집계
+   ------------------------------------------------------------ */
+function v202ResetAcc(){
+  V202.acc = { on: true, dmg: {}, heal: {}, ref: {}, seq: 0 };
+}
+function v202KeyOf(u){
+  if(!u) return '';
+  if(u.__v202k) return u.__v202k;
+  var k = 'u' + (u.id != null ? u.id : ('x' + (++V202.acc.seq)));
+  try{ u.__v202k = k; }catch(e){}
+  return k;
+}
+function v202Add(u, kind, amt){
+  var a = V202.acc;
+  if(!a.on || !u || !(amt > 0)) return 0;
+  var k = v202KeyOf(u);
+  if(!k) return 0;
+  if(!a.ref[k]) a.ref[k] = u;
+  var m = (kind === 'heal') ? a.heal : a.dmg;
+  m[k] = (m[k] || 0) + amt;
+  return amt;
+}
+function v202Meta(u){
+  var d = u && u.def;
+  if(!d) return null;
+  var g = { name: '', ink: '#4b5244' };
+  try{ if(typeof GRADES !== 'undefined' && GRADES[d.grade]) g = GRADES[d.grade]; }catch(e){}
+  var role = { name: '', hex: '#7a6a4e', badge: '' };
+  try{ if(typeof ROLE !== 'undefined' && ROLE[d.role]) role = ROLE[d.role]; }catch(e){}
+  var src = V202.icon[d.id];
+  if(src === undefined){
+    src = '';
+    try{ src = standSrc(d) || ''; }catch(e){ src = ''; }
+    V202.icon[d.id] = src;
+  }
+  return {
+    id: d.id, name: d.name || d.id, grade: g.name || '', ink: g.ink || '#4b5244',
+    role: role.name || '', roleHex: role.hex || '#7a6a4e', badge: role.badge || '獸',
+    src: src || '', star: u.star || 1, t: d.t || 1
+  };
+}
+function v202Snapshot(result){
+  var a = V202.acc;
+  if(!a.on) return null;
+  a.on = false;
+  var seen = {}, k, i, list = [];
+  for(k in a.dmg) seen[k] = 1;
+  for(k in a.heal) seen[k] = 1;
+  for(k in seen){
+    var u = a.ref[k];
+    var m = v202Meta(u);
+    if(!m) continue;
+    list.push({ name: m.name, grade: m.grade, ink: m.ink, src: m.src, badge: m.badge,
+                role: m.role, roleHex: m.roleHex, star: m.star,
+                dmg: Math.round(a.dmg[k] || 0), heal: Math.round(a.heal[k] || 0) });
+  }
+  if(!list.length){ v202Note('snapshot empty (' + result + ')'); return null; }
+  list.sort(function(x, y){ return (y.dmg - x.dmg) || (y.heal - x.heal) || (x.name < y.name ? -1 : 1); });
+  var td = 0, th = 0;
+  for(i = 0; i < list.length; i++){ td += list[i].dmg; th += list[i].heal; }
+  var md = 0, mh = 0;
+  for(i = 0; i < list.length; i++){ if(list[i].dmg > md) md = list[i].dmg; if(list[i].heal > mh) mh = list[i].heal; }
+  var stage = '';
+  try{ stage = stageLabel(); }catch(e){}
+  var mode = 'story';
+  try{ mode = infOn() ? 'infinite' : (v202Tut() ? 'tutorial' : 'story'); }catch(e){}
+  var dur = 0;
+  try{ dur = +(G.battleT || 0).toFixed(1); }catch(e){}
+  V202.prev = { stage: stage, mode: mode, result: result || '', dur: dur,
+                rows: list, td: td, th: th, md: md, mh: mh, at: Date.now() };
+  V202.prevAt = Date.now();
+  v202Note('snapshot ' + result + ' · ' + list.length + '기 · 딜 ' + td + ' · 힐 ' + th);
+  return V202.prev;
+}
+
+/* ------------------------------------------------------------
+   §2-b. 훅 — 실제 피해 / 실제 회복
+   ------------------------------------------------------------ */
+var _v202Damage = damage;
+damage = function(t, dmg, from, opts){
+  var r = _v202Damage.apply(null, arguments);
+  try{
+    if(r > 0 && from && from.team === 'ally' && t && t.team === 'foe') v202Add(from, 'dmg', r);
+  }catch(e){}
+  return r;
+};
+/* 힐 탄(힐러 평타)은 healUnit 을 거치지 않고 hp 를 직접 올린다 → patched line 이 v202HealShot 을 부른다 */
+function v202HealShot(v, amt, src){
+  if(!v) return 0;
+  var before = v.hp;
+  v.hp = Math.min(v.maxHp, v.hp + amt);
+  try{
+    var got = v.hp - before;
+    if(got > 0 && v.team === 'ally') v202Add(src || V202.src || null, 'heal', got);
+  }catch(e){}
+  return v.hp;
+}
+var _v202HealUnit = healUnit;
+healUnit = function(v, amt){
+  var before = (v && v.hp != null) ? v.hp : 0;
+  var r = _v202HealUnit.apply(null, arguments);
+  try{
+    if(v && v.team === 'ally' && v.hp > before) v202Add(V202.src || null, 'heal', v.hp - before);
+  }catch(e){}
+  return r;
+};
+/* 시전자 문맥 — healUnit 은 누가 회복시켰는지 인자를 받지 않으므로, 유닛 행동 안에서만 문맥을 잡아 둔다 */
+var _v202Attack = doAttack;
+doAttack = function(u){
+  var p = V202.src; V202.src = u;
+  try{ return _v202Attack.apply(null, arguments); } finally{ V202.src = p; }
+};
+var _v202Cast = castSkill;
+castSkill = function(u){
+  var p = V202.src; V202.src = u;
+  try{ return _v202Cast.apply(null, arguments); } finally{ V202.src = p; }
+};
+var _v202Kill = killUnit;
+killUnit = function(t, from){
+  var p = V202.src;
+  if(from && from.team === 'ally') V202.src = from;
+  try{ return _v202Kill.apply(null, arguments); } finally{ V202.src = p; }
+};
+/* v14.0 주기 회복(토끼·판다·사슴·기린) — 유닛별 루프라 함수 안에서 시전자를 잡아야 한다 */
+v14PassiveTick = function(dt){
+  if(!G || G.phase !== 'battle') return;
+  V14_PT += dt;
+  if(V14_PT < 3) return;
+  V14_PT -= 3;
+  var al = livingAllies(), i, u, w, p0;
+  for(i = 0; i < al.length; i++){
+    u = al[i];
+    if(!u || !u.def) continue;
+    p0 = V202.src; V202.src = u;
+    try{
+      var id = u.def.id;
+      if(id === 'rabbit' || id === 'panda' || id === 'azure'){
+        w = lowestWounded(u); if(w) healUnit(w, w.maxHp * (id === 'panda' ? 0.03 : 0.04));
+      }else if(id === 'deer' || id === 'qilin'){
+        var c = 0;
+        for(var k = 0; k < al.length && c < 2; k++){
+          var m = al[k];
+          if(m.hp < m.maxHp * 0.98){ healUnit(m, m.maxHp * 0.03); if(id === 'deer') buffAtk(m, 0.08, 2); else shieldUnit(m, m.maxHp * 0.05, 2); c++; }
+        }
+      }
+    }catch(e){}
+    V202.src = p0;
+  }
+};
+
+/* 전투 시작/종료 훅 */
+var _v202Begin = beginBattle;
+beginBattle = function(){
+  var r = _v202Begin.apply(null, arguments);
+  try{ if(r){ v202ResetAcc(); V202.src = null; } }catch(e){}
+  return r;
+};
+var _v202Clear = stageClear;
+stageClear = function(){
+  var had = false;
+  try{ had = !!(G && G.gate); }catch(e){}
+  var r = _v202Clear.apply(null, arguments);
+  try{ if(!had) v202Snapshot('승리'); }catch(e){}
+  return r;
+};
+var _v202Lose = stageLose;
+stageLose = function(){
+  var had = false;
+  try{ had = !!(G && G.gate); }catch(e){}
+  var r = _v202Lose.apply(null, arguments);
+  try{ if(!had) v202Snapshot('패배'); }catch(e){}
+  return r;
+};
+/* 새 런/재도전처럼 전투 밖에서 판이 갈아엎히면 누적을 닫는다(stageClear/Lose 를 거치지 않은 종료의 안전망) */
+function v202WatchPhase(){
+  try{
+    if(G && G.phase !== 'battle' && V202.acc.on && !G.gate) v202Snapshot('종료');
+  }catch(e){}
+}
+
+/* ------------------------------------------------------------
+   §3. DOM — 버튼 2개 + 팝업 2개
+   ------------------------------------------------------------ */
+function v202El(id){ return document.getElementById(id); }
+function v202EnsureDom(){
+  if(V202.dom) return V202.dom;
+  var host = v202El('stage');
+  var app = v202El('app');
+  if(!host || !app) return null;
+
+  var b1 = document.createElement('button');
+  b1.id = 'v202info';
+  b1.type = 'button';
+  b1.className = 'v202btn';
+  b1.setAttribute('aria-label', '이번 스테이지 정보');
+  b1.setAttribute('title', '이번 스테이지 정보');
+  b1.innerHTML = '<b>i</b>';
+  host.appendChild(b1);
+
+  var b2 = document.createElement('button');
+  b2.id = 'v202rep';
+  b2.type = 'button';
+  b2.className = 'v202btn';
+  b2.setAttribute('aria-label', '전판 딜량·힐량');
+  b2.setAttribute('title', '전판 딜량·힐량');
+  b2.innerHTML = '<b>딜·힐</b>';
+  host.appendChild(b2);
+
+  var m1 = document.createElement('div');
+  m1.id = 'v202infoPanel';
+  m1.className = 'v202mo';
+  m1.innerHTML = '<div class="v202box" role="dialog" aria-modal="true" aria-label="스테이지 정보">'
+    + '<button type="button" class="v202x" aria-label="닫기">✕</button>'
+    + '<div class="v202hd"><em>STAGE INFO</em><h3 id="v202iTitle">—</h3><s id="v202iSub">—</s></div>'
+    + '<div class="v202bd" id="v202iBody"></div>'
+    + '<div class="v202ft"><span>모모몽 · 스테이지 정보</span><button type="button" class="v202ok">닫기</button></div>'
+    + '</div>';
+  app.appendChild(m1);
+
+  var m2 = document.createElement('div');
+  m2.id = 'v202repPanel';
+  m2.className = 'v202mo';
+  m2.innerHTML = '<div class="v202box" role="dialog" aria-modal="true" aria-label="전판 딜량·힐량">'
+    + '<button type="button" class="v202x" aria-label="닫기">✕</button>'
+    + '<div class="v202hd"><em>LAST ROUND · DAMAGE / HEAL</em><h3 id="v202rTitle">전판 딜량 · 힐량</h3><s id="v202rSub">—</s></div>'
+    + '<div class="v202tot" id="v202rTot"></div>'
+    + '<div class="v202bd" id="v202rBody"></div>'
+    + '<div class="v202ft"><span>실제 피해 · 실제 회복 기준</span><button type="button" class="v202ok">닫기</button></div>'
+    + '</div>';
+  app.appendChild(m2);
+
+  function stop(ev){ try{ ev.stopPropagation(); }catch(e){} }
+  /* pointerdown/touchstart 만 막는다 — click 까지 stopPropagation 하면 같은 요소의
+     click 리스너(열기/닫기)가 AT_TARGET 단계에서 함께 취소된다 */
+  [b1, b2, m1, m2].forEach(function(el){
+    el.addEventListener('pointerdown', stop, true);
+    el.addEventListener('touchstart', stop, { passive: true, capture: true });
+  });
+  b1.addEventListener('click', function(ev){ ev.preventDefault(); v202TogglePanel('info'); });
+  b2.addEventListener('click', function(ev){ ev.preventDefault(); v202TogglePanel('rep'); });
+  [m1, m2].forEach(function(mo){
+    var x = mo.querySelector('.v202x'), ok = mo.querySelector('.v202ok');
+    if(x) x.addEventListener('click', function(ev){ ev.preventDefault(); v202ClosePanel(); });
+    if(ok) ok.addEventListener('click', function(ev){ ev.preventDefault(); v202ClosePanel(); });
+    mo.addEventListener('click', function(ev){ if(ev.target === mo) v202ClosePanel(); });
+  });
+
+  V202.dom = { info: b1, rep: b2, ip: m1, rp: m2 };
+  return V202.dom;
+}
+
+/* 스테이지 드래그가 버튼 탭을 잡아먹지 않게 uiHit 에 등록 */
+var _v202UiHit = uiHit;
+uiHit = function(el, ev){
+  try{
+    var tg = ev && ev.target;
+    if(tg && tg.closest && (tg.closest('#v202info') || tg.closest('#v202rep'))) return true;
+  }catch(e){}
+  return _v202UiHit.apply(null, arguments);
+};
+
+/* ------------------------------------------------------------
+   §4. 버튼 배치 — 좌: Lv./배치/최대 HUD ↔ 모모몽 사이 · 우: 모모몽 ↔ 유물·하트 사이
+   ------------------------------------------------------------ */
+function v202Rect(el, sr){
+  if(!el || !el.getBoundingClientRect) return null;
+  var b = el.getBoundingClientRect();
+  if(!b || (b.width <= 0 && b.height <= 0)) return null;
+  return { l: b.left - sr.left, t: b.top - sr.top, r: b.right - sr.left, b: b.bottom - sr.top };
+}
+function v202Layout(){
+  var d = v202EnsureDom(); if(!d) return null;
+  var host = v202El('stage');
+  if(!host) return null;
+  var sr = host.getBoundingClientRect();
+  if(!sr || sr.width < 80) return null;
+  var W = sr.width, H = sr.height;
+
+  var hide = (!v202OnStage()) || v202Tut();
+  if(hide){
+    d.info.classList.remove('on');
+    d.rep.classList.remove('on');
+    if(V202.panel) v202ClosePanel();
+    return { hidden: true };
+  }
+
+  var sum = null;
+  try{ sum = __DBG.summonerBox(); }catch(e){ sum = null; }
+  var lv = v202Rect(v202El('lvlChip'), sr);
+  var aug = v202Rect(v202El('v18augchips'), sr);
+  var rel = v202Rect(document.querySelector('#v18relics .relrow'), sr) || v202Rect(v202El('v18relics'), sr);
+  var hrt = v202Rect(v202El('v181hearts'), sr);
+
+  var S = sum && sum.left != null
+    ? { l: sum.left, r: sum.right, t: sum.top, b: sum.top + sum.h }
+    : { l: W / 2 - 27, r: W / 2 + 27, t: H - 118, b: H - 4 };
+
+  var BW1 = 34, BH1 = 34, BW2 = 46, BH2 = 34;
+
+  /* 세로 밴드 — 모모몽 발치 위, 대기석/증강칩 아래 */
+  var bandB = Math.min(S.b - 4, H - 5);
+  if(aug && aug.t > 0) bandB = Math.min(bandB, aug.t - 5);
+  if(lv && lv.t > 0) bandB = Math.min(bandB, H - 5);
+  var bandT = bandB - BH1;
+  if(bandT < 0){ bandT = 0; bandB = BH1; }
+
+  /* 왼쪽 — Lv. HUD 오른쪽 끝 ↔ 모모몽 왼쪽 */
+  var lMin = lv ? (lv.r + 6) : 6;
+  var lMax = S.l - 7;
+  var x1 = lMax - BW1;
+  if(x1 < lMin) x1 = lMin;
+  if(x1 + BW1 > W - 2) x1 = W - 2 - BW1;
+  /* 오른쪽 — 모모몽 오른쪽 ↔ 유물 슬롯(·하트) 왼쪽 */
+  var rMin = S.r + 7;
+  var rMax = rel ? (rel.l - 7) : (W - 6);
+  if(hrt && hrt.l - 7 > rMin) rMax = Math.min(rMax, hrt.l - 7);
+  var x2 = rMin;
+  if(x2 + BW2 > rMax) x2 = Math.max(rMin, rMax - BW2);
+  if(x2 + BW2 > W - 2) x2 = W - 2 - BW2;
+
+  d.info.style.left = Math.round(x1) + 'px';
+  d.info.style.top = Math.round(bandT) + 'px';
+  d.info.classList.add('on');
+  d.rep.style.left = Math.round(x2) + 'px';
+  d.rep.style.top = Math.round(bandT + (BH1 - BH2) / 2) + 'px';
+  d.rep.classList.add('on');
+
+  return {
+    hidden: false,
+    info: { l: Math.round(x1), t: Math.round(bandT), w: BW1, h: BH1 },
+    rep: { l: Math.round(x2), t: Math.round(bandT + (BH1 - BH2) / 2), w: BW2, h: BH2 },
+    summoner: { l: Math.round(S.l), r: Math.round(S.r), t: Math.round(S.t), b: Math.round(S.b) },
+    lvlChip: lv, relrow: rel, hearts: hrt, aug: aug, W: W, H: H
+  };
+}
+
+/* ------------------------------------------------------------
+   §5. 스테이지 정보 팝업
+   ------------------------------------------------------------ */
+var V202_FORM_TIP = {
+  line:     '한 줄로 늘어선 종대 — 광역 기술이 한 번에 꽂힌다',
+  wedge:    '앞줄 중앙이 가장 먼저 부딪힌다 · 탱커를 중앙에 세워라',
+  invwedge: '양 끝이 얇고 가운데가 두껍다 · 끝부터 떼어내라',
+  wings:    '좌우 날개가 따로 움직인다 · 한쪽 날개부터 정리',
+  double:   '앞줄을 뚫어도 뒤줄이 남는다 · 화력을 유지하라',
+  triple:   '세로로 깊다 · 관통·광역으로 여러 줄을 함께',
+  battery:  '후열 화력이 두껍다 · 암살자로 후열을 끊어라',
+  diamond:  '가운데가 두껍고 모서리가 빈다 · 모서리부터',
+  crest:    '물결처럼 번져 있다 · 좌우 끝을 먼저 흔들어라',
+  arrow:    '정면으로 찍어 들어온다 · 탱커로 받아 세워라',
+  hammer:   '한쪽에 무게가 실린다 · 반대쪽이 얇다',
+  column:   '세로로 길다 · 관통 피해가 잘 박힌다',
+  fork:     '세 갈래로 갈라진다 · 갈래 사이로 파고들어라',
+  crescent: '활처럼 휘어 감싼다 · 가운데를 지켜라',
+  twin:     '두 무리로 나뉜다 · 한 무리씩 끊어라',
+  spread:   '넓게 퍼져 있다 · 광역이 약하다'
+};
+var V202_GIM_TACTIC = {
+  assassin: '암살자 무리가 개전과 동시에 후열로 도약한다 · 후열 힐러·원거리를 지켜라',
+  dps:      '탱커·힐러의 방어가 두껍다 · 18초 안에 절반을 못 깎으면 패배한다',
+  solo:     '잡몹이 없다 · 보스 한 기에 화력을 모아라 · 50% 이하에서 격노한다',
+  ironwall: '앞줄 철벽은 정면으로 못 뚫는다 · 암살자를 후열에 넣어 유리대포를 끊어라 · 30초 제한'
+};
+function v202Composition(){
+  var key = '';
+  try{ key = stageLabel() + '|' + (V201.cur ? V201.cur.key : ''); }catch(e){}
+  var live = false;
+  try{ live = !!(G && G.phase === 'prep'); }catch(e){}
+  if(!live && V202.comp && V202.comp.key === key) return V202.comp;
+  var en = [];
+  try{ en = (G && G.enemies) ? G.enemies : []; }catch(e){ en = []; }
+  var groups = {}, order = [], i, e, tag, k;
+  for(i = 0; i < en.length; i++){
+    e = en[i];
+    if(!e || !e.def) continue;
+    tag = '';
+    try{ tag = v201LabelFor(e) || ''; }catch(err){ tag = ''; }
+    k = (e.def.name || e.def.id) + '|' + tag;
+    if(!groups[k]){
+      var rr = { name: '', hex: '#7a6a4e' };
+      try{ if(typeof ROLE !== 'undefined' && ROLE[e.def.role]) rr = ROLE[e.def.role]; }catch(err){}
+      groups[k] = { name: e.def.name || e.def.id, tag: tag, role: rr.name, hex: rr.hex, n: 0, boss: !!e.boss };
+      order.push(k);
+    }
+    groups[k].n++;
+    if(e.boss) groups[k].boss = true;
+  }
+  order.sort(function(a, b){
+    var A = groups[a], B = groups[b];
+    if(A.boss !== B.boss) return A.boss ? -1 : 1;
+    return (B.n - A.n) || (A.name < B.name ? -1 : 1);
+  });
+  var list = [], total = 0, bossName = '', tags = {};
+  for(i = 0; i < order.length; i++){
+    var g = groups[order[i]];
+    list.push(g);
+    total += g.n;
+    if(g.boss) bossName = g.name;
+    if(g.tag) tags[g.tag] = (tags[g.tag] || 0) + g.n;
+  }
+  var out = { key: key, list: list, total: total, boss: bossName, tags: tags };
+  if(live) V202.comp = out;
+  return out;
+}
+function v202InfoData(){
+  var out = { mode: '', stage: '', chapter: '', name: '', star: 1, form: '', gim: '', gimHint: '',
+              tactic: '', comp: null };
+  var p = null;
+  try{ p = V201.cur; }catch(e){ p = null; }
+  var inf = false;
+  try{ inf = infOn(); }catch(e){ inf = false; }
+  out.mode = inf ? '무한의 탑' : (v202Tut() ? '튜토리얼' : '스토리');
+  try{ out.stage = inf ? (clamp(G.stage, 1, 1000) + '층') : (stageLabel() + '문'); }catch(e){ out.stage = ''; }
+  try{
+    if(!inf){
+      var ch = v16Chapter();
+      if(typeof V16_CHAPTERS !== 'undefined' && V16_CHAPTERS[ch - 1]) out.chapter = '제' + ch + '장 ' + V16_CHAPTERS[ch - 1].n;
+    }
+  }catch(e){}
+  try{
+    var sd = stageDef(G.stage) || {};
+    out.name = sd.n || '';
+    out.star = +sd.star || 1;
+  }catch(e){}
+  if(p){
+    try{ out.form = V201_FORM_NAME[p.formation] || ''; }catch(e){}
+    if(p.kind){
+      try{ out.gim = V201_GIM_NAME[p.kind] || ''; }catch(e){}
+      try{ out.gimHint = v201GimHint(p.kind, p) || ''; }catch(e){}
+      out.tactic = V202_GIM_TACTIC[p.kind] || '';
+    }else{
+      out.tactic = V202_FORM_TIP[p.formation] || '';
+    }
+  }
+  out.comp = v202Composition();
+  return out;
+}
+function v202RenderInfo(){
+  var d = V202.dom; if(!d) return;
+  var i = v202InfoData();
+  var tEl = v202El('v202iTitle'), sEl = v202El('v202iSub'), bEl = v202El('v202iBody');
+  if(!bEl) return;
+  var head = (i.name ? i.name : '이번 판') + (i.stage ? (' · ' + i.stage) : '');
+  if(tEl) tEl.textContent = head;
+  if(sEl){
+    sEl.innerHTML = ''
+      + '<b class="m">' + v202Esc(i.mode) + '</b>'
+      + (i.chapter ? '<b>' + v202Esc(i.chapter) + '</b>' : '')
+      + (i.star > 1 ? '<b class="r">적 성급 ★' + i.star + '</b>' : '')
+      + (i.comp && i.comp.total ? '<b>적 ' + i.comp.total + '기</b>' : '');
+  }
+  var h = '';
+  h += '<div class="v202row"><b>진형</b><span>'
+    + (i.gim ? ('특수 기믹 · ' + v202Esc(i.gim) + (i.form ? (' · 진형 ' + v202Esc(i.form)) : ''))
+             : ((v202Esc(i.form) || '—') + ' · 일반 진형'))
+    + '</span></div>';
+  if(i.gimHint) h += '<div class="v202row tip"><b>기믹</b><span>' + v202Esc(i.gimHint) + '</span></div>';
+  if(i.tactic) h += '<div class="v202row tip"><b>공략</b><span>' + v202Esc(i.tactic) + '</span></div>';
+  var c = i.comp;
+  if(c && c.list.length){
+    var tags = [];
+    for(var tk in c.tags){ if(c.tags[tk]) tags.push(v202Esc(tk) + ' ' + c.tags[tk]); }
+    var line = '';
+    for(var x = 0; x < c.list.length && x < 14; x++){
+      var g = c.list[x];
+      var nm = g.name || '';
+      if(g.tag && nm.indexOf(g.tag) === 0) nm = nm.slice(g.tag.length).replace(/^[\s·:\-]+/, '');
+      line += '<i class="ec" style="--c:' + v202Esc(g.hex) + '">'
+        + '<em>' + v202Esc(nm) + '</em>'
+        + (g.boss ? '<u class="bs">보스</u>' : '')
+        + (g.tag ? '<u>' + v202Esc(g.tag) + '</u>' : '')
+        + '<s>×' + g.n + '</s></i>';
+    }
+    h += '<div class="v202row col"><b>적 구성</b><span class="ecl">' + line + '</span></div>';
+    if(tags.length) h += '<div class="v202row"><b>특수</b><span>' + tags.join(' · ') + '</span></div>';
+    if(c.boss) h += '<div class="v202row"><b>보스</b><span>' + v202Esc(c.boss) + '</span></div>';
+  }
+  bEl.innerHTML = h;
+}
+
+/* ------------------------------------------------------------
+   §6. 전판 딜량·힐량 팝업
+   ------------------------------------------------------------ */
+function v202RenderRep(){
+  var d = V202.dom; if(!d) return;
+  var tEl = v202El('v202rTitle'), sEl = v202El('v202rSub'), bEl = v202El('v202rBody'), totEl = v202El('v202rTot');
+  if(!bEl) return;
+  var p = V202.prev;
+  if(tEl) tEl.textContent = '전판 딜량 · 힐량';
+  if(!p){
+    if(sEl) sEl.textContent = '아직 기록이 없다';
+    if(totEl) totEl.innerHTML = '';
+    bEl.innerHTML = '<div class="v202empty">'
+      + '<b>전판 기록이 없다</b>'
+      + '<span>첫 전투를 마치면 여기에 아군 유닛별 <i>딜량</i>과 <i>힐량</i>이 남는다.<br>'
+      + '정비 화면에서 <b>출진</b>을 눌러 한 판을 끝내 보자.</span>'
+      + '</div>';
+    return;
+  }
+  if(sEl){
+    var stg = v202Esc(p.stage) + (p.mode === 'infinite' ? '' : '문');
+    sEl.innerHTML = '<b class="m">' + stg + '</b>'
+      + '<b class="r">' + v202Esc(p.result) + '</b>'
+      + (p.dur ? '<b>' + p.dur.toFixed(1) + '초</b>' : '');
+  }
+  if(totEl){
+    totEl.innerHTML = '<div class="t d"><em>딜 합계</em><b>' + v202Fmt(p.td) + '</b></div>'
+      + '<div class="t h"><em>힐 합계</em><b>' + v202Fmt(p.th) + '</b></div>';
+  }
+  var h = '';
+  for(var i = 0; i < p.rows.length; i++){
+    var r = p.rows[i];
+    var dw = v202Pct(r.dmg, p.md), hw = v202Pct(r.heal, p.mh);
+    var dp = v202Pct(r.dmg, p.td), hp = v202Pct(r.heal, p.th);
+    h += '<div class="v202u">'
+      + '<i class="ic" style="--c:' + v202Esc(r.roleHex) + '">'
+      + (r.src ? '<img alt="" src="' + r.src + '">' : '<b>' + v202Esc(r.badge) + '</b>')
+      + '</i>'
+      + '<div class="nm"><b>' + v202Esc(r.name) + '</b>'
+      + '<s><i class="gr">' + v202Esc(r.grade) + '</i>'
+      + '<i class="ro" style="--c:' + v202Esc(r.roleHex) + '">' + v202Esc(r.role) + '</i>'
+      + '<i class="st">' + (r.star > 1 ? ('★' + r.star) : '') + '</i></s></div>'
+      + '<div class="bars">'
+      + '<div class="bar d"><i style="width:' + dw.toFixed(1) + '%"></i><em>' + v202Fmt(r.dmg) + '<s>' + dp.toFixed(1) + '%</s></em></div>'
+      + '<div class="bar h"><i style="width:' + hw.toFixed(1) + '%"></i><em>' + v202Fmt(r.heal) + '<s>' + hp.toFixed(1) + '%</s></em></div>'
+      + '</div></div>';
+  }
+  bEl.innerHTML = h;
+}
+
+/* ------------------------------------------------------------
+   §7. 열기/닫기 · 주기 갱신
+   ------------------------------------------------------------ */
+function v202TogglePanel(which){
+  if(V202.panel === which){ v202ClosePanel(); return; }
+  v202OpenPanel(which);
+}
+function v202OpenPanel(which){
+  var d = v202EnsureDom(); if(!d) return false;
+  if(v202Tut() || !v202OnStage()) return false;
+  V202.panel = which;
+  if(which === 'info'){
+    V202.infoSig = '';
+    v202RenderInfo(); d.ip.classList.add('on'); d.rp.classList.remove('on');
+  } else {
+    V202.renderedAt = V202.prevAt;
+    v202RenderRep(); d.rp.classList.add('on'); d.ip.classList.remove('on');
+  }
+  try{ v202Note('open ' + which); }catch(e){}
+  return true;
+}
+function v202ClosePanel(){
+  var d = V202.dom;
+  V202.panel = '';
+  if(d){
+    if(d.ip) d.ip.classList.remove('on');
+    if(d.rp) d.rp.classList.remove('on');
+  }
+  return true;
+}
+function v202Tick(){
+  v202KillChip();
+  v202WatchPhase();
+  v202BindPauseLobby();
+  v202BindExitBox();
+  /* 확인창이 어떤 경로로 닫혀도 일시정지가 남아 있지 않게 정리 */
+  if(V202.exitFromPause && !v202ExitBoxOn()) v202PauseExitDone(false);
+  v202Layout();
+  if(V202.panel === 'rep' && V202.prevAt && V202.prevAt !== V202.renderedAt){
+    V202.renderedAt = V202.prevAt; v202RenderRep();
+  }
+  if(V202.panel === 'info'){
+    var sg = '';
+    try{ sg = stageLabel() + '|' + (V201.cur ? V201.cur.key : '') + '|' + G.phase + '|' + (G.enemies ? G.enemies.length : 0); }catch(e){}
+    if(sg !== V202.infoSig){ V202.infoSig = sg; v202RenderInfo(); }
+  }
+}
+var _v202Update = update;
+update = function(dt){
+  try{
+    V202.tick += (dt || 0);
+    if(V202.tick >= 0.35){ V202.tick = 0; v202Tick(); }
+  }catch(e){}
+  return _v202Update.apply(null, arguments);
+};
+var _v202Resize = resize;
+resize = function(){
+  var r = _v202Resize.apply(null, arguments);
+  try{ V202.sig = ''; v202Layout(); }catch(e){}
+  return r;
+};
+
+/* ------------------------------------------------------------
+   §7-b. 일시정지 모달 [전투를 끝내고 로비로] → 나가기 확인창
+   · 기존 동작: v200Resume() + v200EndRun() 으로 확인 없이 바로 로비행
+   · v20.2: v182ExitAsk() 로 #v182exitbox 확인창을 먼저 띄우고,
+            일시정지(z 20050)보다 위(z 20060)에 올린다
+   · [계속하기] → 확인창만 닫고 전투 재개 · [로비로 나가기] → 런 종료 후 로비
+   ------------------------------------------------------------ */
+function v202ExitBox(){ return document.getElementById('v182exitbox'); }
+function v202ExitBoxOn(){
+  var b = v202ExitBox();
+  return !!(b && b.classList.contains('on'));
+}
+function v202PauseClose(){
+  try{ if(typeof v200Resume === 'function') v200Resume(); }catch(e){}   /* 일시정지 화면 닫기 + V200.paused=false */
+  try{ V200.paused = false; }catch(e){}
+}
+function v202PauseExitAsk(){
+  V202.exitFromPause = true;
+  try{ V200.paused = true; }catch(e){}     /* 확인창이 떠 있는 동안 전투는 계속 멈춰 둔다 */
+  /* v18.2 모듈은 다른 스크립트 스코프라 공개 진입점(__V182__.exitAsk)으로 부른다 */
+  var ok = false;
+  try{
+    if(window.__V182__ && typeof window.__V182__.exitAsk === 'function'){ window.__V182__.exitAsk(); ok = true; }
+  }catch(e){ v202Note('exitAsk A fail ' + e); }
+  if(!ok){
+    try{ var bx = document.getElementById('v182exit'); if(bx){ bx.click(); ok = true; } }catch(e){ v202Note('exitAsk B fail ' + e); }
+  }
+  if(!ok) v202Note('exitAsk unavailable');
+  var b = v202ExitBox();
+  if(b) b.classList.add('v202over');
+  var pz = document.getElementById('v200pause');
+  if(pz) pz.classList.add('v202dim');
+  v202Note('pause → exit ask');
+  return v202ExitBoxOn();
+}
+function v202PauseExitDone(goLobby){
+  V202.exitFromPause = false;
+  var b = v202ExitBox();
+  if(b) b.classList.remove('v202over');
+  var pz = document.getElementById('v200pause');
+  if(pz) pz.classList.remove('v202dim');
+  v202PauseClose();
+  v202Note(goLobby ? 'exit ask → lobby' : 'exit ask → continue');
+  return true;
+}
+function v202BindPauseLobby(){
+  var pl = document.getElementById('v200plobby');
+  if(!pl || pl.__v202) return false;
+  pl.__v202 = 1;
+  /* 기존 핸들러(v200Resume + v200EndRun)보다 먼저 잡아 중단시킨다 */
+  pl.addEventListener('click', function(ev){
+    try{ ev.preventDefault(); }catch(e){}
+    try{ ev.stopImmediatePropagation(); }catch(e){}
+    try{ ev.stopPropagation(); }catch(e){}
+    v202PauseExitAsk();
+  }, true);
+  return true;
+}
+function v202BindExitBox(){
+  var yes = document.getElementById('v182exYes');
+  var no = document.getElementById('v182exNo');
+  var sc = document.getElementById('v182exSc');
+  function onYes(){
+    if(!V202.exitFromPause) return;
+    v202PauseExitDone(true);
+  }
+  function onNo(){
+    if(!V202.exitFromPause) return;
+    v202PauseExitDone(false);
+  }
+  if(yes && !yes.__v202){ yes.__v202 = 1; yes.addEventListener('click', onYes); }
+  if(no && !no.__v202){ no.__v202 = 1; no.addEventListener('click', onNo); }
+  if(sc && !sc.__v202){ sc.__v202 = 1; sc.addEventListener('click', onNo); }
+  return true;
+}
+
+/* ------------------------------------------------------------
+   §8. 검증 API
+   ------------------------------------------------------------ */
+window.__V202__ = {
+  ver: function(){ return V202.ver; },
+  panel: function(){ return V202.panel; },
+  open: function(which){ return v202OpenPanel(which || 'info'); },
+  close: function(){ return v202ClosePanel(); },
+  layout: function(){ return v202Layout(); },
+  /* --- 검증용 훅(게임 내부 심볼이 window 에 없으므로 모듈 안에서 대신 잡아 준다) --- */
+  gstate: function(){
+    try{ return { phase: G ? G.phase : null, run: !!(G && G.run), mode: G ? G.mode : null,
+                 stage: G ? G.stage : null, lv: G ? G.lv : null, gate: G ? +((G.gate||0)).toFixed(2) : 0 }; }
+    catch(e){ return null; }
+  },
+  ally: function(i){
+    try{ var a = (G.units || []).filter(function(u){ return u.team === 'ally' && u.state !== 'dead'; }); return a[i || 0] || null; }
+    catch(e){ return null; }
+  },
+  foe: function(i){
+    try{ var a = (G.enemies || []).filter(function(e){ return e && e.state !== 'dead'; }); return a[i || 0] || null; }
+    catch(e){ return null; }
+  },
+  dealTest: function(foeIdx, amount){           /* 아군 → 적 실제 피해 1회 */
+    var e = this.foe(foeIdx), a = this.ally(0);
+    if(!e || !a) return null;
+    var k = v202KeyOf(a), before = e.hp, b0 = V202.acc.dmg[k] || 0;
+    var ret = damage(e, amount, a);
+    var after = (e.state === 'dead') ? 0 : e.hp;
+    return { ret: ret, hpDelta: Math.round(before - after), counted: Math.round((V202.acc.dmg[k] || 0) - b0), srcId: a.id, foe: (e.def && e.def.name) || '' };
+  },
+  healTest: function(allyIdx, amount){          /* healUnit 경로 */    var u = this.ally(allyIdx);
+    if(!u) return null;
+    var k = V202.acc.heal, before = u.hp, tot0 = 0, x;
+    for(x in k) tot0 += k[x];
+    var p0 = V202.src; V202.src = u;
+    healUnit(u, amount);
+    V202.src = p0;
+    var tot1 = 0; for(x in k) tot1 += k[x];
+    return { hpBefore: Math.round(before), hpAfter: Math.round(u.hp), max: Math.round(u.maxHp), got: Math.round(u.hp - before), counted: Math.round(tot1 - tot0) };
+  },
+  woundTest: function(allyIdx, amount){         /* 검증용 — 아군을 적 공격으로 피해입힌다 */
+    var u = this.ally(allyIdx), e = this.foe(0);
+    if(!u) return null;
+    var before = u.hp;
+    damage(u, amount, e, { pierce: true });
+    return { hpBefore: Math.round(before), hpAfter: Math.round(u.hp), lost: Math.round(before - u.hp) };
+  },
+  healShotTest: function(allyIdx, amt, srcIdx){  /* 힐 탄(힐러 평타) 경로 — 실제 updateShots 를 태운다 */
+    var t = this.ally(allyIdx), s = this.ally(srcIdx == null ? 0 : srcIdx);
+    if(!t || !s) return null;
+    var k = v202KeyOf(s), h0 = V202.acc.heal[k] || 0, before = t.hp;
+    G.shots.push({ k:'heal', src:s, x:t.x, y:t.y, sx:t.x, sy:t.y, tx:t.x, ty:t.y, t:0, dur:0.02, dmg:amt, tgt:t, team:'ally' });
+    updateShots(0.2);
+    return { hpBefore: Math.round(before), hpAfter: Math.round(t.hp), got: Math.round(t.hp - before),
+             counted: Math.round((V202.acc.heal[k] || 0) - h0), srcId: s.id };
+  },
+  augDemo: function(){                          /* 좌측 증강칩을 실제로 띄워 배치 겹칭을 재기 위한 검증용 */
+    try{
+      G.augLv = { int2: 2, lv20: 1, heal25: 3, aspd12: 1, rdmg: 2, crit20: 2 };
+      G.augs = ['int2', 'int2', 'lv20', 'heal25', 'heal25', 'heal25'];
+      hudSync();
+      try{ v18RenderAugChips(); }catch(e){}
+      refreshUI();
+      var n = document.querySelectorAll('#v18augchips .augchip').length;
+      v202Layout();
+      return n;
+    }catch(e){ return -1; }
+  },
+  pauseAsk: function(){ return v202PauseExitAsk(); },
+  pauseDone: function(goLobby){ return v202PauseExitDone(!!goLobby); },
+  pauseState: function(){
+    var b = v202ExitBox();
+    var p = document.getElementById('v200pause');
+    return { fromPause: !!V202.exitFromPause, boxOn: v202ExitBoxOn(),
+             boxZ: b ? getComputedStyle(b).zIndex : null,
+             pauseOn: !!(p && p.classList.contains('on')),
+             pauseZ: p ? getComputedStyle(p).zIndex : null,
+             paused: (typeof V200 !== 'undefined') ? !!V200.paused : null };
+  },
+  boxes: function(){
+    var d = V202.dom; if(!d) return null;
+    function bb(el){ if(!el) return null; var b = el.getBoundingClientRect();
+      return { l:+b.left.toFixed(1), t:+b.top.toFixed(1), r:+b.right.toFixed(1), b:+b.bottom.toFixed(1), w:+b.width.toFixed(1), h:+b.height.toFixed(1), on:el.classList.contains('on') }; }
+    return { info: bb(d.info), rep: bb(d.rep), ip: bb(d.ip), rp: bb(d.rp),
+             lvlChip: bb(v202El('lvlChip')), relrow: bb(document.querySelector('#v18relics .relrow')),
+             hearts: bb(v202El('v181hearts')), sum: (function(){ try{ return __DBG.summonerBox(); }catch(e){ return null; } })(),
+             chip: !!v202El('v201chip') };
+  },
+  acc: function(){
+    var a = V202.acc, td = 0, th = 0, k;
+    for(k in a.dmg) td += a.dmg[k];
+    for(k in a.heal) th += a.heal[k];
+    return { on: a.on, dmg: a.dmg, heal: a.heal, totalDmg: Math.round(td), totalHeal: Math.round(th) };
+  },
+  resetAcc: function(){ v202ResetAcc(); return true; },
+  prev: function(){ return V202.prev; },
+  snapshot: function(result){ return v202Snapshot(result || '수동'); },
+  info: function(){ return v202InfoData(); },
+  comp: function(){ return v202Composition(); },
+  formTip: function(){ return V202_FORM_TIP; },
+  healShot: function(v, amt, src){ return v202HealShot(v, amt, src); },
+  src: function(v){ V202.src = (v === null ? null : v); return !!V202.src; }
 };
 
 /* ===== v18.0 bridge (엔진 스코프) ===== */
