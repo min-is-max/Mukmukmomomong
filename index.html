@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#EDE4D1">
-<title>먹먹모모몽 · v21.0 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
+<title>먹먹모모몽 · v21.1 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금</title><meta name="application-name" content="먹먹모모몽"><meta name="apple-mobile-web-app-title" content="먹먹모모몽"><meta name="description" content="먹먹모모몽 — 한지 수묵 오토배틀러 · 10장 150문 · 45종 영수"><meta property="og:title" content="먹먹모모몽"><meta property="og:description" content="먹빛으로 깨어난, 우리들의 작은 모험">
 <style>
 :root{
   --ink:#1b140d; --ink2:#120d08; --paper:#efe6d3; --paper2:#c9bda6;
@@ -3033,7 +3033,7 @@ body{ margin:0 !important; padding:0 !important }
   font-size:19px; line-height:1; font-weight:700; color:#5b3a1e;
   text-shadow:0 1px 0 rgba(255,250,236,.85); transform:translateY(-.5px);
 }
-#v202rep{ width:46px; height:34px; border-radius:17px; }
+#v202rep{ width:64px; height:34px; border-radius:17px; }
 #v202rep b{
   font-size:10px; font-weight:900; letter-spacing:-.02em; line-height:1;
   color:#7d2b1f; text-shadow:0 1px 0 rgba(255,250,236,.8);
@@ -4098,7 +4098,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
         <div class="v13stage" id="stageCard">
           <img class="v13bgimg" id="v13lobbyBg" alt="" aria-hidden="true" draggable="false">
           <div class="v13mist"></div>
-          <i id="v185ver" aria-hidden="true">v21.0</i>
+          <i id="v185ver" aria-hidden="true">v21.1</i>
 
           <div class="v13chap" id="v12rib">
             <span class="k"><i></i><em id="oChapKick">제1장</em></span>
@@ -4258,7 +4258,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
           <button id="lTest">테스트 +재화</button>
           <button id="lReset" class="ghost">진행 초기화</button>
         </div>
-        <div class="vfoot">MUKMUK MOMOMONG v21.0 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · SYNERGY · HARD MODE</div>
+        <div class="vfoot">MUKMUK MOMOMONG v21.1 · 3D ROLE DICE · 10 CHAPTERS / 150 GATES · SYNERGY · HARD MODE</div>
       </div>
     </div>
 
@@ -4953,7 +4953,7 @@ var STAGE_BONUS_MIN = 55, STAGE_BONUS_MAX = 70;   /* v18.0 — 문 클리어 보
 var KILL_DROP = 4;                /* v18.0 — 처치 1당 3 → 4 */                 // 처치 1당 먹물
 var GATE_DUR = 1.45;               // 전진 스크롤 연출
 var STAGE_MAX = 15;                         // v9.0 — 제1장 1-1 ~ 1-15
-var COLS = 9, ROWS = 8;            // v7.7 — 0~2 적(3행) · 3 중립(1행) · 4~7 아군(4행) = 9열 × 8행(아군 36칸)
+var COLS = 7, ROWS = 8;            // v21.1 — 0~2 적(3행) · 3 중립(1행) · 4~7 아군(4행) = 7열 × 8행(아군 28칸)
 var FOE_ROWS = 3;                  // 적 진영 행 수
 var NEUTRAL_ROW = 3;               // v7.5 — 어느 진영도 배치·드래그·소환할 수 없는 중립 지대(1행)
 var ALLY_START = 4;                // v7.5 — 아군 진영 첫 행
@@ -16225,9 +16225,9 @@ function v16RefreshBoss(){
    H. UI 부팅
    ------------------------------------------------------------ */
 function v16Title(){
-  try{ document.title = '먹먹모모몽 · v21.0 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금'; }catch(e){}
+  try{ document.title = '먹먹모모몽 · v21.1 · 3D 직업 주사위 · 10장 150문 · 45종 뒷모습 전투 · 시너지 · 어려움 해금'; }catch(e){}
   var f = document.querySelector('#vset .vfoot');
-  if(f) f.textContent = 'MUKMUK MOMOMONG v21.0 · 3D ROLE DICE · SYNERGY · ID CLOUD SAVE';
+  if(f) f.textContent = 'MUKMUK MOMOMONG v21.1 · 3D ROLE DICE · SYNERGY · ID CLOUD SAVE';
 }
 function v16Brand(){
   var sc = $('stageCard');
@@ -32984,9 +32984,9 @@ function v202EnsureDom(){
   b2.id = 'v202rep';
   b2.type = 'button';
   b2.className = 'v202btn';
-  b2.setAttribute('aria-label', '전판 딜량·힐량');
-  b2.setAttribute('title', '전판 딜량·힐량');
-  b2.innerHTML = '<b>딜·힐</b>';
+  b2.setAttribute('aria-label', '전투 정보');
+  b2.setAttribute('title', '전투 정보 — 전판 딜량·힐량');
+  b2.innerHTML = '<b>전투 정보</b>';
   host.appendChild(b2);
 
   var m1 = document.createElement('div');
@@ -33078,7 +33078,7 @@ function v202Layout(){
     ? { l: sum.left, r: sum.right, t: sum.top, b: sum.top + sum.h }
     : { l: W / 2 - 27, r: W / 2 + 27, t: H - 118, b: H - 4 };
 
-  var BW1 = 34, BH1 = 34, BW2 = 46, BH2 = 34;
+  var BW1 = 34, BH1 = 34, BW2 = 64, BH2 = 34;
 
   /* 세로 밴드 — 모모몽 발치 위, 대기석/비급칩 아래 */
   var bandB = Math.min(S.b - 4, H - 5);
@@ -33571,7 +33571,7 @@ window.__V202__ = {
    ============================================================================ */
 
 var V21 = {
-  ver: '21.0',
+  ver: '21.1',
   sel: null,            /* 신화 조합표에서 고른 레시피 id */
   sig: '',
   pwSig: '',
@@ -34423,6 +34423,273 @@ function v18ApplyRelicStats(u){ if(window.__V18API__) window.__V18API__.relic(u)
 function augLv(id){ return window.__V18API__ ? window.__V18API__.augLv(id) : 0; }
 function relicSum(k){ return window.__V18API__ ? window.__V18API__.sum(k) : 0; }
 if(window.__V18API__) AUGS = window.__V18API__.AUGS;
+/* V21_1_MARK */
+/* ============================================================================
+   v21.1 — 전장 7×4 확대 · [전투 정보] 버튼 · 하단 여백 정리
+   기준: v21.0 정본 (work_v21_1/index_v21_0b.html · md5 4955926032211b6c1c0631b68f8183de)
+   ----------------------------------------------------------------------------
+   1. 전장 가로 9칸 → 7칸 (COLS = 7). 줄어든 2칸만큼 육각 타일과 영수가 커진다.
+      · v20.1 진형 16종 좌표를 7열(0~6)로 결정적 압축 — Math.round(c × 6/8), 중앙 대칭 보존
+      · 적 배치·보스 칸·드래그·사거리·이동은 모두 COLS 기반이라 0~6 밖으로 나가지 않는다
+      · 안전망 A — v201Put·setCell 진입 좌표 클램프(0~COLS-1 / 0~ROWS-1)
+      · 안전망 B — 정비 화면에서 범위 밖 유닛을 빈 칸으로 회수(v211Sweep)
+      · 철벽진 — 9열 시절과 벽 전체 체력이 같도록 벽 1기당 × 9/7
+   2. 모모몽 오른쪽 아래 [딜·힐] → [전투 정보] (집계·팝업 동작은 그대로)
+   3. 하단 패널에서 늘어나던 빈 칸(#v181gap) 제거 — 확보한 세로를 전장에 넘긴다
+   ============================================================================ */
+var V211 = {
+  ver: '21.1',
+  cols: COLS,
+  formN: 0,
+  sweepN: 0,
+  ironScale: 9 / COLS,
+  err: []
+};
+function v211Note(s){ try{ if(V201 && V201.log) { V201.log.push('[v211] ' + s); if(V201.log.length > 260) V201.log.shift(); } }catch(e){} }
+function v211ClampC(c){
+  c = Math.round(+c);
+  if(!isFinite(c)) c = Math.floor(COLS / 2);
+  return c < 0 ? 0 : (c > COLS - 1 ? COLS - 1 : c);
+}
+function v211ClampR(r){
+  r = Math.round(+r);
+  if(!isFinite(r)) r = 0;
+  return r < 0 ? 0 : (r > ROWS - 1 ? ROWS - 1 : r);
+}
+
+/* ---------------------------------------------------------------
+   1-a. 진형 16종 좌표 — 9열(0~8) → 7열(0~6) 압축
+   --------------------------------------------------------------- */
+function v211Form7(list){
+  var out = [], seen = {}, i, c0, r, c, k;
+  for(i = 0; i < (list || []).length; i++){
+    c0 = +list[i][0]; r = +list[i][1];
+    if(!isFinite(c0) || !isFinite(r)) continue;
+    c = v211ClampC(Math.round(c0 * (COLS - 1) / 8));
+    r = v211ClampR(r);
+    k = r * 100 + c;
+    if(seen[k]) continue;
+    seen[k] = 1;
+    out.push([c, r]);
+  }
+  return out;
+}
+(function v211PatchForms(){
+  try{
+    if(typeof V201_FORM !== 'object' || !V201_FORM) return;
+    var n = 0, key;
+    for(key in V201_FORM){
+      if(!V201_FORM.hasOwnProperty(key)) continue;
+      V201_FORM[key] = v211Form7(V201_FORM[key]);
+      n++;
+    }
+    V211.formN = n;
+  }catch(e){ V211.err.push('form:' + e); }
+})();
+
+/* ---------------------------------------------------------------
+   1-b. 좌표 안전망 — 적 배치 · 아군 배치
+   --------------------------------------------------------------- */
+var _v211Put = (typeof v201Put === 'function') ? v201Put : null;
+if(_v211Put){
+  v201Put = function(u, c, r){
+    c = v211ClampC(c); r = v211ClampR(r);
+    if(!G || !G.cells || !G.cells[r] || G.cells[r][c]) return false;
+    return _v211Put(u, c, r);
+  };
+}
+var _v211SetCell = (typeof setCell === 'function') ? setCell : null;
+if(_v211SetCell){
+  setCell = function(u, c, r){
+    c = v211ClampC(c); r = v211ClampR(r);
+    return _v211SetCell(u, c, r);
+  };
+}
+
+/* ---------------------------------------------------------------
+   1-c. 철벽진 — 벽 전체 체력을 9열 시절과 같게 (7기 × 9/7 = 9기분)
+   --------------------------------------------------------------- */
+var _v211Rebuild = (typeof v201Rebuild === 'function') ? v201Rebuild : null;
+if(_v211Rebuild){
+  v201Rebuild = function(plan){
+    var n = _v211Rebuild.apply(null, arguments);
+    try{
+      if(plan && plan.kind === 'ironwall' && V211.ironScale !== 1 && V201 && V201.walls){
+        for(var i = 0; i < V201.walls.length; i++){
+          var w = V201.walls[i];
+          w.maxHp = Math.max(1, Math.round(w.maxHp * V211.ironScale));
+          w.hp = w.maxHp;
+          w.homeMaxHp = w.maxHp;
+        }
+        plan.wallHp = V201.walls.length ? V201.walls[0].maxHp : plan.wallHp;
+      }
+    }catch(e){ V211.err.push('iron:' + e); }
+    return n;
+  };
+}
+
+/* ---------------------------------------------------------------
+   1-d. 범위 밖 유닛 회수 — 정비 화면에서만 (전투 중 이동 방해 금지)
+   --------------------------------------------------------------- */
+function v211Sweep(){
+  if(!G || !G.cells) return 0;
+  var moved = 0, li, i, v, c, r, ok, spot, p;
+  function rescue(v){
+    var old = v.cell;
+    try{ if(old && G.cells[old.r] && G.cells[old.r][old.c] === v) G.cells[old.r][old.c] = null; }catch(e){}
+    spot = null;
+    try{ spot = (v.team === 'ally') ? freeAllyCellFor(v.def) : v201FreeFoeCell(); }catch(e){ spot = null; }
+    if(!spot){ v.cell = null; return false; }
+    v.cell = { c: spot.c, r: spot.r };
+    G.cells[spot.r][spot.c] = v;
+    p = gridPos(spot.c, spot.r);
+    v.x = p.x; v.y = p.y;
+    if(v.homeX != null){ v.homeX = p.x; v.homeY = p.y; }
+    if(v.spawnCell && (!v.spawnCell.c || v.spawnCell.c >= COLS)) v.spawnCell = { c: spot.c, r: spot.r };
+    moved++;
+    return true;
+  }
+  var lists = [G.units || [], G.enemies || []];
+  for(li = 0; li < lists.length; li++){
+    for(i = 0; i < lists[li].length; i++){
+      v = lists[li][i];
+      if(!v || v.state === 'dead' || !v.cell) continue;
+      c = v.cell.c; r = v.cell.r;
+      ok = (c >= 0 && c < COLS && r >= 0 && r < ROWS && G.cells[r] && G.cells[r][c] === v);
+      if(ok) continue;
+      rescue(v);
+    }
+  }
+  /* 7열 밖에 남은 점유 흔적 정리(세이브·이전 빌드 잔재) */
+  for(r = 0; r < ROWS; r++){
+    if(!G.cells[r]) continue;
+    for(c = COLS; c < 24; c++) if(G.cells[r][c]) G.cells[r][c] = null;
+  }
+  if(moved) V211.sweepN += moved;
+  return moved;
+}
+
+/* ---------------------------------------------------------------
+   2. [딜·힐] → [전투 정보]
+   --------------------------------------------------------------- */
+function v211Label(){
+  var b = document.getElementById('v202rep');
+  if(!b) return false;
+  if(b.getAttribute('data-v211') === '1') return true;
+  b.setAttribute('aria-label', '전투 정보');
+  b.setAttribute('title', '전투 정보 — 전판 딜량·힐량');
+  b.innerHTML = '<b>전투 정보</b>';
+  b.setAttribute('data-v211', '1');
+  return true;
+}
+
+/* ---------------------------------------------------------------
+   3. 화면 갱신 연결 · 부팅 후 재계산
+   --------------------------------------------------------------- */
+var _v211RefreshUI = refreshUI;
+refreshUI = function(){
+  var r = _v211RefreshUI.apply(null, arguments);
+  try{ v211Label(); }catch(e){ V211.err.push('label:' + e); }
+  try{ if(G && G.phase !== 'battle') v211Sweep(); }catch(e){ V211.err.push('sweep:' + e); }
+  return r;
+};
+(function v211Observe(){
+  try{
+    var host = document.getElementById('stage');
+    if(host && window.MutationObserver){
+      var mo = new MutationObserver(function(){ try{ v211Label(); }catch(e){} });
+      mo.observe(host, { childList: true });
+    }
+  }catch(e){ V211.err.push('mo:' + e); }
+  function relayout(){
+    try{ v211Label(); resize(); }catch(e){ V211.err.push('resize:' + e); }
+  }
+  setTimeout(relayout, 60);
+  setTimeout(relayout, 600);
+  setTimeout(relayout, 1600);
+})();
+
+/* ---------------------------------------------------------------
+   검증 API
+   --------------------------------------------------------------- */
+window.__V211__ = {
+  ver: function(){ return V211.ver; },
+  grid: function(){
+    var out = { cols: COLS, rows: ROWS, foeRows: FOE_ROWS, allyStart: ALLY_START,
+                allyCells: COLS * (ROWS - ALLY_START), centerOrder: CENTER_ORDER.slice(),
+                hexW: +L.hexW.toFixed(2), hexH: +L.hexH.toFixed(2), unitH: +L.unitH.toFixed(2),
+                boardY: +L.boardY.toFixed(1), gridTop: L.gy0, gridBottom: +L.gy1.toFixed(1),
+                W: W, H: H };
+    return out;
+  },
+  forms: function(){
+    var out = {}, key;
+    for(key in V201_FORM){
+      if(!V201_FORM.hasOwnProperty(key)) continue;
+      out[key] = V201_FORM[key].map(function(p){ return [p[0], p[1]]; });
+    }
+    return out;
+  },
+  formStats: function(){
+    var out = [], key, i, a, max, mins, seen, uniq;
+    for(key in V201_FORM){
+      if(!V201_FORM.hasOwnProperty(key)) continue;
+      a = V201_FORM[key]; max = 0; mins = 99; seen = {}; uniq = 0;
+      for(i = 0; i < a.length; i++){
+        if(a[i][0] > max) max = a[i][0];
+        if(a[i][0] < mins) mins = a[i][0];
+        var k = a[i][1] * 100 + a[i][0];
+        if(!seen[k]){ seen[k] = 1; uniq++; }
+      }
+      out.push({ key: key, n: a.length, minC: mins, maxC: max, uniq: uniq });
+    }
+    return out;
+  },
+  preview: function(ch, door){ return v201Preview(ch, door); },
+  towerPreview: function(f){ return v201TowerPreview(f); },
+  sweep: function(){ return v211Sweep(); },
+  label: function(){
+    var b = document.getElementById('v202rep');
+    if(!b) return null;
+    var r = b.getBoundingClientRect();
+    return { on: b.classList.contains('on'), txt: b.textContent, aria: b.getAttribute('aria-label'),
+             w: +r.width.toFixed(1), h: +r.height.toFixed(1),
+             l: +r.left.toFixed(1), t: +r.top.toFixed(1), patched: b.getAttribute('data-v211') };
+  },
+  layout: function(){
+    function box(sel){
+      var e = document.querySelector(sel);
+      if(!e) return null;
+      var r = e.getBoundingClientRect();
+      return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1), b: +r.bottom.toFixed(1) };
+    }
+    var bd = document.getElementById('board');
+    return {
+      stage: box('#stage'), board: box('#board'), gap: box('#v181gap'),
+      top: box('#v181top'), dice: box('#diceRow'), btns: box('.btns'), meta: box('.btns + #v181gap + .meta') || box('.meta'),
+      cmds: box('.cmds'), sortie: box('#sortie'), rep: box('#v202rep'), info: box('#v202info'),
+      boardScroll: bd ? { sh: bd.scrollHeight, ch: bd.clientHeight } : null
+    };
+  },
+  cellsOut: function(){
+    var bad = [];
+    (G ? G.enemies : []).forEach(function(e){
+      if(e.cell && (e.cell.c < 0 || e.cell.c >= COLS || e.cell.r < 0 || e.cell.r >= ROWS)) bad.push('foe:' + e.def.id);
+    });
+    (G ? G.units : []).forEach(function(u){
+      if(u.cell && (u.cell.c < 0 || u.cell.c >= COLS || u.cell.r < 0 || u.cell.r >= ROWS)) bad.push('ally:' + u.def.id);
+    });
+    return bad;
+  },
+  iron: function(){
+    return { scale: V211.ironScale, walls: (V201 && V201.walls ? V201.walls.length : 0),
+             wallHp: (V201 && V201.walls && V201.walls[0]) ? Math.round(V201.walls[0].maxHp) : 0,
+             kind: V201 && V201.cur ? (V201.cur.kind || '') : '' };
+  },
+  state: function(){ return { cols: COLS, sweepN: V211.sweepN, formN: V211.formN, err: V211.err.slice(0, 8) }; }
+};
+v211Note('v21.1 module loaded · cols=' + COLS + ' · forms=' + V211.formN);
+
 /* ===== /v18.0 bridge ===== */
 
 boot();
@@ -35450,5 +35717,40 @@ boot();
 #v189rw .rw.done{background:rgba(70,130,90,.16);border-color:rgba(90,170,110,.35)}
 #v189rw .note{padding:4px 14px 12px;font-size:8px;font-weight:700;line-height:1.5;color:rgba(246,226,184,.45)}
 </style>
+<style id="v21_1css">
+/* ============================================================================
+   v21.1 §2·§3 — [전투 정보] 버튼 · 하단 패널 여백 정리
+   ============================================================================ */
+/* §2 — 라벨이 길어져 알약 폭을 46 → 64px */
+#v202rep{ width:64px; height:34px; border-radius:17px; }
+#v202rep b{ font-size:9.5px; letter-spacing:-.03em; white-space:nowrap; }
+
+/* §3 — 패널은 내용 높이에 맞춘다(빈 칸이 늘어나지 않게) · 남는 세로는 전장이 가져간다 */
+#stage{ flex:1 1 auto; height:auto; }
+#board{ flex:0 0 auto; height:auto;
+  padding-top:52px;
+  padding-bottom:max(8px, env(safe-area-inset-bottom)); }
+#app.battle #stage{ flex:1 1 auto; height:auto; }
+#app.battle #board{ flex:0 0 auto; height:auto; padding-top:52px;
+  padding-bottom:max(8px, env(safe-area-inset-bottom)); }
+
+/* 늘어나던 빈 칸(#v181gap) 제거 — 소환 줄과 하단 [조합/강화/족보표/비급] 사이를 붙인다 */
+#board > #v181gap{ display:none; }
+
+/* 줄 사이 여백 — 위(주사위)는 조금 숨 쉬고, 아래(메타·명령)는 촘촘하게 */
+#board > #v181top{ margin-top:0; }
+#board > #diceRow{ margin-top:2px; }
+#board > .btns{ margin-top:5px; }
+#board > .meta,
+#app.battle #board > .meta{ margin:7px 2px 4px; }
+#board > .cmds,
+#app.battle #board > .cmds{ margin-top:7px; }
+
+/* 전투 중에도 패널 높이는 그대로 — 출진 순간 전장이 다시 확대되지 않게 */
+#app.battle #board > #diceRow{ height:48px; }
+#app.battle #board > .btns{ height:40px; }
+
+/* 대기석 라벨·하단 명령 줄이 잘리지 않도록 살짝만 보정 */
+#board > .cmds button{ height:24px; }</style>
 </body>
 </html>
