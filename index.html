@@ -7509,6 +7509,10 @@ function stepUnit(u, dt, foes){
   var t = u.tgt;
   var rngC = (u.tgtKind === 'ally') ? 3 : (u.rangeCells || 1);
   var d = (t.cell && u.cell) ? hexDist(u.cell, t.cell) : 99;
+  if(d <= rngC && rngC===1 && u.def.id==='lynx' && t.hop &&
+      Math.hypot((u.x-t.x)/L.hexW,(u.y-t.y)/L.hexH)>1.18){
+    u.state='idle';u.anim+=dt;return;
+  }
   if(d <= rngC){
     u.waitT = 0;
     u.state = 'attack';
@@ -7771,7 +7775,10 @@ function drawUnit(u){
       if(u.state === 'attack'){
         var lu = Math.max(0, 1 - (u.atkT || 0) / 0.20);
         /* v16.1 — 아래를 보는 아군은 좌우 대신 아래로 내디딘다 */
-        if(u.team === 'ally' && v15InField(u) && v16FacingDown(u)) lungeY = lu * lu * 3.4;
+        if(u.def.id==='lynx' && u.tgt){
+          var dx=u.tgt.x-u.x,dy=u.tgt.y-u.y,dist=Math.hypot(dx,dy)||1;
+          lunge=lu*lu*4*dx/dist;lungeY=lu*lu*4*dy/dist;
+        } else if(u.team === 'ally' && v15InField(u) && v16FacingDown(u)) lungeY = lu * lu * 3.4;
         else lunge = lu * lu * 4.4 * (u.facing < 0 ? -1 : 1);
       }
       if(u.state === 'dead') fall = Math.min(1, (u.deadT || 0) / 0.42);
@@ -11245,6 +11252,20 @@ function focusBenchRail(){
 }
 function focusStart(){
  focusMount();
+ const diceRow=$('diceRow'), visibleDice=$('fDice');
+ function syncDice(){
+   Array.from(diceRow.children).forEach(function(die,i){
+     const button=visibleDice.children[i], face=die.querySelector('img');
+     if(!button || !face)return;
+     const img=button.firstElementChild, src=face.getAttribute('src');
+     if(src && img.getAttribute('src')!==src)img.setAttribute('src',src);
+     img.alt=face.alt;
+     button.classList.toggle('rolling',die.classList.contains('rolling'));
+     button.setAttribute('aria-pressed',String(die.classList.contains('sel')));
+   });
+ }
+ new MutationObserver(syncDice).observe(diceRow,{subtree:true,childList:true,attributes:true,attributeFilter:['src','alt','class']});
+ syncDice();
  focusReady=true;
  var root=document.documentElement;
  function sync(){
@@ -11302,8 +11323,8 @@ function focusMount(){
  ui.innerHTML=
  '<div id="fTop"><div class="fMain"><div class="fStage"><small>제1장 · 청석의 문</small><h1><b id="fNumber"></b> <span id="fName"></span></h1></div><span id="fLives" aria-label="목숨"></span><button class="fGear" data-game="btlSet" aria-label="전투 설정"></button></div>'+
  '<div class="fRoute"><div id="fSteps" aria-hidden="true"></div><b id="fDoor"></b><span>최종 1-15</span></div>'+
- '<div id="fClock5" aria-label="전투 남은 시간"><span>남은 시간</span><progress id="fMeter5" aria-label="전투 남은 시간"></progress><b id="fTime"></b></div><div class="fScout"><button id="fPower" data-panel="rep" aria-label="아군과 상대 전투 기록" title="전투 기록 보기"><span class="fSide jade"><em>아군</em><b id="fAlly"></b></span><i class="fDuel" aria-hidden="true">對</i><span class="fSide red"><em>적</em><b id="fFoe"></b></span><small class="fRec5">기록 ›</small><span class="fBalance" aria-hidden="true"></span></button><div class="fScoutEnd"><button data-extra="speed" class="fSpeed5" aria-label="전투 배속 변경"></button><button data-panel="info" id="fEnemy"><span class="fFoeSeal"><img id="fFoeArt" alt=""></span><b>적 정보</b><i>›</i></button></div></div></div>'+
- "<div id=\"fFoot\"><div id=\"fPrep\"><div class=\"fTools6\"><button class=\"fBook6\" data-game=\"btnRecipe\" aria-label=\"신화 조합\"><i aria-hidden=\"true\">合</i>조합</button><div id=\"fAugs6\" role=\"group\" aria-label=\"선택한 비급\"></div><button class=\"fBook6\" data-game=\"btnCodex\" aria-label=\"주사위 족보표\"><i aria-hidden=\"true\">譜</i>족보표</button></div>"+
+ '<div id="fClock5" aria-label="전투 남은 시간"><span>남은 시간</span><progress id="fMeter5" aria-label="전투 남은 시간"></progress><b id="fTime"></b></div><div class="fScout"><button id="fPower" data-panel="rep" aria-label="아군과 상대 전투 기록" title="배치한 영수의 예상 전력입니다. 스킬과 상성에 따라 결과가 달라집니다. 누르면 전투 기록을 봅니다."><span class="fSide jade"><em>아군</em><b id="fAlly"></b></span><i class="fDuel" aria-hidden="true">對</i><span class="fSide red"><em>적</em><b id="fFoe"></b></span><small class="fRec5">추정 ›</small><span class="fBalance" aria-hidden="true"></span></button><div class="fScoutEnd"><button data-extra="speed" class="fSpeed5" aria-label="전투 배속 변경"></button><button data-panel="info" id="fEnemy"><span class="fFoeSeal"><img id="fFoeArt" alt=""></span><b>적 정보</b><i>›</i></button></div></div></div>'+
+ "<div id=\"fFoot\"><div id=\"fPrep\"><div class=\"fTools6\"><button class=\"fBook6\" data-game=\"btnRecipe\" aria-label=\"신화 조합\"><i aria-hidden=\"true\">合</i><b>조합</b></button><div id=\"fAugs6\" role=\"group\" aria-label=\"선택한 비급\"></div><button class=\"fBook6\" data-game=\"btnCodex\" aria-label=\"주사위 족보표\"><i aria-hidden=\"true\">譜</i>족보표</button></div>"+
 "<div class=\"fContext5\"><div class=\"fWallet\"><img id=\"fInkIcon\" alt=\"\"><span>먹물</span><b id=\"fInk\"></b><span class=\"fGains\"><span>예상 이자 <b id=\"gainInt\"></b></span><span>클리어 보수 <b id=\"gainClear\"></b></span></span></div><div class=\"fPreview5\"><img id=\"fPreview\" alt=\"\"><b id=\"fPreviewName\"></b><span id=\"fHandName\"></span></div></div>"+
  '<div id="fDice">'+[0,1,2,3,4].map(function(i){return '<button data-die="'+i+'"><img alt=""><small>다시 굴림</small></button>';}).join('')+'</div>'+
 "<div id=\"fNativeActions\"></div></div><button id=\"fGo\" data-game=\"sortie\"><i>戰</i><b>출진</b><small id=\"fCrew\"></small><span>›</span></button>"+
@@ -11442,6 +11463,13 @@ function focusPaint(){
  var battle=G.phase==='battle', power=v21Power(),stage=stageDef(G.stage);
  focusEls.ui.dataset.fight=battle?'1':'0';
  focusStatus6();
+ var recipe=focusEls.ui.querySelector('.fBook6[data-game=btnRecipe]'),ready=!!mythReadyRec();
+ recipe.classList.toggle('canSummon',ready);
+ var label=ready?'신화 소환 가능':'조합';
+ if(recipe.lastElementChild.textContent!==label){recipe.lastElementChild.textContent=label;recipe.setAttribute('aria-label',label);}
+ var sortie=$('fGo').querySelector('b'),verb=battle?'전투 중':'출진';
+ if(sortie.textContent!==verb)sortie.textContent=verb;
+ Array.from($('fDice').children).forEach(function(b){b.disabled=battle;});
  $('fLives').setAttribute('aria-label','목숨 '+G.lives+' / 3');txt('fLives','♥'.repeat(Math.max(0,G.lives))+'♡'.repeat(Math.max(0,3-G.lives)));
  focusRoute(stage,txt);
  var foe=G.enemies.find(function(u){return u.boss;})||G.enemies[0];
@@ -11458,11 +11486,12 @@ txt('fAlly',power.a.toLocaleString('ko-KR'));txt('fFoe',power.e.toLocaleString('
   $('fClock5').classList.toggle('urgent',left<=10);
   txt('fTime',Math.ceil(left)+'초');
  }txt('fKills',($('bbKill')?.textContent||'')+' 처치');
- focusEls.ui.querySelector('[data-extra=speed]').textContent='×'+V200.speed;var h=evaluate(dice),picks=summonPreview(h),def=picks[0]?.def;
+ focusEls.ui.querySelector('[data-extra=speed]').textContent='×'+V200.speed;
+ if(!rolling){var h=evaluate(dice),picks=summonPreview(h),def=picks[0]?.def;
  txt('fPreviewName',picks.map(function(p){return p.def.name;}).join(' · '));txt('fHandName',h.name);
- if(def){var img=$('prevThumbs').querySelector('img');if(img&&img.src&&$('fPreview').getAttribute('src')!==img.src)$('fPreview').src=img.src;}
- Array.from($('fDice').children).forEach(function(b,i){var im=b.firstElementChild,v=dice[i];if(b.dataset.value!==String(v)){im.src=faceSrc(i,v);im.alt=v+'눈 · '+DICE_ROLE3D[v-1];b.dataset.value=v;}b.setAttribute('aria-pressed',String(!!rerollSel[i]));});
- focusEls.ui.querySelectorAll('[data-game]').forEach(function(b){var el=$(b.dataset.game);if(el)b.disabled=!!el.disabled||!!(rolling&&['draw','reroll','hold'].includes(b.dataset.game));});
+ if(def){var img=$('prevThumbs').querySelector('img');if(img&&img.src&&$('fPreview').getAttribute('src')!==img.src)$('fPreview').src=img.src;}}
+
+ focusEls.ui.querySelectorAll('[data-game]').forEach(function(b){var el=$(b.dataset.game);if(el)b.disabled=(battle&&b.id==='fGo')||!!el.disabled||!!(rolling&&['draw','reroll','hold'].includes(b.dataset.game));});
 
 }
 
@@ -26572,28 +26601,7 @@ drawUnit = function(u){
     ctx.restore();
   }
   var r = _v19DrawUnit.apply(null, arguments);
-  /* 강화 단계 상시 표시 — 성급(별)과 다른 모양(발밑 금테 + 작은 Lv 점) */
-  if(u.state !== 'dead' && lv > 1 && !u.auraOff){
-    var sc = clamp(u.v19upT > 0 ? 1 + (1 - u.v19upT / (u.v19upDur || 0.9)) * 0.18 : 1, 1, 1.2);
-    ctx.save();
-    var bw = Math.min(boxH * 0.62, L.hexW * 0.98) * sc;
-    var by = u.y - 2.2;
-    var strength = clamp(lv / LVL_MAX, 0.2, 1);
-    ctx.beginPath();
-    ctx.ellipse(u.x, by, bw * 0.5, Math.max(2.2, bw * 0.13), 0, 0, 6.2832);
-    ctx.strokeStyle = 'rgba(198,158,74,' + (0.35 + 0.5 * strength).toFixed(3) + ')';
-    ctx.lineWidth = 1 + 0.6 * strength;
-    ctx.stroke();
-    /* 단계 점 — 최대 4개(강화 Lv2~5) */
-    var n = clamp(lv - 1, 1, LVL_MAX - 1);
-    for(var i = 0; i < n; i++){
-      ctx.beginPath();
-      ctx.arc(u.x - (n - 1) * 3.4 / 2 + i * 3.4, by - 4.4 - (u.v19upT > 0 ? 1 : 0), 1.05, 0, 6.2832);
-      ctx.fillStyle = 'rgba(255,240,206,' + (0.5 + 0.34 * strength).toFixed(3) + ')';
-      ctx.fill();
-    }
-    ctx.restore();
-  }
+
   return r;
 };
 var _v19Update = update;
@@ -26972,7 +26980,7 @@ function v19TutMount(){
   if(el) return el;
   el = v19C('div', '', '<div class="v19hl" id="v19hl" aria-hidden="true"><i></i><b></b></div>'
     + '<div class="v19say" id="v19say" role="dialog" aria-live="polite">'
-    + '<div class="por"><img id="v19por" alt="무늘이"><b>無</b></div>'
+    + '<div class="por"><img id="v19por" alt=""></div>'
     + '<div class="tx"><b class="nm">무늘이</b><p id="v19sayTx">—</p>'
     + '</div>'
     + '<i class="v19ink"></i></div>'
@@ -26997,6 +27005,38 @@ function v19TutHide(){
   var hl = v19El('v19hl');
   if(hl) hl.classList.remove('on');
 }
+let finishGuideLine=null;
+function paintGuideLine(box,html){
+  if(finishGuideLine)finishGuideLine();
+  box.innerHTML=html;
+  box.setAttribute('aria-label',box.textContent);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const full=document.createElement('span'), ink=document.createElement('span');
+  full.className='guideMeasure';full.setAttribute('aria-hidden','true');
+  full.append(...Array.from(box.childNodes));ink.innerHTML=full.innerHTML;
+  ink.setAttribute('aria-hidden','true');box.replaceChildren(full,ink);
+  const walker=document.createTreeWalker(ink,NodeFilter.SHOW_TEXT), parts=[];
+  while(walker.nextNode()){
+    const node=walker.currentNode;
+    parts.push({node:node,text:Array.from(node.data),shown:0});node.data='';
+  }
+  let frame=0,index=0,shown=0;
+  const start=performance.now();
+  function finish(){cancelAnimationFrame(frame);box.innerHTML=html;finishGuideLine=null;}
+  function tick(now){
+    let count=Math.floor((now-start)/24)+1;
+    while(index<parts.length && shown<count){
+      const part=parts[index],end=Math.min(part.text.length,part.shown+count-shown);
+      part.node.appendData(part.text.slice(part.shown,end).join(''));
+      shown+=end-part.shown;part.shown=end;
+      if(end===part.text.length)index++;
+    }
+    if(index===parts.length){finish();return;}
+    frame=requestAnimationFrame(tick);
+  }
+  finishGuideLine=finish;tick(start);
+}
+
 function v19TutSay(text, opt){
   opt = opt || {};
   if(V19T.frozen) return;
@@ -27004,7 +27044,7 @@ function v19TutSay(text, opt){
   var el = v19TutMount();
   if(el && el.style.display === 'none') el.style.display = 'block';
   var tx = v19El('v19sayTx');
-  if(tx) tx.innerHTML = text;
+  if(tx) paintGuideLine(tx,text);
   var btn = v19El('v19sayNext');
   var nvHide = (opt.btn === false);                       /* v19.4 — 이 단계에는 진행 버튼이 없다 */
   if(btn){
@@ -27021,6 +27061,7 @@ function v19TutSay(text, opt){
   V19T.cur = opt;
 }
 function v19TutNext(){
+  if(finishGuideLine){finishGuideLine();return;}
   if(V19T.busy) return;
   var opt = V19T.cur || {};
   if(opt.onNext){ var f = opt.onNext; V19T.cur = null; try{ f(); }catch(e){} return; }
@@ -27486,7 +27527,7 @@ v19TutStep({id:'w37', say:'역시 재료만으로는 무리야. <b>네 마리를
       v19TutWipeAllies();
       G.phase = 'prep'; G.gate = 0; G.mode = 'tutpractice';
       G.lv = 4;
-      V19T.stageOverride = V19_TUT_STAGES[11];
+      V19T.stageOverride = V19_TUT_STAGES[12];
       v19TutPlace('baihu', 1); v19TutPlace('lion', 1); v19TutPlace('leopard', 1); v19TutPlace('lynx', 1);
       v19TutForceInk(40);
       spawnStageEnemies(); resize(); refreshUI();
@@ -28938,57 +28979,10 @@ drawUnit = function(u){
       catch(e){ return r; }
       if(!(px > 0) && !(py > 0)) return r;
     }
-    var hw = (L && L.hexW) ? L.hexW : 30;
-    var pulse = 0.78 + 0.22 * Math.sin((G.time || 0) * 3.1);
-    var rx = Math.min(hw * 0.52, 28), ry = Math.max(3.8, rx * 0.34);
-    var st = Math.min(1, lv / LVL_MAX);
     ctx.save();
-    /* 발광 */
-    var g2 = ctx.createRadialGradient(px, py - 2, 1, px, py - 2, rx * 1.55);
-    g2.addColorStop(0, 'rgba(255,206,96,' + (0.30 * pulse * (0.55 + 0.45 * st)).toFixed(3) + ')');
-    g2.addColorStop(1, 'rgba(255,206,96,0)');
-    ctx.beginPath(); ctx.ellipse(px, py - 2, rx * 1.55, ry * 2.4, 0, 0, 6.2832);
-    ctx.fillStyle = g2; ctx.fill();
-    /* 굵은 바깥 테 (어두운 먹 + 금) */
-    ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 6.2832);
-    ctx.strokeStyle = 'rgba(86,48,6,0.92)';
-    ctx.lineWidth = 5.2; ctx.stroke();
-    var g1 = ctx.createLinearGradient(px - rx, py - ry, px + rx, py + ry);
-    g1.addColorStop(0, 'rgba(255,236,158,1)');
-    g1.addColorStop(0.45, 'rgba(228,178,72,1)');
-    g1.addColorStop(1, 'rgba(255,250,220,1)');
-    ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, 6.2832);
-    ctx.strokeStyle = g1; ctx.lineWidth = 2.8; ctx.stroke();
-    /* 안쪽 얇은 테 */
-    ctx.beginPath(); ctx.ellipse(px, py, rx * 0.72, ry * 0.72, 0, 0, 6.2832);
-    ctx.strokeStyle = 'rgba(255,244,198,' + (0.55 + 0.35 * st).toFixed(3) + ')';
-    ctx.lineWidth = 1.1; ctx.stroke();
-    /* 단계 핍 */
-    var n = Math.max(1, Math.min(LVL_MAX - 1, lv - 1));
-    for(var i = 0; i < n; i++){
-      var dx = px - (n - 1) * 4.4 / 2 + i * 4.4;
-      ctx.beginPath(); ctx.arc(dx, py - ry - 4.2, 2.0, 0, 6.2832);
-      ctx.fillStyle = 'rgba(255,240,176,0.98)'; ctx.fill();
-      ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(118,70,8,0.92)'; ctx.stroke();
-    }
-    /* 머리 위 강화 단계 배지 */
-    var hh = (L && L.hexH) ? L.hexH : 26;
-    var byy = py - hh * 1.62;
-    var lbl = 'Lv.' + lv;
-    ctx.font = '900 8px system-ui, sans-serif';
-    var tw = ctx.measureText(lbl).width + 8;
-    var bh = 11, bxx = px - tw / 2;
-    ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(bxx, byy - bh, tw, bh, 4);
-    else ctx.rect(bxx, byy - bh, tw, bh);
-    var gb = ctx.createLinearGradient(bxx, byy - bh, bxx, byy);
-    gb.addColorStop(0, 'rgba(255,238,180,0.98)');
-    gb.addColorStop(1, 'rgba(224,176,72,0.98)');
-    ctx.fillStyle = gb; ctx.fill();
-    ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(104,62,6,0.95)'; ctx.stroke();
-    ctx.fillStyle = 'rgba(58,34,6,0.98)';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(lbl, px, byy - bh / 2 + 0.5);
+    ctx.textAlign='center';ctx.textBaseline='bottom';ctx.font='bold 10px system-ui';
+    ctx.shadowColor='#291c12';ctx.shadowBlur=3;ctx.fillStyle='#fff4d5';
+    ctx.fillText('Lv.'+lv,px,py-L.hexH*1.62);
     ctx.restore();
   }catch(e){}
   return r;
@@ -30720,6 +30714,58 @@ v195Set('w24', {
 });
 v195Set('w30', { place: null, ok: function(){ return v195WinReady(); } });
 v195Set('w32', { place: null });
+const guideLines={
+ w0:'반가워! 나는 <b>무늘이</b>야. 첫 전투는 나랑 같이 가자.',
+ w1:'우리 편이 아직 비어 있네. 영수 한 마리를 불러 볼까?',
+ w2:'여기 <b>3이 두 개</b> 보이지? 같은 눈 두 개를 원페어라고 해.',
+ w3:'이렇게 눈을 묶은 모양이 <b>족보</b>야. 같은 원페어라도 어떤 눈이 짝이냐에 따라 다른 영수가 와.',
+ w4:'지금 가진 먹물은 딱 <b>15</b>야. 아래 <b>소환</b>을 눌러 줘.',
+ w5:'짧은 창을 든 <b>단창 스라소니</b>네! 영수를 부르고 나면 주사위 다섯 개가 새로 굴러.',
+ w6:'먹물을 다 썼네. <b>출진</b>을 눌러 줘. 앞에 있는 적을 잡으면 다시 모을 수 있어.',
+ w7:'스라소니가 창이 닿는 거리까지 다가가고 있어.',
+ w8:'첫 전투를 이겼네! <b>족보표</b>를 열면 다른 눈에서 누가 나오는지도 볼 수 있어.',
+ w9:'궁금한 족보는 언제든 다시 볼 수 있어. 오른쪽 위 <b>×</b>로 닫아 줘.',
+ w10:'먹물이 <b>45</b> 모였어. 6 한 쌍은 부적 너구리의 족보야. <b>소환</b>해 볼까?',
+ w11:'이번에도 6이 두 개네. 그 둘은 두고 <b>나머지 세 주사위</b>를 누른 뒤 <b>다시 굴리기</b>를 눌러 줘.',
+ w12:'6이 세 개야! <b>소환</b>해 봐. 같은 차례에 또 굴리면 먹물이 5, 10, 20으로 늘어.',
+ w13:'<b>도술 붉은 여우</b>까지 모였네. 셋이서 <b>출진</b>하자!',
+ w14:'해냈다! 너구리와 여우가 스라소니 뒤에서 잘 싸웠네.',
+ w15:'같은 눈 셋에 한 쌍이 더 있어. 이건 <b>풀하우스</b>야. <b>소환</b>을 눌러 줘.',
+ w16:'<b>무쇠 코뿔소</b>다! 첫 영웅이야. 지금 전장은 세 자리라 코뿔소가 대기석에서 기다리고 있어.',
+ w17:'<b>레벨업</b>을 누르면 전장이 네 자리로 늘어. 비급도 하나 얻을 수 있어.',
+ w18:'첫 비급은 <b>먹물</b>을 챙겨 보자. 빛나는 비급을 눌러 줘.',
+ w18syn:'고른 비급은 아래에 남아 있어. 이번엔 대기석 옆 <b>시너지</b>를 눌러 봐.',
+ w19:'같은 역할이나 등급의 영수가 모이면 여기에 효과가 떠. 같은 영수가 둘이면 한 종류로 세.',
+ w20:'새로 생긴 한 자리가 보이지? 대기석의 <b>코뿔소</b>를 끌어서 전장에 놓아 줘.',
+ w21:'네 자리 모두 찼어. <b>출진</b>하자!',
+ w22:'이번 문도 통과야! 이제 스라소니를 더 키울 수 있어.',
+ w23:'대기석에 <b>1성 스라소니 두 마리</b>가 더 왔어. 처음 만난 친구까지 딱 셋이네.',
+ w24:'같은 1성 셋이 모이면 2성을 만들 수 있어. 먼저 <b>스라소니</b>를 눌러 줘.',
+ w24b:'이제 <b>합성</b>을 눌러 봐. 세 마리가 한 마리로 합쳐져.',
+ w25:'별이 두 개가 됐네! 합성하면 먹물로 올렸던 강화 단계는 처음으로 돌아가.',
+ w26:'이번엔 스라소니의 <b>강화</b>를 눌러 줘. 먹물로 능력치를 올려 줄 수 있어.',
+ w27:'머리 위에 작은 <b>Lv.</b> 표시가 생겼지? 별은 성급이고 이 숫자는 먹물로 올린 강화 단계야.',
+ w28:'강해진 스라소니랑 <b>출진</b>해 볼까?',
+ w29:'이겼어! 이제 마지막 문지기가 기다리고 있어.',
+ w30:'저 앞이 <b>문지기</b>야. 준비됐으면 <b>출진</b>을 눌러 줘.',
+ w31:'아깝다! 이번 한 번은 내가 도와줄게. 주사위 다섯 개를 모두 <b>5</b>로 맞췄어. <b>소환</b>을 눌러 봐.',
+ w32:'<b>서방 백룡</b>이 우리 편이야! 같은 문지기에게 다시 <b>출진</b>하자.',
+ w33:'문지기를 넘었어! 첫 다섯 전투를 함께해 줘서 고마워.',
+ w34:'선물이 있어. 로비 아래 <b>소환</b>을 눌러 줘.',
+ w34b:'영수 뽑기권 <b>10장</b>이야. <b>10회 뽑기</b>에 써 볼까?',
+ w35:'여의봉이다! 첫 신화 영수 <b>손오공</b>을 만났네. 축하해! 이제 전장에서도 부를 수 있어.',
+ w36:'이 네 영수가 손오공의 재료야. 먼저 넷이서 <b>출진</b>해 보자.',
+ w37:'넷이선 버티기 힘드네. 다시 모아 뒀어. 빛나는 <b>조합</b>을 열어 줘.',
+ w38:'손오공 아래에 재료 넷이 다 모였지? <b>조합</b>을 눌러 줘.',
+ w39:'손오공이 왔다! 같은 상대에게 다시 <b>출진</b>해 보자.',
+ w40:'해냈어! 넷이서 넘지 못했던 상대를 손오공이 쓰러뜨렸네.',
+ w41:'마지막 선물이야. <b>유물 뽑기권</b> 한 장을 써 봐.',
+ w42:'방금 얻은 유물을 <b>장착</b>해 줘. 전장에 가면 모모몽 발밑에서 볼 수 있어.',
+ w43:'이제 혼자서도 거뜬하겠네! 다시 같이 연습하고 싶으면 <b>환경설정</b>에서 나를 불러 줘.'
+};
+Object.keys(guideLines).forEach(function(id){v195Set(id,{say:guideLines[id]});});
+v195Set('w7',{act:true,btn:false,btnFn:null,ok:function(){return v195WinReady();}});
+
 /* 말풍선이 커져도 상단 바·전장을 덮지 않도록 최대 높이 제한 */
 
 /* ============================================================================
@@ -30736,6 +30782,11 @@ v19TutPoll = function(){
     }
   }catch(e){}
   try{ if(!v196FxBusy() && V196.lastRects) v196ApplyPlace(V196.lastRects, (v192StepById(V19T.step) || {}).place); }catch(e){}
+  var revealStep=['w4','w10','w11','w12','w15','w31','w38'].includes(V19T.step);
+  var busy=revealStep && (rolling || SUM_LIVE.length || SUM_QUEUE.length || SUM_CUT || (G && G.ritual && G.ritual.t>0));
+  var guide=v19El('v19tut');
+  if(guide)guide.classList.toggle('watchScene',!!(V19T.active && (busy || (G && G.phase==='battle'))));
+  if(busy)return;
   return _v196Poll.apply(null, arguments);
 };
 var _v196Enter = v19TutEnter;
@@ -36047,7 +36098,7 @@ html.inStage #stage,html.inStage #app.battle #stage{position:absolute!important;
 #fGo:before{content:'';position:absolute;inset:0;background:var(--f-button-art) center / 100% 100% no-repeat;opacity:.29;pointer-events:none}#fGo>*{position:relative}#fGo i{font-family:serif;font-style:normal;border:1px solid #ddab73;padding:1px 4px;border-radius:3px;color:#f8ca8b;font-size:14px}#fGo b{font:900 19px/1 Georgia,serif}#fGo small{font-size:10px}#fGo span{position:absolute;right:14px;font-size:22px}
 #fTactics,#fIncome{display:none;margin:8px 0;gap:5px}#fFoot[data-tab=tactics] #fTactics{display:grid;grid-template-columns:repeat(3,1fr)}#fFoot[data-tab=income] #fIncome{display:flex}#fFoot:not([data-tab=summon]) #fSummon{display:none}#fIncome div{flex:1;background:#342e32e0;color:#efe1be;padding:8px;border-radius:6px;font-size:11px}#fIncome b{display:block;font-size:17px;margin-top:4px}
 #fLive{display:none;align-items:center;justify-content:space-between;gap:5px;padding:7px 10px;background:#302730e6;border:1px solid #b3986d;border-radius:9px}#fLive strong{color:#ffda9c}#fLive button{flex:0 0 auto;padding:1px 8px!important;min-height:30px}
-#focusHUD[data-fight="1"] #fFoot>*:not(#fLive){display:none!important}#focusHUD[data-fight="1"] #fLive{display:flex}
+
 #fEquip{border:1px solid #b69d70;border-radius:12px;background:#332a32;color:#fbebc5;max-width:90vw;padding:18px;z-index:999}#fEquip h2{font-size:18px;margin:0 0 12px}#fEquip div{white-space:pre-line;font-size:14px}#fEquip button{margin-top:14px;padding:6px 12px;background:#f1d69e;color:#392a24;border-radius:6px}#fEquip::backdrop{background:#211b2590}
 @media(max-width:600px){html.inStage #app,html.inStage #app.battle{width:100vw!important}}@media(max-height:700px){#fTop{padding-top:4px}.fRoute{margin:4px 0 7px}.fActions button{min-height:34px}.fHand{min-height:22px}#fFoot{padding-bottom:3px}}
 
@@ -36206,5 +36257,25 @@ body #v19tut[data-coach] #v19nextbar{position:static!important;inset:auto!import
 body #v19tut[data-coach] #v19sayNext{position:static!important;width:auto!important;min-width:38px!important;min-height:30px!important;padding:3px 7px!important;font-size:12px!important}
 body #v19tut[data-coach] #v19nextbar.off{display:none!important}
 body #v19tut.v200fxhide[data-coach] #v19say{visibility:hidden!important}
+
+#focusHUD #fDice button.rolling img{animation:rollf .28s linear infinite}
+#focusHUD #fClock5{position:absolute;top:100%;left:12px;right:12px;margin:0;padding:1px 7px;font-size:10px;pointer-events:none}
+#focusHUD[data-fight="1"] #fGo{opacity:.92;cursor:default}
+#focusHUD[data-fight="1"] #fGo span{visibility:hidden}
+#app.battle #fPrep .btns{opacity:.72}
+#focusHUD .fBook6.canSummon{color:#fff4cd;background:linear-gradient(155deg,#356452,#204637);border:1px solid #d6ad65;box-shadow:0 0 0 2px #fff0c566,0 2px 6px #32251665}
+#focusHUD .fBook6.canSummon i{color:#ffe4a4;border-color:#d3b078}
+body #v19tut[data-coach] #v19say{background:linear-gradient(112deg,#fff7e4 55%,#ecdfbd)!important;border:1px solid #aa956b!important;border-left:4px solid #385c4b!important;border-radius:5px 12px 12px 5px!important;box-shadow:0 4px 14px #261c154d!important;padding:9px 10px 9px 6px!important;grid-template-columns:42px minmax(0,1fr) auto}
+body #v19tut[data-coach] #v19say .por{width:42px;height:46px;overflow:hidden;border:0;background:radial-gradient(ellipse at center,#d8c99d 0%,transparent 68%);border-radius:0;box-shadow:none}
+body #v19tut[data-coach] #v19por{width:100%;height:100%;object-fit:contain;transform:scale(1.24);transform-origin:center 23%}
+body #v19tut[data-coach] #v19say .nm{color:#365b47;font-size:12px;font-weight:800;letter-spacing:.03em}
+#v19sayTx{display:grid}
+#v19sayTx:has(.guideMeasure)>span{grid-area:1 / 1}
+#v19sayTx:not(:has(.guideMeasure)){display:block}
+#v19sayTx .guideMeasure{visibility:hidden}
+body #v19tut[data-coach] #v19sayNext{border:1px solid #54725b!important;background:linear-gradient(#426648,#2c513f)!important;color:#fff5da!important;box-shadow:inset 0 1px #ffffff26!important;border-radius:6px!important;padding:5px 9px!important;min-height:36px!important;line-height:1.2!important;text-shadow:none!important;letter-spacing:0!important}
+body #v19tut[data-coach] #v19sayNext::after{content:' ›';color:#f2d5a0}
+body #v19tut.watchScene #v19say,body #v19tut.watchScene .v19hl,body #v19tut.watchScene .v19hlb{visibility:hidden!important}
+@media(prefers-reduced-motion:reduce){#focusHUD #fDice button.rolling img{animation:none}}
 </style></body>
 </html>
