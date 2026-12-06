@@ -4965,7 +4965,7 @@ var BACK_ROWS = [7,6,5,4];
 var SPREAD_BACK = 0.72;            // 뒷줄 열 간격 축소율(원근)
 var DRAG_LIFT = 0;                // 드래그 시 손가락 위로 띄우는 높이(px)
 var TAP_SLOP = 9;                  // 탭/드래그 구분 임계(px)
-var GRID_BATTLE_ALPHA = 0.25;      // v7.6 — 전투 중에도 육각 그리드가 은은하게 보인다(alpha 0.25)
+var GRID_BATTLE_ALPHA = 1;      // v7.6 — 전투 중에도 육각 그리드가 은은하게 보인다(alpha 0.25)
 var BOT_BAND = 96;                  // v10.1 — computeLayout 이 대기석+소환술사 높이로 매번 다시 계산한다(초기값만 유지)
 var STAR_MAX = 3;
 var MERGE_N = 3;                   // 같은 영수 3마리 합성
@@ -5004,7 +5004,7 @@ var SUBSIDY_SOUL = 6;
 /* v7.7 — 타격감: 피격 0.06초 흰 히트 플래시 · 스쿼시 · 배경 톤다운 */
 var HIT_FLASH = 0.06;
 var TEXT_CENSUS = {big:0, small:0, hidden:0};   // v7.7 — 전투 텍스트 다이어트 실측(큰글/작은글/생략)
-var TONE_ON = true, TONE_CENTER = 0.135, TONE_EDGE = 0.205;
+var TONE_ON = true, TONE_CENTER = 0.43, TONE_EDGE = 0.61;
 var MUL_OVERRIDE = null;           // v7.8 — 밸런스 실측용 적 배율 오버라이드(__DBG.mulOverride)
 var ARENA_KEY = 'bg_arena_topdown_ink';
 var FX_SCALE = 1;                  // 검증용 — 0이면 연출이 멈춰 한 프레임을 들여다볼 수 있다
@@ -5305,44 +5305,18 @@ function drawArenaBg(){
       ctx.drawImage(arenaCSSImg, 0, 0, W, H);
     }
   }
-  // 한지 톤으로 한 번 덮어 UI·유닛과 같은 종이 위에 있는 느낌으로
-  ctx.save();
-  ctx.globalAlpha = 0.10;
-  ctx.fillStyle = '#ECE3D0';
-  ctx.fillRect(0, 0, W, H);
-  ctx.restore();
-  // 중앙(전투 구역)을 조금 더 밝게 — 먹그림 캐릭터 시인성 확보
-  ctx.save();
-  var g = ctx.createRadialGradient(W/2, (L.gy0 + L.gy1) * 0.52, W*0.12, W/2, (L.gy0 + L.gy1) * 0.52, W*1.05);
-  g.addColorStop(0, 'rgba(242,234,216,.16)');
-  g.addColorStop(0.55, 'rgba(242,234,216,.07)');
-  g.addColorStop(1, 'rgba(242,234,216,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
-  ctx.restore();
-  drawArenaTone();          // v7.7 사양1 — 한지 베이지와 먹그림 캐릭터의 명도 차이 보정(12~18% 톤 다운)
+  drawArenaTone();
 }
-
-/* v7.7 사양1 — 은은한 톤 다운 + 비네팅. 중앙 11.5% → 가장자리 18.5% 로 어둡게 해
-   캐릭터(먹그림)와 육각 그리드가 배경에서 또렷이 떠 보이게 한다. 너무 칠칙하지 않게 중앙은 얕게. */
 function drawArenaTone(){
-  if(!TONE_ON) return;
-  var cx = W / 2, cy = (L.gy0 + L.gy1) * 0.52;
+  if(!TONE_ON)return;
+  // Lift ink scenery before drawing the grid, sprites, health bars and effects.
   ctx.save();
-  var g = ctx.createRadialGradient(cx, cy, W * 0.12, cx, cy, W * 1.02);
-  g.addColorStop(0, 'rgba(48,35,22,' + TONE_CENTER + ')');
-  g.addColorStop(0.55, 'rgba(44,32,20,' + ((TONE_CENTER + TONE_EDGE) / 2).toFixed(3) + ')');
-  g.addColorStop(1, 'rgba(38,27,17,' + TONE_EDGE + ')');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
-  // 위·아래 가장자리 종이 그늘 — 비네팅보다 '먹 번짐'에 가깝게
-  var v = ctx.createLinearGradient(0, 0, 0, H);
-  v.addColorStop(0, 'rgba(36,26,16,0.10)');
-  v.addColorStop(0.26, 'rgba(36,26,16,0)');
-  v.addColorStop(0.76, 'rgba(36,26,16,0)');
-  v.addColorStop(1, 'rgba(30,22,14,0.13)');
-  ctx.fillStyle = v;
-  ctx.fillRect(0, 0, W, H);
+  var cy=(L.gy0+L.gy1)/2;
+  var wash=ctx.createRadialGradient(W/2,cy,0,W/2,cy,Math.max(W,H*.55));
+  wash.addColorStop(0,'rgba(255,253,247,'+TONE_CENTER+')');
+  wash.addColorStop(1,'rgba(255,253,247,'+TONE_EDGE+')');
+  ctx.fillStyle=wash;
+  ctx.fillRect(0,0,W,H);
   ctx.restore();
 }
 function bgDraw(){
@@ -5350,6 +5324,7 @@ function bgDraw(){
   drawGround();
   if(LAYER !== 'sky') drawSky();
   if(LAYER === 'all') drawProps();
+  drawArenaTone();
 }
 
 /* HUD 뒤로 유닛이 올라오면 종이색으로 흐려지게 하는 상단 스크림 */
@@ -6414,10 +6389,7 @@ function beginBattle(){
   var _mokP = bufPowLive('mokyeong');                   /* v17.0 — 무늘: 시작 +3(하향) × 버프 배율 */
   if(_mokP){ var _mokInk = Math.max(1, Math.round(BUF_BASE.mokyeong.ink * _mokP)); gainInk(_mokInk, true); toast('무늘의 먹물 단지 · 먹물 +' + _mokInk, 'gold'); }
   G.missionFlags = {};
-  var sd = stageDef(G.stage);
-  callOut('출전', '제' + stageLabel() + '문 · ' + sd.n + ' · 적 ' + G.enemies.length + '기');
-  tint('246,223,174', 0.18);
-  setTimeout(resize, 300);
+
   refreshUI();
   return true;
 }
@@ -8040,7 +8012,7 @@ function drawGrid(){
 function benchLocked(){ return !G || G.phase !== 'prep' || !!G.gate || !!G.augOpen; }
 function drawBenchSlots(){
   if(!G) return;
-  var dim = (G.phase === 'battle') ? 0.5 : 1;
+  var dim = 1;
   ctx.save();
   /* 라벨 — 대기석 아래 띠(벌집과 소환술사 사이)에 작게. 칸·유닛과 절대 겹치지 않는다 */
   ctx.globalAlpha = dim * 0.62;
@@ -8098,7 +8070,7 @@ function drawBenchSlots(){
 }
 function drawBenchUnits(){
   if(!G || !G.bench) return;
-  var dim = (G.phase === 'battle') ? 0.5 : 1;
+  var dim = 1;
   for(var i = 0; i < BENCH_N; i++){
     var u = G.bench[i];
     if(!u || focusDragging(u)) continue;
@@ -8851,7 +8823,7 @@ function drawSummoner(){
   var h = Math.max(24, L.sumH) * (cfg.unitScale || 1);
   var x = L.sumX, y = L.sumY;
   ctx.save();
-  ctx.globalAlpha = (G.phase === 'battle' && !G.gate) ? 0.5 : 0.96;
+  ctx.globalAlpha = 0.96;
   shadowBlob(x, y, h*0.34, 0.8);
   if(key){
     var f = frameOf(key, summonerFrame(key));
@@ -11333,6 +11305,12 @@ function focusMount(){
  $('fNativeActions').replaceWith(commands);
  commands.classList.add('fNativeActions');
  commands.setAttribute('aria-label','소환 조작');
+ var deployRow=document.createElement('div');
+ deployRow.className='fDeployRow';
+ $('fGo').before(deployRow);
+ deployRow.innerHTML='<div class="fRunLevel"><span>현재 레벨</span><b id="fRunLevel"></b></div>';
+ deployRow.appendChild($('fGo'));
+ deployRow.insertAdjacentHTML('beforeend','<button type="button" id="fLastBattle" data-panel="rep" aria-haspopup="dialog"><i aria-hidden="true"></i>전투 기록</button>');
  ui.insertAdjacentHTML('beforeend','<div id="fSyn6" role="group" aria-label="필드 시너지"></div><div id="fRelics6" role="group" aria-label="장착 유물"><button data-relic-slot="0"></button><button data-relic-slot="1"></button></div>');
  focusEls.top=$('fTop');focusEls.foot=$('fFoot');focusEls.ui=ui;
  var gear=$('btlSet').querySelector('svg');if(gear)ui.querySelector('.fGear').appendChild(gear.cloneNode(true));
@@ -11478,7 +11456,7 @@ function focusPaint(){
 $('fPower').style.setProperty('--ally-share', (power.a / (power.a + power.e || 1) * 100).toFixed(1)+'%');
 txt('fAlly',power.a.toLocaleString('ko-KR'));txt('fFoe',power.e.toLocaleString('ko-KR'));
  txt('fInk',G.cur);txt('gainInt','+'+interestNow());txt('gainClear','+'+Number($('curBonus').textContent||0));
- txt('fCrew',boardCount()+' / '+crewCap()+'명');$('levelup').parentNode.dataset.level='Lv.'+G.lv;
+ txt('fCrew',boardCount()+' / '+crewCap()+'명');txt('fRunLevel',G.lv);
 
  if(battle){
   var clock=window.__V18API__.battleClock(),left=clock.left,meter=$('fMeter5');
@@ -33128,6 +33106,9 @@ v201PaintChip = function(){ v202KillChip(); };
    ------------------------------------------------------------ */
 function v202ResetAcc(){
   V202.acc = { on: true, dmg: {}, heal: {}, ref: {}, seq: 0 };
+  G.units.filter(function(u){return u.team==='ally' && u.cell;}).forEach(function(u){
+    V202.acc.ref[v202KeyOf(u)]=u;
+  });
 }
 function v202KeyOf(u){
   if(!u) return '';
@@ -33170,7 +33151,7 @@ function v202Snapshot(result){
   if(!a.on) return null;
   a.on = false;
   var seen = {}, k, i, list = [];
-  for(k in a.dmg) seen[k] = 1;
+  for(k in a.ref) seen[k] = 1;
   for(k in a.heal) seen[k] = 1;
   for(k in seen){
     var u = a.ref[k];
@@ -33593,7 +33574,7 @@ function v202RenderRep(){
   var tEl = v202El('v202rTitle'), sEl = v202El('v202rSub'), bEl = v202El('v202rBody'), totEl = v202El('v202rTot');
   if(!bEl) return;
   var p = V202.prev;
-  if(tEl) tEl.textContent = '전판 딜량 · 힐량';
+  if(tEl) tEl.textContent = '직전 전투 기록';
   if(!p){
     if(sEl) sEl.textContent = '아직 기록이 없다';
     if(totEl) totEl.innerHTML = '';
@@ -36262,7 +36243,8 @@ body #v19tut.v200fxhide[data-coach] #v19say{visibility:hidden!important}
 #focusHUD #fClock5{position:absolute;top:100%;left:12px;right:12px;margin:0;padding:1px 7px;font-size:10px;pointer-events:none}
 #focusHUD[data-fight="1"] #fGo{opacity:.92;cursor:default}
 #focusHUD[data-fight="1"] #fGo span{visibility:hidden}
-#app.battle #fPrep .btns{opacity:.72}
+#app.battle #fPrep .btns{opacity:1;filter:none}
+#focusHUD[data-fight="1"] #fDice button:disabled{opacity:1}
 #focusHUD .fBook6.canSummon{color:#fff4cd;background:linear-gradient(155deg,#356452,#204637);border:1px solid #d6ad65;box-shadow:0 0 0 2px #fff0c566,0 2px 6px #32251665}
 #focusHUD .fBook6.canSummon i{color:#ffe4a4;border-color:#d3b078}
 body #v19tut[data-coach] #v19say{background:linear-gradient(112deg,#fff7e4 55%,#ecdfbd)!important;border:1px solid #aa956b!important;border-left:4px solid #385c4b!important;border-radius:5px 12px 12px 5px!important;box-shadow:0 4px 14px #261c154d!important;padding:9px 10px 9px 6px!important;grid-template-columns:42px minmax(0,1fr) auto}
@@ -36277,5 +36259,15 @@ body #v19tut[data-coach] #v19sayNext{border:1px solid #54725b!important;backgrou
 body #v19tut[data-coach] #v19sayNext::after{content:' ›';color:#f2d5a0}
 body #v19tut.watchScene #v19say,body #v19tut.watchScene .v19hl,body #v19tut.watchScene .v19hlb{visibility:hidden!important}
 @media(prefers-reduced-motion:reduce){#focusHUD #fDice button.rolling img{animation:none}}
+
+.fDeployRow{display:grid;grid-template-columns:minmax(68px,1fr) minmax(0,2.45fr) minmax(68px,1fr);gap:6px;align-items:stretch}
+#focusHUD .fRunLevel{display:flex;align-items:center;justify-content:center;gap:5px;color:#fff6df;background:#324d40;border:1px solid #839580;border-radius:7px 3px 3px 7px}
+.fRunLevel span{max-width:2.2em;font:700 11px/1.08 system-ui;word-break:keep-all}
+.fRunLevel b{font:800 clamp(24px,3.3dvh,29px)/1 Georgia,serif;font-variant-numeric:tabular-nums}
+#focusHUD .fNativeActions::after,#focusHUD .fNativeActions #levelup::after{display:none}
+#focusHUD #fLastBattle{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 3px;color:#443621;background:#f4ead5;border:1px solid #ac9977;border-radius:3px 7px 7px 3px;font:750 12px/1.2 system-ui;white-space:nowrap}
+#fLastBattle i{width:12px;height:12px;background:linear-gradient(#826f4e,#826f4e) left bottom/3px 5px,linear-gradient(#52715d,#52715d) center bottom/3px 11px,linear-gradient(#826f4e,#826f4e) right bottom/3px 8px;background-repeat:no-repeat}
+#focusHUD .fDeployRow #fGo{gap:6px}
+@media(max-width:355px){#focusHUD .fDeployRow #fGo span{display:none}}
 </style></body>
 </html>
