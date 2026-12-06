@@ -3299,12 +3299,15 @@ body{ margin:0 !important; padding:0 !important }
   font-family:var(--mono); font-size:12px; font-weight:900; color:#fff8ea; line-height:1;
   text-shadow:0 1px 2px rgba(0,0,0,.65);
 }
-.v21d.n{ background:linear-gradient(180deg,#3c3126,#140f0a); border-color:rgba(255,248,234,.40) }
-.v21d.n b{ color:rgba(255,248,234,.62) }
+.v21d.n{ background:linear-gradient(180deg,#3c3126,#140f0a); border-color:rgba(255,248,234,.45); border-style:dashed }
+.v21d.n b{ color:rgba(255,248,234,.78) }
+.v21d.s{ background:linear-gradient(180deg,#4b3e2c,#0c0906); border-color:#e8c68b }
+.v21d.s b{ color:#f7dca9; font-size:13px; text-shadow:0 1px 2px rgba(0,0,0,.8) }
 .v21d.w{ background:linear-gradient(180deg,#fdf8ec,#e4d8bf); border-color:rgba(70,52,26,.55) }
 .v21d.w b{ color:#3a2c1a; text-shadow:none }
 #codex .v21dd .v21d{ width:19px; height:19px }
 #codex .v21dd .v21d b{ font-size:10px }
+#codex .v21dd .v21d.s b{ font-size:12px }
 #v21rdet .need .dd{ background:rgba(255,248,232,.10); border:1px solid rgba(223,184,124,.28);
   border-radius:4px; padding:2px 3px }
 #v21rdet .need .dd .v21d{ width:17px; height:17px; border-radius:3px }
@@ -3370,6 +3373,17 @@ body{ margin:0 !important; padding:0 !important }
 #recipe .v21rm .n em{ font-style:normal; font-size:8.5px; font-weight:800; color:rgba(246,226,184,.62) }
 #recipe .v21rm .n s{ text-decoration:none; font-size:8px; color:rgba(246,226,184,.5);
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#recipe .v21rm .n .v21mf{ display:flex; gap:2px; align-items:center; margin-top:1px; min-width:0 }
+#recipe .v21rm .n .v21mf i{ position:relative; display:flex; align-items:flex-end; justify-content:center;
+  width:20px; height:21px; flex:0 0 20px; border-radius:3px; overflow:hidden;
+  background:radial-gradient(circle at 40% 26%, #f8f2e2, #ddcfb2 78%);
+  border:1px solid rgba(223,184,124,.45) }
+#recipe .v21rm .n .v21mf i img{ max-width:100%; max-height:100%; object-fit:contain }
+#recipe .v21rm .n .v21mf i u{ text-decoration:none; font-family:var(--serif); font-size:12px; color:#8a6f45; padding-bottom:3px }
+#recipe .v21rm .n .v21mf i.off{ opacity:.32; filter:grayscale(.85) }
+#recipe .v21rm .n .v21mf i.on{ border-color:rgba(255,232,180,.88); box-shadow:0 0 0 1px rgba(246,223,174,.30) }
+#recipe .v21rm .n .v21mf i.on::after{ content:'✓'; position:absolute; right:0; bottom:0; font-size:8px; font-weight:900;
+  line-height:1.1; color:#2a1c0c; background:linear-gradient(180deg,#f6dfae,#dfb87c); border-radius:2px 0 2px 0; padding:0 1.5px }
 #recipe .v21rm .b{ position:absolute; right:5px; top:5px; font-size:7.5px; font-weight:900; color:#2a1c0c;
   background:linear-gradient(180deg,#f6dfae,#dfb87c); border-radius:7px; padding:1px 5px }
 #recipe .v21rm.done .p{ filter:saturate(.6) brightness(.86) }
@@ -10918,7 +10932,7 @@ function renderCodex(){
   /* 족보 6행 — 같은 열 = 같은 주사위 눈(역할)의 영수 */
   for(i = 0; i < d.rows.length; i++){
     var r = d.rows[i];
-    html += '<div class="cxrh"><b>' + r.label + '</b><em>' + r.sub + '</em><s>×' + r.mult.toFixed(1) + '</s></div>';
+    html += '<div class="cxrh"><b>' + r.label + '</b><em>' + r.sub + '</em></div>';
     html += '<div class="cxr">';
     for(j = 0; j < 6; j++){
       var cell = r.cells[j];
@@ -33977,7 +33991,9 @@ function v21Die(n, hex, cls){
 function v21DiceRow(kind, face){
   var f = clamp(+face || 1, 1, 6);
   var hx = v21FaceHex(f), nm = v21FaceName(f);
-  var n0 = v21Die(null, '#2a2118', 'n'), nw = v21Die(null, null, 'w');
+  /* 아무 눈 = 검정 · 점선 테두리 · '?'  /  같은 눈 2 = 검정 · 실선 테두리 · '•' */
+  var any = v21Die('?', '#2a2118', 'n');
+  var same = v21Die('•', '#1a1410', 's');
   var one = v21Die(f, hx);
   var f2 = (f % 6) + 1, hx2 = v21FaceHex(f2), nm2 = v21FaceName(f2);
   var two = v21Die(f2, hx2);
@@ -33987,17 +34003,17 @@ function v21DiceRow(kind, face){
     return out;
   };
   switch(kind){
-    case 'pair':   return { html: one + one + n0 + n0 + nw, note: nm + ' 2 + 아무 눈 3' };
-    case 'two':    return { html: one + one + two + two + n0, note: nm + ' 2 + ' + nm2 + ' 2 + 아무 눈 1' };
-    case 'triple': return { html: one + one + one + n0 + nw, note: nm + ' 3 + 아무 눈 2' };
-    case 'full':   return { html: one + one + one + n0 + nw, note: nm + ' 3 + 아무 색 2' };
-    case 'four':   return { html: one + one + one + one + n0, note: nm + ' 4 + 아무 눈 1' };
+    case 'pair':   return { html: one + one + any + any + any, note: nm + ' 2 + 아무 눈 3' };
+    case 'two':    return { html: one + one + two + two + any, note: nm + ' 2 + ' + nm2 + ' 2 + 아무 눈 1' };
+    case 'triple': return { html: one + one + one + any + any, note: nm + ' 3 + 아무 눈 2' };
+    case 'full':   return { html: one + one + one + same + same, note: nm + ' 3 + 같은 눈 2' };
+    case 'four':   return { html: one + one + one + one + any, note: nm + ' 4 + 아무 눈 1' };
     case 'five':   return { html: one + one + one + one + one, note: nm + ' 5' };
-    case 's4':     return { html: seq(1, 4) + n0, note: '1-4 · 2-5 · 3-6 이어지기' };
+    case 's4':     return { html: seq(1, 4) + any, note: '1-4 · 2-5 · 3-6 이어지기' };
     case 'straight': return { html: seq(1, 5), note: '1-5 · 2-6 이어지기' };
-    case 'high':   return { html: v21Die(6, v21FaceHex(6)) + n0 + n0 + n0 + nw, note: '6 하나만 (족보 없음)' };
+    case 'high':   return { html: v21Die(6, v21FaceHex(6)) + any + any + any + any, note: '6 하나만 (족보 없음)' };
   }
-  return { html: n0 + n0 + n0 + n0 + n0, note: '' };
+  return { html: any + any + any + any + any, note: '' };
 }
 function v21CxUnit(def, face){
   if(!def) return '';
@@ -34028,7 +34044,7 @@ renderCodex = function(){
   }
   h += '</div>';
   h += '<div class="v21note">주사위 <b>5개</b>의 눈 조합이 곧 소환 족보다. 색 = 역할군, 숫자 = 눈금, '
-    + '<b>검정·흰색</b> = 같은 색 아무 눈이나 채우면 된다는 뜻.</div>';
+    + '<b>?</b> = 아무 눈, <b>같은 검정 2개</b> = 같은 눈 2개.</div>';
 
   /* 족보 6행 — 한 줄에 6종 */
   for(var r = 0; r < d.rows.length; r++){
@@ -34037,7 +34053,7 @@ renderCodex = function(){
     var hot = !!(cur && cur.id === row.id);
     h += '<div class="v21cxcard' + (hot ? ' hot' : '') + '">'
       + '<div class="v21cxhd"><b>' + row.label + '</b><em>' + row.sub + '</em>'
-      + '<span class="v21dd">' + dd.html + '</span><s>×' + row.mult.toFixed(1) + '</s></div>'
+      + '<span class="v21dd">' + dd.html + '</span></div>'
       + '<div class="v21cxgrid">';
     for(var c = 0; c < 6; c++){
       var cell = row.cells[c];
@@ -34049,7 +34065,7 @@ renderCodex = function(){
   /* 특수 버퍼 · 스트레이트 · 6-하이 */
   h += '<div class="v21cxcard">'
     + '<div class="v21cxhd"><b>특수 · 스트레이트</b><em>고정 소환</em>'
-    + '<span class="v21dd">' + v21DiceRow('s4', 1).html + '</span><s>×3.0</s></div>'
+    + '<span class="v21dd">' + v21DiceRow('s4', 1).html + '</span></div>'
     + '<div class="v21cxgrid">';
   for(var k = 0; k < d.fixed.length; k++){
     var fd = d.fixed[k];
@@ -34114,7 +34130,7 @@ renderRecipe = function(){
   }
   V21.sel = sel;
 
-  var sig = vis.map(function(r){ var st = v21RecRows(r); return r.id + (st.ok ? 'o' : '') + (st.made ? 'm' : ''); }).join(',')
+  var sig = vis.map(function(r){ var st = v21RecRows(r); return r.id + (st.ok ? 'o' : '') + (st.made ? 'm' : '') + st.rows.map(function(x){ return x.have ? '1' : '0'; }).join(''); }).join(',')
     + '|' + (sel || '') + '|' + (G.myth || []).join('.') + '|' + boardUnits().length + '|' + hidden;
   if(V21.sig === sig){
     if(open) v21RecipeDetail(sel);
@@ -34134,11 +34150,19 @@ renderRecipe = function(){
       var src = '';
       try{ src = standSrc(def) || ''; }catch(e){}
       var needTxt = st.rows.map(function(x){ return x.def.name + (x.have ? '✓' : ''); }).join(' · ');
+      /* 재료 4개 미니 초상화 — 보유 = 선명 + 금테 + ✓ / 미보유 = 흐리고 탈색 */
+      var mats = '';
+      for(var mj = 0; mj < st.rows.length; mj++){
+        var mr = st.rows[mj], msrc = '';
+        try{ msrc = standSrc(mr.def) || ''; }catch(e){}
+        mats += '<i class="' + (mr.have ? 'on' : 'off') + '" title="' + mr.def.name + (mr.have ? ' · 보유' : ' · 미보유') + '">'
+          + (msrc ? '<img alt="" src="' + msrc + '">' : '<u>獸</u>') + '</i>';
+      }
       h += '<div class="v21rm rrow' + (st.ok && !st.made ? ' rdy' : '') + (st.made ? ' done' : '') + (rec.id === sel ? ' sel' : '') + '"'
-        + ' data-rid="' + rec.id + '" role="button" tabindex="0" aria-label="' + def.name + ' 조합 정보">'
+        + ' data-rid="' + rec.id + '" role="button" tabindex="0" aria-label="' + def.name + ' 조합 정보 · ' + needTxt + '">'
         + (st.ok && !st.made ? '<span class="b">조합 가능</span>' : '')
         + '<div class="p">' + (src ? '<img alt="" src="' + src + '">' : '<b>神</b>') + '</div>'
-        + '<div class="n"><b>' + def.name + '</b><em>' + (st.made ? '조합됨' : '신화') + '</em><s>' + needTxt + '</s></div>'
+        + '<div class="n"><b>' + def.name + '</b><em>' + (st.made ? '조합됨' : '신화') + '</em><div class="v21mf">' + mats + '</div></div>'
         + '</div>';
     }
     h += '</div>';
