@@ -4269,14 +4269,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
           <i style="left:56%;top:62%;--dx:16px;--dy:32px"></i>
           <i style="left:52%;top:46%;--dx:6px;--dy:-14px"></i>
         </div>
-        <div class="rc" id="rlfxCard">
-          <s id="rlfxGrade">전설</s>
-          <div class="ic" id="rlfxGlyph">神</div>
-          <b id="rlfxName">신화 인장</b>
-          <em id="rlfxEff"></em>
-          <u id="rlfxNote"></u>
-        </div>
-        <div class="list" id="rlfxList"></div>
+        <div class="relicAlbumHead"><b id="relicAlbumTitle"></b></div><div class="albumSpot" id="rlfxCard"></div><div class="albumGrid" id="rlfxList"></div>
         <button id="rlfxSkip" type="button">건너뛰기</button>
         <button id="rlfxTap" type="button" disabled>확인</button>
       </div>
@@ -4301,7 +4294,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
 
     <div id="pullres" class="v13res" aria-label="소환 결과">
       <div class="v13reshead"><b id="prTitle">10회 소환 결과</b><em id="prSub"></em></div>
-      <div class="rgrid v13rgrid" id="prGrid"></div>
+      <div class="albumSpot" id="beastAlbumSpot"></div><div class="albumGrid" id="prGrid"></div>
       <div class="v13resbtns">
         <button id="prAgain" class="v13again">다시 소환<s id="prAgainCost">옥패 900</s></button>
         <button id="prOk" class="v13ok">확인</button>
@@ -14917,8 +14910,8 @@ window.inkStudioArt = function(plate, source){
   if(!plate || !source) return;
   plate.querySelector('.plateRing').src = V13_IMG.ink;
   plate.querySelector('.plateItem').src = source;
-  var key = firstKey(['summoner_brush_cast_right','summoner_back_idle']);
-  if(key) plate.querySelector('.platePainter').src = frameSrc(key, Math.floor(F[key].length*.58));
+  var key = firstKey(['summoner_back_idle','summoner_ritual_ult']);
+  if(key) plate.querySelector('.platePainter').src = frameSrc(key,0);
   plate.dataset.ready='1';
 };
 function showInkBeast(id){
@@ -14927,7 +14920,7 @@ function showInkBeast(id){
   var src=standSrc(d);
   window.inkStudioArt(plate,src);
   page.querySelector('.plateLegend strong').textContent=d.name;
-  page.querySelector('.plateLegend small').textContent=GRADES[d.grade].name+' 영수';
+  page.querySelector('.plateLegend small').textContent=inkBeastLabel(d);
   plate.dataset.unit=id;
   v13TightArt(id,function(tight){
     if(tight && plate.dataset.unit===id) plate.querySelector('.plateItem').src=tight;
@@ -14948,6 +14941,57 @@ function stopInkReel(host){
 window.stopInkRelics=stopInkReel;
 window.startInkRelics=function(host,items,done){startInkReel(host,items,'relic',done);};
 
+function inkBeastLabel(d){
+  if(d.grp===6)return '신화 A';
+  if(d.grp===7)return '신화 B';
+  return d.grp===5?'신화 · 용':GRADES[d.grade].name;
+}
+function inkBeastEntry(r){
+  var d=BY_ID[r.id];
+  return {id:r.id,name:d.name,grade:d.grade,label:inkBeastLabel(d),glow:d.grp===6?'A':d.grp===7?'B':'',src:standSrc(d),note:r.isNew?'새 영수':'조각 +'+r.dup,isNew:r.isNew};
+}
+var inkColors=['#565947','#30687b','#71568d','#a3711c','#972f28'];
+function paintInkAlbum(spot,grid,items,kind){
+  var single=items.length===1;
+  grid.replaceChildren();
+  grid.className='albumGrid'+(single?' solo':'');
+  grid.hidden=single;
+  spot.innerHTML='<div class="albumPortrait"><img class="albumSeal" alt=""><img class="albumArt" alt=""></div><div class="albumCaption"><small></small><strong></strong><span class="albumEffect"></span><em></em></div>';
+  var art=spot.querySelector('.albumArt'),seal=spot.querySelector('.albumSeal');
+  function select(i){
+    var item=items[i];
+    spot.dataset.glow=item.glow||'';
+    spot.style.setProperty('--tone',inkColors[item.grade]);
+    art.src=item.src;
+    seal.src=item.grade>=3?V13_IMG.gold:V13_IMG.ink;
+    spot.querySelector('small').textContent=item.label;
+    spot.querySelector('strong').textContent=item.name;
+    spot.querySelector('.albumEffect').textContent=item.effect||'';
+    spot.querySelector('em').textContent=item.note;
+    Array.from(grid.children).forEach(function(b,j){b.setAttribute('aria-pressed',String(j===i));});
+  }
+  var best=0;
+  items.forEach(function(item,i){
+    var prev=items[best];
+    if(item.grade>prev.grade || (item.grade===prev.grade && (item.glow||'')>(prev.glow||'')))best=i;
+    if(single)return;
+    var b=document.createElement('button');
+    b.type='button';b.className='albumEntry '+(kind==='summon'?'v13rc':'mini');
+    b.style.setProperty('--tone',inkColors[item.grade]);b.dataset.glow=item.glow||'';
+    b.innerHTML='<img alt=""><span><small></small><strong></strong><em></em></span>';
+    b.querySelector('img').src=item.src;
+    b.querySelector('small').textContent=item.label;
+    b.querySelector('strong').textContent=item.name;
+    b.querySelector('em').textContent=item.note;
+    b.onclick=function(){select(i);};grid.appendChild(b);
+  });
+  select(best);
+}
+window.paintRelicAlbum=function(items){
+  $('relicAlbumTitle').textContent=items.length+'회 감정 결과';
+  paintInkAlbum($('rlfxCard'),$('rlfxList'),items,'relic');
+};
+
 function startInkReel(host,items,kind,complete){
   stopInkReel(host);
   var beast=kind==='summon', reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -14962,27 +15006,34 @@ function startInkReel(host,items,kind,complete){
   host.inkReel=state;
   host.classList.add('inkPlaying');
   view.querySelector('.reelHeader b').textContent=beast?'영수 소환':'유물 감정';
-  var colors=['#565947','#287267','#665084','#9c681a','#a32b25'];
   var images=items.map(function(item){var im=new Image();if(item.src) im.src=item.src;trail.appendChild(document.createElement('i'));return im;});
-  var index=-1, shown=false, start, duration, prelude, item, artwork, key, brushKey;
+  var index=-1, shown=false, start, duration, leadTime, drawTime, item, artwork, key, brushKey, visibleGrade;
+  function setGrade(grade,pulse){
+    if(visibleGrade===grade)return;
+    visibleGrade=grade;
+    view.dataset.quality=String(grade);
+    view.style.setProperty('--rarity',inkColors[grade]);
+    ring.src=grade>=3?V13_IMG.gold:V13_IMG.ink;
+    caption.querySelector('small').textContent=GRADES[grade].name;
+    if(pulse && !reduced)ring.animate([{transform:'rotate(-11deg) scale(.93)',filter:'brightness(1.36)',opacity:.94},{transform:'rotate(-11deg) scale(1)',filter:'brightness(1)',opacity:.58}],{duration:390,easing:'ease-out'});
+  }
   function advance(){
     index++;
     if(index===items.length){stopInkReel(host);complete();return;}
     item=items[index];
     view.dataset.item=item.id;
     shown=false;
-    var special=item.grade >= (beast?4:3);
-    duration=reduced?780:(special?2450:items.length===1?1750:1240);
-    prelude=reduced?0:(special?.24:.15);
-    key=firstKey(special?['summoner_ritual_ult','summoner_brush_cast_right']:['summoner_brush_cast_right','summoner_back_idle']);
+    leadTime=reduced?0:Math.max(0,item.grade-2)*510;
+    drawTime=reduced||item.grade<2?0:540;
+    duration=leadTime+drawTime+(item.grade>=3?1060:850);
+    key=firstKey(['summoner_ritual_ult','summoner_back_idle']);
     brushKey=brushKeyForGrade(item.grade);
-    view.dataset.special=special?'1':'0';
-    view.dataset.quality=String(item.grade);
+    view.dataset.special='0';
+    view.dataset.glow='';
     view.dataset.open='0';
-    view.style.setProperty('--rarity',colors[item.grade]||colors[0]);
-    ring.src=special?V13_IMG.gold:V13_IMG.ink;
+    visibleGrade=-1;
     view.querySelector('.reelHeader span').textContent=String(index+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0');
-    caption.querySelector('small').textContent='';
+    setGrade(reduced?item.grade:Math.min(item.grade,2),false);
     caption.querySelector('strong').textContent='';
     caption.querySelector('em').textContent='';
     next.textContent=index+1===items.length?'결과 보기':'다음';
@@ -14995,7 +15046,8 @@ function startInkReel(host,items,kind,complete){
     caption.querySelector('small').textContent=item.label;
     caption.querySelector('strong').textContent=item.name;
     caption.querySelector('em').textContent=item.note;
-    trail.children[index].style.background=colors[item.grade];
+    view.dataset.glow=item.glow||'';
+    trail.children[index].style.background=inkColors[item.grade];
   }
   function fitted(src,cx,bottom,maxW,maxH){
     if(!src || !(src.naturalWidth||src.width))return;
@@ -15005,14 +15057,19 @@ function startInkReel(host,items,kind,complete){
   }
   function paint(now){
     if(!host.classList.contains('on')){stopInkReel(host);return;}
-    var t=Math.min(1,(now-start)/duration), p=reduced?1:clamp((t-prelude)/.46,0,1);
+    var elapsed=Math.max(0,now-start), t=Math.min(1,elapsed/duration);
+    var p=drawTime?clamp((elapsed-leadTime)/drawTime,0,1):1;
+    var grade=reduced?item.grade:Math.min(item.grade,2+Math.floor(elapsed/510));
+    setGrade(grade,true);
+    view.dataset.special=grade>=3?'1':'0';
     ctx.clearRect(0,0,460,420);
     if(key){
-      var frame=frameOf(key,Math.min(F[key].length-1,Math.floor((reduced?.75:Math.min(1,t/.58))*F[key].length)));
+      // The first two ritual frames show only the summoner raising the brush.
+      var frame=frameOf(key,!reduced && p>0 && p<.85 && F[key].length>1?1:0);
       if(frame) fitted(frame.img,77,413,155,113);
     }
-    if(!reduced && brushKey && t<prelude+.14){
-      var phase=Math.min(1,t/(prelude+.14));
+    if(drawTime && brushKey && elapsed>=leadTime && elapsed<leadTime+220){
+      var phase=(elapsed-leadTime)/220;
       var swash=frameOf(brushKey,Math.floor(phase*(F[brushKey].length-1)));
       if(swash){ctx.save();ctx.globalAlpha=.65*Math.sin(Math.PI*phase);fitted(swash.img,100+phase*114,370-phase*80,190,118);ctx.restore();}
     }
@@ -15039,7 +15096,7 @@ function startInkReel(host,items,kind,complete){
     if(t===1){advance();if(!host.inkReel)return;}
     state.frame=requestAnimationFrame(paint);
   }
-  next.onclick=function(){if(!shown){start=performance.now()-duration*.75;}else advance();};
+  next.onclick=function(){if(!shown){start=performance.now()-leadTime-drawTime;}else advance();};
   advance();
   state.frame=requestAnimationFrame(paint);
 }
@@ -15055,7 +15112,7 @@ function summonBrushFx(res, n, done){
   PULL_FX_N++; PULL_LOCK=true; V13_FXDONE=done || null;
   PULL_FX={on:true,done:0,p:0,grade:pullTopGrade(res),n:n,t0:v83Now()};
   host.classList.add('on'); host.setAttribute('aria-hidden','false');
-  var items=res.map(function(r){var d=BY_ID[r.id];return {id:r.id,name:d.name,grade:r.grade,label:GRADES[r.grade].name,src:standSrc(d),note:r.isNew?'새 영수':'조각 +'+r.dup};});
+  var items=res.map(inkBeastEntry);
   startInkReel(host,items,'summon',v13FxEnd);
 }
 function v13FxEnd(){
@@ -15087,17 +15144,7 @@ function v8ShowPull(res, n){
   if(t) t.textContent = (n >= 10 ? '10회' : '1회') + ' 소환 결과';
   var s = $('prSub');
   if(s) s.innerHTML = '해금 <b>' + newN + '</b> · 중복 조각 <b>' + dupSum + '</b> · 옥패 <b>' + fmtComma(P.jade) + '</b>';
-  var h = '';
-  for(i = 0; i < res.length; i++){
-    var r = res[i], d = BY_ID[r.id], src = d ? standSrc(d) : '';
-    h += '<div class="v13rc g' + r.grade + (r.isNew ? ' new' : '') + '">'
-      + '<div class="art">' + (src ? '<img alt="" src="' + src + '">' : '<b>' + (d ? d.name.charAt(0) : '獸') + '</b>') + '</div>'
-      + '<div class="inf"><span class="g g' + r.grade + '">' + GRADES[r.grade].name + '</span>'
-      + '<b>' + (d ? d.name : r.name) + '</b>'
-      + '<i class="' + (r.isNew ? '' : 'dup') + '">' + (r.isNew ? 'NEW 해금' : '조각 +' + r.dup) + '</i></div></div>';
-  }
-  var box = $('prGrid');
-  if(box){ box.innerHTML = h; box.className = 'v13rgrid' + (res.length === 1 ? ' one' : ''); }
+  paintInkAlbum($('beastAlbumSpot'),$('prGrid'),res.map(inkBeastEntry),'summon');
   var cost = V13_LASTN === 10 ? PULL_COST10 : PULL_COST1;
   var again = $('prAgain'), cLab = $('prAgainCost');
   if(cLab) cLab.textContent = '옥패 ' + fmtComma(cost);
@@ -23272,50 +23319,15 @@ function v185RelicFx(got){
   var host = $('rlfx');
   if(!host || !got || !got.length) return false;
   try{ v185RelicFxBind(); }catch(e){}
-  var top = got[0], tr = -1;
-  for(var i = 0; i < got.length; i++){
-    var dd = relicDef(got[i].id);
-    if(dd && dd.r > tr){ tr = dd.r; top = got[i]; }
-  }
-  var d = relicDef(top.id) || {n:'유물', g:'?', r:0};
-  var g = v185RelicGrade(tr);
   v185RelicFxClear();
-  RLFX_ON = true;
+  RLFX_ON=true;
   host.classList.add('on');
-  host.setAttribute('aria-hidden', 'false');
-  host.setAttribute('data-step', '0');
-  host.style.setProperty('--v185rc', g.col);
-  host.style.setProperty('--v185rg', g.glow);
-  host.style.setProperty('--v185bg', g.bg);
-  var gr = $('rlfxGrade'); if(gr){ gr.textContent = g.n; gr.style.background = g.bg; }
-  var gl = $('rlfxGlyph'); if(gl){ gl.innerHTML = v181RelicArt(top.id); gl.style.background = g.bg; }
-  var nm = $('rlfxName'); if(nm) nm.textContent = d.n;
-  var ef = $('rlfxEff'); if(ef) ef.textContent = relicEffText(top.id);
-  var nt = $('rlfxNote');
-  if(nt){
-    var lvNow = relicLv(top.id);
-    nt.textContent = top.isNew ? '새 유물' : top.shard ? ('유물 조각 +' + top.shard) : (top.max ? ('만렙 Lv.' + relicMaxLv(top.id) + ' · 玉 +40') : ('Lv.' + lvNow + ' 강화'));
-  }
-  /* 다회 — 전체 결과 미니 카드 */
-  var list = $('rlfxList');
-  if(list){
-    if(got.length > 1){
-      var h = '';
-      for(var j = 0; j < got.length; j++){
-        var rd = relicDef(got[j].id) || {n:'?', g:'?', r:0};
-        var gg = v185RelicGrade(rd.r);
-        h += '<div class="mini" style="--mc:' + gg.col + '"><i style="background:' + gg.bg + '">' + v181RelicArt(got[j].id) + '</i><b>' + rd.n + '</b></div>';
-      }
-      list.innerHTML = h;
-      list.style.display = 'flex';
-    }else{
-      list.innerHTML = '';
-      list.style.display = 'none';
-    }
-  }
+  host.setAttribute('aria-hidden','false');
+  v185RelicStep(0);
   var tap = $('rlfxTap'); if(tap){ tap.disabled = true; tap.textContent = got.length > 1 ? '결과 확인' : '확인'; }
   var skp = $('rlfxSkip'); if(skp) skp.style.display = '';
-  var items=got.map(function(r){var d=relicDef(r.id);return {id:r.id,name:d.n,grade:d.r,label:v185RelicGrade(d.r).n,src:v181RelicImg(r.id),note:r.isNew?'새 유물':r.max?'만렙 · 옥패 +40':r.shard?'유물 조각 +'+r.shard:'Lv.'+r.lv};});
+  var items=got.map(function(r){var d=relicDef(r.id);return {id:r.id,name:d.n,grade:d.r,label:v185RelicGrade(d.r).n,src:v181RelicImg(r.id),effect:relicEffText(r.id),note:r.isNew?'새 유물':r.max?'만렙 · 옥패 +40':r.shard?'유물 조각 +'+r.shard:'Lv.'+r.lv};});
+  window.paintRelicAlbum(items);
   window.startInkRelics(host,items,function(){
     v185RelicStep(5);
     if(tap) tap.disabled=false;
@@ -36258,13 +36270,13 @@ body #v19tut.watchScene #v19say,body #v19tut.watchScene .v19hl,body #v19tut.watc
 #pgSummon .drawTitle,#pgRelic .v18pg>.ph h2{position:absolute;z-index:2;left:var(--edge);top:14px;margin:0;color:var(--ink);font:900 clamp(24px,6.5vw,32px)/1.1 var(--serif);letter-spacing:-.055em}
 #pgSummon .v13ratelink,#pgRelic .ph .jade{position:absolute;left:auto;right:var(--edge);top:10px;bottom:auto;width:auto;height:auto;min-height:34px;border:0;border-bottom:1px solid #9d8865;border-radius:0;box-shadow:none;background:none;color:#564637;padding:6px 0;font:700 12px/1.3 var(--kr);z-index:3;margin:0}
 #pgRelic .ph .jade i{background:#626e57}
-.inkPlate{position:absolute;inset:41px 8% 28px 4%;pointer-events:none}
+.inkPlate{position:absolute;inset:43px 6% 53px;pointer-events:none}
 .inkPlate img{position:absolute;object-fit:contain}
-.inkPlate .plateRing{width:79%;height:110%;left:13%;top:-5%;opacity:.28;mix-blend-mode:multiply;transform:rotate(-14deg)}
-.inkPlate .plateItem{width:70%;height:95%;left:20%;bottom:2%;filter:drop-shadow(0 6px 3px #61462b28)}
+.inkPlate .plateRing{width:80%;height:110%;left:10%;top:-5%;opacity:.28;mix-blend-mode:multiply;transform:rotate(-14deg)}
+.inkPlate .plateItem{width:70%;height:95%;left:15%;bottom:2%;filter:drop-shadow(0 6px 3px #61462b28)}
 .inkPlate .platePainter{width:23%;height:40%;left:1%;bottom:-1%}
-#pgRelic .plateItem{height:63%;bottom:18%;width:50%;left:31%;mix-blend-mode:multiply}
-.plateLegend{position:absolute;right:var(--edge);top:24%;display:flex;align-items:center;gap:4px;writing-mode:vertical-rl;max-height:62%;pointer-events:none}
+#pgRelic .plateItem{height:76%;bottom:12%;width:50%;left:25%;mix-blend-mode:multiply}
+.plateLegend{position:absolute;left:var(--edge);right:var(--edge);bottom:28px;display:flex;align-items:center;justify-content:center;gap:7px;pointer-events:none}
 .plateLegend small{font:800 10px/1.15 var(--serif);background:var(--red);color:#fff0cf;letter-spacing:.08em;padding:5px 3px}
 .plateLegend strong{font:900 clamp(15px,4vw,21px)/1.22 var(--serif);letter-spacing:.06em;color:#3e3227}
 .platePromise,#pgRelic .ph>em{position:absolute;left:var(--edge);bottom:5px;margin:0;color:#773828;font:800 12px/1.4 var(--serif);letter-spacing:0}
@@ -36339,6 +36351,41 @@ body #v19tut.watchScene #v19say,body #v19tut.watchScene .v19hl,body #v19tut.watc
 #v19ad .v19adbar{height:3px;background:#363835}
 #v19ad .v19adbar i{background:#daceab;transition:width .25s}
 #v19ad button{min-height:42px;background:#ede6d2;color:#221e16}
+
+.inkReel[data-quality="4"][data-open="1"] .reelField::before{opacity:0}
+.inkReel[data-glow="A"] .reelField::after,.inkReel[data-glow="B"] .reelField::after,.albumSpot[data-glow="A"] .albumPortrait::before,.albumSpot[data-glow="B"] .albumPortrait::before{content:"";position:absolute;inset:6%;pointer-events:none;z-index:-1;background:radial-gradient(ellipse,#fbe2a5 0%,#d4a45066 45%,transparent 69%)}
+.inkReel[data-glow="B"] .reelField::after,.albumSpot[data-glow="B"] .albumPortrait::before{background:radial-gradient(ellipse,#f8e3b8 0%,#cc9dba94 44%,transparent 69%)}
+#out #pullres.v13res.on,#rlfx.on[data-step="5"]:not(.inkPlaying) .rlfxstage{box-sizing:border-box;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;align-items:stretch;justify-content:stretch;gap:0;padding:0 clamp(14px,4.6vw,26px) max(12px,env(safe-area-inset-bottom));color:#392d20;background-color:#f0e4ca;background-image:var(--v13paper,none);background-position:center;background-size:cover}
+#pullres .v13reshead,#rlfx .relicAlbumHead{padding:clamp(14px,3dvh,28px) 0 9px;margin:0;text-align:left;border-bottom:1px solid #9e8666}
+#pullres .v13reshead>b,#rlfx .relicAlbumHead b{font:900 clamp(22px,6vw,30px)/1.15 var(--serif);color:#33281f;letter-spacing:-.04em}
+#pullres .v13reshead em{font:600 11px/1.5 var(--kr);color:#66533d}
+.albumSpot{position:relative;display:grid;grid-template-columns:47% 1fr;align-items:center;gap:8px;min-width:0;border-bottom:1px solid #af9776;padding:6px 0}
+.albumPortrait{position:relative;isolation:isolate;display:grid;place-items:center;height:clamp(99px,22dvh,190px)}
+.albumPortrait img{max-width:100%;width:88%;height:94%;position:absolute;object-fit:contain}
+.albumPortrait .albumSeal{width:100%;height:100%;opacity:.24;transform:rotate(-12deg);mix-blend-mode:multiply}
+.albumCaption{display:grid;justify-items:start;align-content:center;gap:6px}
+.albumCaption small,.albumEntry small{color:var(--tone);font:800 11px/1.2 var(--kr)}
+.albumCaption small{border:1px solid currentColor;padding:3px 6px}
+.albumCaption strong{font:900 clamp(19px,5.7vw,28px)/1.2 var(--serif);color:#38291e;word-break:keep-all}
+.albumCaption em,.albumEntry em{font:600 11px/1.3 var(--kr);color:#66533e}
+.albumEffect{font:650 12px/1.45 var(--kr);color:#534332}.albumEffect:empty{display:none}
+#pullres #prAgainCost{color:#f0dcbb}
+#prGrid.albumGrid,#rlfxList.albumGrid{box-sizing:border-box;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:0 12px;padding:4px 0 8px;margin:0}
+#prGrid.albumGrid[hidden],#rlfxList.albumGrid[hidden]{display:none}
+#prGrid .albumEntry,#rlfxList .albumEntry{position:static;box-sizing:border-box;display:grid;align-items:center;grid-template-columns:minmax(34px,35%) 1fr;gap:4px;width:100%;height:auto;min-height:66px;padding:5px 3px;margin:0;box-shadow:none;border-radius:0;border:0;border-bottom:1px solid #b49b786b;text-align:left;background:none;cursor:pointer}
+#prGrid .albumEntry[aria-pressed=true],#rlfxList .albumEntry[aria-pressed=true]{background:linear-gradient(105deg,#b79c6c33,transparent);box-shadow:inset 2px 0 var(--tone)}
+.albumEntry img{width:100%;height:49px;object-fit:contain}
+.albumEntry span{display:grid;min-width:0;gap:3px}.albumEntry strong{font:800 13px/1.2 var(--serif);word-break:keep-all;color:#33291e}.albumEntry small,.albumEntry em{font-size:10px}
+.albumEntry[data-glow=A] img{filter:drop-shadow(0 0 3px #c99d5a)}.albumEntry[data-glow=B] img{filter:drop-shadow(0 0 3px #bc8ea9)}
+#pullres .v13resbtns,#rlfx.on[data-step="5"] #rlfxTap{grid-row:4;min-width:0}
+#pullres .v13resbtns{padding:8px 0 0;border-top:1px solid #ad9576}
+#pullres .v13resbtns button,#rlfx.on[data-step="5"] #rlfxTap{position:static;transform:none;border:0;border-radius:3px;background:#403427;color:#fff3d8;min-height:44px;font:800 15px/1.2 var(--serif);box-shadow:none}
+#pullres .v13resbtns #prOk,#rlfx.on[data-step="5"] #rlfxTap{background:#853d2d}
+#rlfx.on[data-step="5"] #rlfxTap{width:100%;margin-top:8px}
+#rlfx.on[data-step="5"]:not(.inkPlaying) .rlfxstage>:is(.seal,.inkblob,.brush,.spark,.rsub){display:none}
+#out #pullres:has(.albumGrid[hidden]) .albumSpot,#rlfx[data-step="5"]:has(.albumGrid[hidden]) .albumSpot{grid-row:2/4;align-self:center;border:0;grid-template-columns:1fr;width:100%;justify-items:center;text-align:center}
+.albumSpot:has(+.albumGrid[hidden]) .albumPortrait{height:min(34dvh,270px);width:min(90%,330px)}
+.albumSpot:has(+.albumGrid[hidden]) .albumCaption{justify-items:center}
 </style>
 </body>
 </html>
