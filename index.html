@@ -4965,7 +4965,7 @@ var BACK_ROWS = [7,6,5,4];
 var SPREAD_BACK = 0.72;            // 뒷줄 열 간격 축소율(원근)
 var DRAG_LIFT = 0;                // 드래그 시 손가락 위로 띄우는 높이(px)
 var TAP_SLOP = 9;                  // 탭/드래그 구분 임계(px)
-var GRID_BATTLE_ALPHA = 1;      // v7.6 — 전투 중에도 육각 그리드가 은은하게 보인다(alpha 0.25)
+var GRID_BATTLE_ALPHA = 0.25;      // v7.6 — 전투 중에도 육각 그리드가 은은하게 보인다(alpha 0.25)
 var BOT_BAND = 96;                  // v10.1 — computeLayout 이 대기석+소환술사 높이로 매번 다시 계산한다(초기값만 유지)
 var STAR_MAX = 3;
 var MERGE_N = 3;                   // 같은 영수 3마리 합성
@@ -5004,7 +5004,7 @@ var SUBSIDY_SOUL = 6;
 /* v7.7 — 타격감: 피격 0.06초 흰 히트 플래시 · 스쿼시 · 배경 톤다운 */
 var HIT_FLASH = 0.06;
 var TEXT_CENSUS = {big:0, small:0, hidden:0};   // v7.7 — 전투 텍스트 다이어트 실측(큰글/작은글/생략)
-var TONE_ON = true, TONE_CENTER = 0.43, TONE_EDGE = 0.61;
+var TONE_ON = true, TONE_CENTER = 0.35, TONE_EDGE = 0.52;
 var MUL_OVERRIDE = null;           // v7.8 — 밸런스 실측용 적 배율 오버라이드(__DBG.mulOverride)
 var ARENA_KEY = 'bg_arena_topdown_ink';
 var FX_SCALE = 1;                  // 검증용 — 0이면 연출이 멈춰 한 프레임을 들여다볼 수 있다
@@ -6384,12 +6384,16 @@ function beginBattle(){
     else { e.laneX = e.x; }
   });
   v16ResetPoses();           // v16.0 — 개전 직전 포즈 초기화
+  v202ResetAcc(); V202.src=null;
   battleStartPassives();     // v7.6 — 해태 보호막 · 흑룡/암살자 후방 도약
   BUF_T.owl = 0; BUF_T.mok = 0;
   var _mokP = bufPowLive('mokyeong');                   /* v17.0 — 무늘: 시작 +3(하향) × 버프 배율 */
   if(_mokP){ var _mokInk = Math.max(1, Math.round(BUF_BASE.mokyeong.ink * _mokP)); gainInk(_mokInk, true); toast('무늘의 먹물 단지 · 먹물 +' + _mokInk, 'gold'); }
   G.missionFlags = {};
-
+  var sd = stageDef(G.stage);
+  callOut('출전', '제' + stageLabel() + '문 · ' + sd.n + ' · 적 ' + G.enemies.length + '기');
+  tint('246,223,174', 0.18);
+  setTimeout(resize, 300);
   refreshUI();
   return true;
 }
@@ -6668,7 +6672,7 @@ function doAttack(u){
   var shot = (u.def.role === 'ranged' || u.def.role === 'mage' || u.def.role === 'archer' || u.def.role === 'healer');
   if(shot){
     var bow = (u.def.role === 'archer');
-    G.shots.push({k: bow ? 'talis' : 'bolt', x:hp.x, y:hp.y, sx:hp.x, sy:hp.y, tx:th.x, ty:th.y,
+    G.shots.push({k: bow ? 'talis' : 'bolt', src:u, x:hp.x, y:hp.y, sx:hp.x, sy:hp.y, tx:th.x, ty:th.y,
       t:0, dur:0.40, dmg:dmg, tgt:t, team:u.team,
       col: u.team==='ally' ? (bow ? '216,171,93' : '92,74,120') : (bow ? '183,54,44' : '120,44,40')});
   }else{
@@ -6718,7 +6722,7 @@ function doAttack(u){
   }
   if(u.arch === 'rapid' && (u.atkCount % 3 === 0)){         /* 연사형 — 3타마다 추가탄 */
     if(shot){
-      G.shots.push({k:'talis', x:hp.x, y:hp.y, sx:hp.x, sy:hp.y, tx:th.x, ty:th.y,
+      G.shots.push({k:'talis', src:u, x:hp.x, y:hp.y, sx:hp.x, sy:hp.y, tx:th.x, ty:th.y,
         t:0, dur:0.34, dmg:dmg * 0.55, tgt:t, team:u.team, col: u.team==='ally' ? '246,223,174' : '240,150,120'});
     }else{
       damage(t, dmg * 0.5, u);
@@ -6757,6 +6761,11 @@ function damage(t, dmg, from, opts){
   /* 치우천왕 — 피격 반사 25% */
   if(t.myth === 'jangseung' && from && from.team !== t.team && !opts.reflect){
     damage(from, dmg * 0.25, t, {reflect:true});
+  }
+  var credit=opts.credit||from;
+  if(t.team==='foe' && credit && credit.team==='ally' && typeof V202!=='undefined' && V202){
+    var floorHp=t.myth==='jangseung' && !t.indomUsed ? 1 : 0;
+    v202Add(credit,'dmg',Math.min(dmg,Math.max(0,t.hp-floorHp)));
   }
   t.hp -= dmg;
   v14OnHit(t, from, dmg);                                   // v14.0 — 피격 반격·둔화
@@ -6817,7 +6826,7 @@ function wukongSplit(u){
     var clone = makeUnit(BY_ID.wukong, u.star, u.team);
     clone.maxHp = Math.round(u.maxHp * 0.45); clone.hp = clone.maxHp;
     clone.atk = Math.round(u.atk * 0.55 * 10) / 10;
-    clone.splitUsed = true; clone.mana = 0; clone.isClone = true;   // 분신은 전투가 끝나면 사라진다
+    clone.splitUsed = true; clone.mana = 0; clone.isClone = true; clone.reportOwner=u;   // 분신은 전투가 끝나면 사라진다
     G.cells[c[1]][c[0]] = clone;
     clone.cell = {c:c[0], r:c[1]};
     var p = gridPos(c[0], c[1]);
@@ -7020,7 +7029,7 @@ function tickStatus(u, dt){
   if(u.burnT > 0){
     u.burnT = Math.max(0, u.burnT - dt);
     u.burnAcc = (u.burnAcc || 0) + dt;
-    if(u.burnAcc >= 0.5){ u.burnAcc = 0; damage(u, u.burnV || 4, null, {burn:true}); }
+    if(u.burnAcc >= 0.5){ u.burnAcc = 0; damage(u, u.burnV || 4, null,{burn:true,credit:u.burnSource}); }
   }
   if(u.atkBuffT > 0) u.atkBuffT = Math.max(0, u.atkBuffT - dt);
   if(u.aspdBuffT > 0) u.aspdBuffT = Math.max(0, u.aspdBuffT - dt);
@@ -7144,7 +7153,9 @@ function addMana(u, n){
 }
 function stunUnit(v, dur){ if(!v || v.state === 'dead') return; v.stunT = Math.max(v.stunT || 0, dur); v.atkT = 0; }
 function slowUnit(v, dur){ if(!v || v.state === 'dead') return; v.slowT = Math.max(v.slowT || 0, dur); }
-function burnUnit(v, dur, dps){ if(!v || v.state === 'dead') return; v.burnT = Math.max(v.burnT || 0, dur); v.burnV = Math.max(v.burnV || 0, dps || 4); }
+function burnUnit(v, dur, dps, caster){
+  if(!v || v.state==='dead')return;
+  if(!(v.burnT>0) || (dps||4)>=(v.burnV||0))v.burnSource=caster; v.burnT = Math.max(v.burnT || 0, dur); v.burnV = Math.max(v.burnV || 0, dps || 4); }
 function shieldUnit(v, amt, dur){ if(!v || v.state === 'dead') return; v.shield = Math.max(v.shield || 0, Math.round(amt)); v.shieldT = Math.max(v.shieldT || 0, dur || 6); }
 function healUnit(v, amt){
   if(!v || v.state === 'dead') return;
@@ -7183,7 +7194,7 @@ function aoeAt(caster, center, radius, mult, opts){
     if(hexDist(v.cell, center) > radius) continue;
     damage(v, atk * mult * rnd(0.92, 1.08), caster);
     if(opts.stun) stunUnit(v, opts.stun);
-    if(opts.burn) burnUnit(v, opts.burn, atk * 0.22);
+    if(opts.burn) burnUnit(v,opts.burn,atk*0.22,caster);
     if(opts.slow) slowUnit(v, opts.slow);
     if(opts.pull) pullToward(v, center);
     n++;
@@ -7280,7 +7291,7 @@ function castSkill(u){
       if(v.state === 'dead' || !v.cell) continue;
       if(Math.abs(v.cell.r - row) > 1) continue;
       damage(v, atk * 2.6, u);
-      burnUnit(v, 3, atk * 0.22);
+      burnUnit(v,3,atk*0.22,u);
     }
     G.vfx.push({k:'boltline', x:u.x, y:u.y - unitH(u)*0.5, x2:u.x, y2:u.y - unitH(u)*0.5 + dir2*L.hexH*3, t:0, dur:0.7, col:'205,110,40', w:6});
     skillBurst(u.x, u.y - 14, '200,120,50', L.hexW*2.4, 0.8);
@@ -7542,7 +7553,7 @@ function updateShots(dt){
           G.texts.push({x:t.x, y:t.y - unitH(t)*0.75, s:'+' + Math.round(s.dmg), t:0, life:0.8, col:'#2f7d5a', size:10.5, vy:-34});
           G.vfx.push({k:'healring', x:t.x, y:t.y, t:0, dur:0.5, r:L.colW*0.4});
         }else{
-          damage(t, s.dmg, null);
+          damage(t,s.dmg,null,{credit:s.src});
           G.vfx.push({k:'hit', x:t.x, y:t.y - unitH(t)*0.5, t:0, dur:0.3, team:s.team});
         }
       }
@@ -8012,7 +8023,7 @@ function drawGrid(){
 function benchLocked(){ return !G || G.phase !== 'prep' || !!G.gate || !!G.augOpen; }
 function drawBenchSlots(){
   if(!G) return;
-  var dim = 1;
+  var dim = (G.phase === 'battle') ? 0.5 : 1;
   ctx.save();
   /* 라벨 — 대기석 아래 띠(벌집과 소환술사 사이)에 작게. 칸·유닛과 절대 겹치지 않는다 */
   ctx.globalAlpha = dim * 0.62;
@@ -8070,7 +8081,7 @@ function drawBenchSlots(){
 }
 function drawBenchUnits(){
   if(!G || !G.bench) return;
-  var dim = 1;
+  var dim = (G.phase === 'battle') ? 0.5 : 1;
   for(var i = 0; i < BENCH_N; i++){
     var u = G.bench[i];
     if(!u || focusDragging(u)) continue;
@@ -8823,7 +8834,7 @@ function drawSummoner(){
   var h = Math.max(24, L.sumH) * (cfg.unitScale || 1);
   var x = L.sumX, y = L.sumY;
   ctx.save();
-  ctx.globalAlpha = 0.96;
+  ctx.globalAlpha = (G.phase === 'battle' && !G.gate) ? 0.5 : 0.96;
   shadowBlob(x, y, h*0.34, 0.8);
   if(key){
     var f = frameOf(key, summonerFrame(key));
@@ -11224,6 +11235,10 @@ function focusBenchRail(){
 }
 function focusStart(){
  focusMount();
+ document.addEventListener('click',function(event){
+   var face=event.target.closest('button[data-beast-info]');
+   if(face)window.__V18__.info(face.dataset.beastInfo,Number(face.dataset.star),Number(face.dataset.level));
+ });
  const diceRow=$('diceRow'), visibleDice=$('fDice');
  function syncDice(){
    Array.from(diceRow.children).forEach(function(die,i){
@@ -11249,6 +11264,17 @@ function focusStart(){
  focusObserver=new ResizeObserver(function(){if(root.classList.contains('inStage'))resize();});
  focusObserver.observe(focusEls.top); focusObserver.observe(focusEls.foot);
  sync();setInterval(focusPaint,150);
+}
+function focusInfoFace(def,style,star,level){
+ var src=standSrc(def);
+ return '<button type="button" class="'+style+'" data-beast-info="'+def.id+'" data-star="'+(star||1)+'" data-level="'+(level||1)+'" aria-haspopup="dialog" aria-label="'+def.name+' 정보">'+
+   (src?'<img src="'+src+'" alt="">':'<b>獸</b>')+'</button>';
+}
+function focusPaintPreview(picks){
+ var group=$('fPreview'), signature=picks.map(function(p){return p.def.id+':'+p.star;}).join(',');
+ if(group.dataset.signature===signature)return;
+ group.dataset.signature=signature;
+ group.innerHTML=picks.map(function(p){return focusInfoFace(p.def,'fFace',p.star);}).join('');
 }
 function focusRoute(stage,txt){
  var tower=G.mode==='infinite', practice=G.mode==='tutpractice', tutorial=G.mode==='tutorial';
@@ -11293,11 +11319,11 @@ function focusFold(row,limit,signature){
 function focusMount(){
  var ui=document.createElement('div');ui.id='focusHUD';$('stage').appendChild(ui);
  ui.innerHTML=
- '<div id="fTop"><div class="fMain"><div class="fStage"><small>제1장 · 청석의 문</small><h1><b id="fNumber"></b> <span id="fName"></span></h1></div><span id="fLives" aria-label="목숨"></span><button class="fGear" data-game="btlSet" aria-label="전투 설정"></button></div>'+
+ '<div id="fTop"><div class="fMain"><div class="fStage"><small>제1장 · 청석의 문</small><h1><b id="fNumber"></b> <span id="fName"></span></h1></div><button type="button" id="fLastBattle" data-panel="rep" aria-haspopup="dialog"><i aria-hidden="true"></i>전투 기록</button><span id="fLives" aria-label="목숨"></span><button class="fGear" data-game="btlSet" aria-label="전투 설정"></button></div>'+
  '<div class="fRoute"><div id="fSteps" aria-hidden="true"></div><b id="fDoor"></b><span>최종 1-15</span></div>'+
  '<div id="fClock5" aria-label="전투 남은 시간"><span>남은 시간</span><progress id="fMeter5" aria-label="전투 남은 시간"></progress><b id="fTime"></b></div><div class="fScout"><button id="fPower" data-panel="rep" aria-label="아군과 상대 전투 기록" title="배치한 영수의 예상 전력입니다. 스킬과 상성에 따라 결과가 달라집니다. 누르면 전투 기록을 봅니다."><span class="fSide jade"><em>아군</em><b id="fAlly"></b></span><i class="fDuel" aria-hidden="true">對</i><span class="fSide red"><em>적</em><b id="fFoe"></b></span><small class="fRec5">추정 ›</small><span class="fBalance" aria-hidden="true"></span></button><div class="fScoutEnd"><button data-extra="speed" class="fSpeed5" aria-label="전투 배속 변경"></button><button data-panel="info" id="fEnemy"><span class="fFoeSeal"><img id="fFoeArt" alt=""></span><b>적 정보</b><i>›</i></button></div></div></div>'+
  "<div id=\"fFoot\"><div id=\"fPrep\"><div class=\"fTools6\"><button class=\"fBook6\" data-game=\"btnRecipe\" aria-label=\"신화 조합\"><i aria-hidden=\"true\">合</i><b>조합</b></button><div id=\"fAugs6\" role=\"group\" aria-label=\"선택한 비급\"></div><button class=\"fBook6\" data-game=\"btnCodex\" aria-label=\"주사위 족보표\"><i aria-hidden=\"true\">譜</i>족보표</button></div>"+
-"<div class=\"fContext5\"><div class=\"fWallet\"><img id=\"fInkIcon\" alt=\"\"><span>먹물</span><b id=\"fInk\"></b><span class=\"fGains\"><span>예상 이자 <b id=\"gainInt\"></b></span><span>클리어 보수 <b id=\"gainClear\"></b></span></span></div><div class=\"fPreview5\"><img id=\"fPreview\" alt=\"\"><b id=\"fPreviewName\"></b><span id=\"fHandName\"></span></div></div>"+
+"<div class=\"fContext5\"><div class=\"fWallet\"><img id=\"fInkIcon\" alt=\"\"><span>먹물</span><b id=\"fInk\"></b><span class=\"fGains\"><span>예상 이자 <b id=\"gainInt\"></b></span><span>클리어 보수 <b id=\"gainClear\"></b></span></span></div><div class=\"fPreview5\"><span id=\"fPreview\" role=\"group\" aria-label=\"소환 예정 영수\"></span><b id=\"fPreviewName\"></b><span id=\"fHandName\"></span></div></div>"+
  '<div id="fDice">'+[0,1,2,3,4].map(function(i){return '<button data-die="'+i+'"><img alt=""><small>다시 굴림</small></button>';}).join('')+'</div>'+
 "<div id=\"fNativeActions\"></div></div><button id=\"fGo\" data-game=\"sortie\"><i>戰</i><b>출진</b><small id=\"fCrew\"></small><span>›</span></button>"+
 "<div id=\"fLive\"><span id=\"fKills\"></span><button data-panel=\"rep\">전투 기록 ›</button></div></div>";
@@ -11305,12 +11331,6 @@ function focusMount(){
  $('fNativeActions').replaceWith(commands);
  commands.classList.add('fNativeActions');
  commands.setAttribute('aria-label','소환 조작');
- var deployRow=document.createElement('div');
- deployRow.className='fDeployRow';
- $('fGo').before(deployRow);
- deployRow.innerHTML='<div class="fRunLevel"><span>현재 레벨</span><b id="fRunLevel"></b></div>';
- deployRow.appendChild($('fGo'));
- deployRow.insertAdjacentHTML('beforeend','<button type="button" id="fLastBattle" data-panel="rep" aria-haspopup="dialog"><i aria-hidden="true"></i>전투 기록</button>');
  ui.insertAdjacentHTML('beforeend','<div id="fSyn6" role="group" aria-label="필드 시너지"></div><div id="fRelics6" role="group" aria-label="장착 유물"><button data-relic-slot="0"></button><button data-relic-slot="1"></button></div>');
  focusEls.top=$('fTop');focusEls.foot=$('fFoot');focusEls.ui=ui;
  var gear=$('btlSet').querySelector('svg');if(gear)ui.querySelector('.fGear').appendChild(gear.cloneNode(true));
@@ -11456,7 +11476,7 @@ function focusPaint(){
 $('fPower').style.setProperty('--ally-share', (power.a / (power.a + power.e || 1) * 100).toFixed(1)+'%');
 txt('fAlly',power.a.toLocaleString('ko-KR'));txt('fFoe',power.e.toLocaleString('ko-KR'));
  txt('fInk',G.cur);txt('gainInt','+'+interestNow());txt('gainClear','+'+Number($('curBonus').textContent||0));
- txt('fCrew',boardCount()+' / '+crewCap()+'명');txt('fRunLevel',G.lv);
+ txt('fCrew',boardCount()+' / '+crewCap()+'명');$('levelup').parentNode.dataset.level='Lv.'+G.lv;
 
  if(battle){
   var clock=window.__V18API__.battleClock(),left=clock.left,meter=$('fMeter5');
@@ -11465,10 +11485,9 @@ txt('fAlly',power.a.toLocaleString('ko-KR'));txt('fFoe',power.e.toLocaleString('
   txt('fTime',Math.ceil(left)+'초');
  }txt('fKills',($('bbKill')?.textContent||'')+' 처치');
  focusEls.ui.querySelector('[data-extra=speed]').textContent='×'+V200.speed;
- if(!rolling){var h=evaluate(dice),picks=summonPreview(h),def=picks[0]?.def;
+ if(!rolling){var h=evaluate(dice),picks=summonPreview(h);
  txt('fPreviewName',picks.map(function(p){return p.def.name;}).join(' · '));txt('fHandName',h.name);
- if(def){var img=$('prevThumbs').querySelector('img');if(img&&img.src&&$('fPreview').getAttribute('src')!==img.src)$('fPreview').src=img.src;}}
-
+ focusPaintPreview(picks);}
  focusEls.ui.querySelectorAll('[data-game]').forEach(function(b){var el=$(b.dataset.game);if(el)b.disabled=(battle&&b.id==='fGo')||!!el.disabled||!!(rolling&&['draw','reroll','hold'].includes(b.dataset.game));});
 
 }
@@ -15490,7 +15509,7 @@ function v14ApplySkill(u, S, t, cell, p, foes, mates){
       for(i = 0; i < foes.length; i++){
         v = foes[i];
         if(v.state === 'dead' || !v.cell || !u.cell) continue;
-        if(hexDist(v.cell, u.cell) <= 2) burnUnit(v, 3, atk * 0.22);
+        if(hexDist(v.cell, u.cell) <= 2) burnUnit(v,3,atk*0.22,u);
       }
       break;
     case 'bite_twice':
@@ -15674,7 +15693,7 @@ function v14Line(u, foes, rows, mult, burnDur, burnDps){
     if(v.state === 'dead' || !v.cell) continue;
     if(Math.abs(v.cell.r - row) > rows) continue;
     damage(v, effAtk(u) * mult, u);
-    if(burnDur) burnUnit(v, burnDur, burnDps || 4);
+    if(burnDur) burnUnit(v,burnDur,burnDps||4,u);
   }
 }
 
@@ -15739,7 +15758,7 @@ function v14OnAttack(u, t, dmg){
     if(u.v14Atk % 4 === 0) damage(t, dmg * 0.55, u);
   }else if(id === 'zhuque'){
     u.v14Atk = (u.v14Atk || 0) + 1;
-    if(u.v14Atk % 3 === 0){ damage(t, dmg * 0.45, u); burnUnit(t, 2, effAtk(u) * 0.20); }
+    if(u.v14Atk % 3 === 0){ damage(t, dmg * 0.45, u); burnUnit(t,2,effAtk(u)*0.20,u); }
   }else if(id === 'gumiho'){
     u.v14Atk = (u.v14Atk || 0) + 1;
     if(u.v14Atk % 3 === 0) damage(t, dmg * 0.40, u);
@@ -19428,17 +19447,18 @@ function v18PreviewSync(){
   if(rn){ var rc = readyRecipeCount(); rn.textContent = rc + '/' + RECIPES.length;
     var br = $('btnRecipe'); if(br) br.classList.toggle('rdy', rc > 0); }
 }
-function v18OpenUnitInfo(def){
+function v18OpenUnitInfo(def,star,level){
   if(!def) return false;
   try{
-    var tmp = makeUnit(def, 1, 'ally');
+    var tmp = makeUnit(def,star||1,'ally');
+    if(level>1){tmp.lvl=level;recalc(tmp);tmp.hp=tmp.maxHp;}
     tmp.team = 'ally';
     tmp.fxTmp = true;
     v161CardOpen(tmp);
     var btns = $('uiBtns');
     if(btns) btns.innerHTML = '<button id="uiPrevClose" type="button">닫기</button>';
     var c = $('uiPrevClose');
-    if(c) c.addEventListener('click', function(){ var el = $('uinfo'); if(el){ el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); } });
+    if(c)c.addEventListener('click',v161CardClose);
     return true;
   }catch(e){ return false; }
 }
@@ -20375,7 +20395,7 @@ window.__V18__ = {
   lbEntry: lbMe,
   resetVisuals: function(){ return v18HardResetVisuals(); },
   preview: function(){ var p = summonPreview(lastHand || evaluate(dice)); return p.map(function(x){ return {id:x.def.id, name:x.def.name}; }); },
-  info: function(id){ return v18OpenUnitInfo(BY_ID[id]); },
+  info: function(id,star,level){ return v18OpenUnitInfo(BY_ID[id],star,level); },
   openCodex: function(){ openCodex(); return true; },
   closeCodex: function(){ closeCodex(); return true; },
   openRecipe: function(){ openRecipe(); return true; },
@@ -33119,7 +33139,8 @@ function v202KeyOf(u){
 }
 function v202Add(u, kind, amt){
   var a = V202.acc;
-  if(!a.on || !u || !(amt > 0)) return 0;
+  if(!a.on || !u || u.team!=='ally' || !(amt>0))return 0;
+  u=u.reportOwner||u;
   var k = v202KeyOf(u);
   if(!k) return 0;
   if(!a.ref[k]) a.ref[k] = u;
@@ -33157,7 +33178,7 @@ function v202Snapshot(result){
     var u = a.ref[k];
     var m = v202Meta(u);
     if(!m) continue;
-    list.push({ name: m.name, grade: m.grade, ink: m.ink, src: m.src, badge: m.badge,
+    list.push({ id:m.id, level:u.lvl||1, name: m.name, grade: m.grade, ink: m.ink, src: m.src, badge: m.badge,
                 role: m.role, roleHex: m.roleHex, star: m.star,
                 dmg: Math.round(a.dmg[k] || 0), heal: Math.round(a.heal[k] || 0) });
   }
@@ -33183,14 +33204,7 @@ function v202Snapshot(result){
 /* ------------------------------------------------------------
    §2-b. 훅 — 실제 피해 / 실제 회복
    ------------------------------------------------------------ */
-var _v202Damage = damage;
-damage = function(t, dmg, from, opts){
-  var r = _v202Damage.apply(null, arguments);
-  try{
-    if(r > 0 && from && from.team === 'ally' && t && t.team === 'foe') v202Add(from, 'dmg', r);
-  }catch(e){}
-  return r;
-};
+
 /* 힐 탄(힐러 평타)은 healUnit 을 거치지 않고 hp 를 직접 올린다 → patched line 이 v202HealShot 을 부른다 */
 function v202HealShot(v, amt, src){
   if(!v) return 0;
@@ -33256,12 +33270,7 @@ v14PassiveTick = function(dt){
 };
 
 /* 전투 시작/종료 훅 */
-var _v202Begin = beginBattle;
-beginBattle = function(){
-  var r = _v202Begin.apply(null, arguments);
-  try{ if(r){ v202ResetAcc(); V202.src = null; } }catch(e){}
-  return r;
-};
+
 var _v202Clear = stageClear;
 stageClear = function(){
   var had = false;
@@ -33601,9 +33610,7 @@ function v202RenderRep(){
     var dw = v202Pct(r.dmg, p.md), hw = v202Pct(r.heal, p.mh);
     var dp = v202Pct(r.dmg, p.td), hp = v202Pct(r.heal, p.th);
     h += '<div class="v202u">'
-      + '<i class="ic" style="--c:' + v202Esc(r.roleHex) + '">'
-      + (r.src ? '<img alt="" src="' + r.src + '">' : '<b>' + v202Esc(r.badge) + '</b>')
-      + '</i>'
+      + focusInfoFace(BY_ID[r.id],'ic',r.star,r.level)
       + '<div class="nm"><b>' + v202Esc(r.name) + '</b>'
       + '<s><i class="gr">' + v202Esc(r.grade) + '</i>'
       + '<i class="ro" style="--c:' + v202Esc(r.roleHex) + '">' + v202Esc(r.role) + '</i>'
@@ -34322,13 +34329,12 @@ function v21DiceRow(kind, face){
 }
 function v21CxUnit(def, face){
   if(!def) return '';
-  var src = '', rr = { hex:'#7a6a4e' };
-  try{ src = standSrc(def) || ''; }catch(e){}
+  var rr = {hex:'#7a6a4e'};
   try{ rr = ROLE[def.role] || rr; }catch(e){}
   var g = '';
   try{ g = GRADES[def.grade] ? GRADES[def.grade].name : ''; }catch(e){}
   return '<div class="v21u" style="--rc:' + rr.hex + '" title="' + def.name + ' · ' + rr.name + ' · ' + g + '">'
-    + '<div class="a">' + (src ? '<img alt="' + def.name + '" src="' + src + '">' : '<u>獸</u>') + '</div>'
+    + focusInfoFace(def,'a')
     + '<div class="t"><b>' + def.name + '</b><s>' + rr.name + (face ? (' · ' + face + '눈') : '') + '</s>'
     + (g ? '<i>' + g + '</i>' : '') + '</div></div>';
 }
@@ -34376,7 +34382,7 @@ renderCodex = function(){
     var fd = d.fixed[k];
     var dk = v21DiceRow(fd.id === 's4' ? 's4' : fd.id === 'straight' ? 'straight' : 'high', 1);
     h += '<div class="v21u" style="--rc:#7a6a4e">'
-      + '<div class="a">' + (function(){ var s = ''; try{ s = standSrc(fd.def) || ''; }catch(e){} return s ? '<img alt="" src="' + s + '">' : '<u>獸</u>'; })() + '</div>'
+      + focusInfoFace(fd.def,'a')
       + '<div class="t"><b>' + fd.def.name + '</b><s>' + String(fd.label).replace(/<br>/g, ' ') + '</s>'
       + '<span class="v21dd" style="margin-top:2px">' + dk.html + '</span></div></div>';
   }
@@ -34386,9 +34392,8 @@ renderCodex = function(){
   h += '<div class="v21note" style="margin-top:2px">신화 <b>12종</b> — 재료 4종을 모으면 원탭 조합 · 소환으로 해금하면 조합표에 나타난다</div>';
   h += '<div class="v21cxmyth">';
   for(var mi = 0; mi < d.myths.length; mi++){
-    var m = d.myths[mi], src = '';
-    try{ src = standSrc(m.def) || ''; }catch(e){}
-    h += '<div class="' + (m.ok ? 'rdy' : '') + '"><div class="t">' + (src ? '<img alt="" src="' + src + '">' : '<b>神</b>') + '</div>'
+    var m=d.myths[mi];
+    h += '<div class="' + (m.ok ? 'rdy' : '') + '">' + focusInfoFace(m.def,'t')
       + '<div class="m"><b>' + m.def.name + '</b><span>' + m.need.map(function(x){ return x.name; }).join(' + ') + '</span></div></div>';
   }
   h += '</div>';
@@ -36243,8 +36248,7 @@ body #v19tut.v200fxhide[data-coach] #v19say{visibility:hidden!important}
 #focusHUD #fClock5{position:absolute;top:100%;left:12px;right:12px;margin:0;padding:1px 7px;font-size:10px;pointer-events:none}
 #focusHUD[data-fight="1"] #fGo{opacity:.92;cursor:default}
 #focusHUD[data-fight="1"] #fGo span{visibility:hidden}
-#app.battle #fPrep .btns{opacity:1;filter:none}
-#focusHUD[data-fight="1"] #fDice button:disabled{opacity:1}
+#app.battle #fPrep .btns{opacity:.72}
 #focusHUD .fBook6.canSummon{color:#fff4cd;background:linear-gradient(155deg,#356452,#204637);border:1px solid #d6ad65;box-shadow:0 0 0 2px #fff0c566,0 2px 6px #32251665}
 #focusHUD .fBook6.canSummon i{color:#ffe4a4;border-color:#d3b078}
 body #v19tut[data-coach] #v19say{background:linear-gradient(112deg,#fff7e4 55%,#ecdfbd)!important;border:1px solid #aa956b!important;border-left:4px solid #385c4b!important;border-radius:5px 12px 12px 5px!important;box-shadow:0 4px 14px #261c154d!important;padding:9px 10px 9px 6px!important;grid-template-columns:42px minmax(0,1fr) auto}
@@ -36260,14 +36264,15 @@ body #v19tut[data-coach] #v19sayNext::after{content:' ›';color:#f2d5a0}
 body #v19tut.watchScene #v19say,body #v19tut.watchScene .v19hl,body #v19tut.watchScene .v19hlb{visibility:hidden!important}
 @media(prefers-reduced-motion:reduce){#focusHUD #fDice button.rolling img{animation:none}}
 
-.fDeployRow{display:grid;grid-template-columns:minmax(68px,1fr) minmax(0,2.45fr) minmax(68px,1fr);gap:6px;align-items:stretch}
-#focusHUD .fRunLevel{display:flex;align-items:center;justify-content:center;gap:5px;color:#fff6df;background:#324d40;border:1px solid #839580;border-radius:7px 3px 3px 7px}
-.fRunLevel span{max-width:2.2em;font:700 11px/1.08 system-ui;word-break:keep-all}
-.fRunLevel b{font:800 clamp(24px,3.3dvh,29px)/1 Georgia,serif;font-variant-numeric:tabular-nums}
-#focusHUD .fNativeActions::after,#focusHUD .fNativeActions #levelup::after{display:none}
-#focusHUD #fLastBattle{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 3px;color:#443621;background:#f4ead5;border:1px solid #ac9977;border-radius:3px 7px 7px 3px;font:750 12px/1.2 system-ui;white-space:nowrap}
-#fLastBattle i{width:12px;height:12px;background:linear-gradient(#826f4e,#826f4e) left bottom/3px 5px,linear-gradient(#52715d,#52715d) center bottom/3px 11px,linear-gradient(#826f4e,#826f4e) right bottom/3px 8px;background-repeat:no-repeat}
-#focusHUD .fDeployRow #fGo{gap:6px}
-@media(max-width:355px){#focusHUD .fDeployRow #fGo span{display:none}}
+#focusHUD #fLastBattle{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:0 7px;color:#ffedca;background:#392e23;border:1px solid #96805d;border-radius:5px;font:700 12px/1.2 system-ui;white-space:nowrap}
+#fLastBattle i{width:12px;height:12px;background:linear-gradient(#d7bd8c,#d7bd8c) left bottom/3px 5px,linear-gradient(#b2cfad,#b2cfad) center bottom/3px 11px,linear-gradient(#d7bd8c,#d7bd8c) right bottom/3px 8px;background-repeat:no-repeat}
+.fStage h1{overflow:hidden;text-overflow:ellipsis}
+#focusHUD .fBook6[data-game="btnCodex"]{padding:0 7px 0 3px;color:#302a1e;background:#f9f0de;border:1px solid #ae9f81;border-radius:4px;text-shadow:none}
+#fPreview{display:inline-flex;align-items:center;gap:2px;flex:none}
+#focusHUD #fPreview button{width:29px;height:27px;display:grid;place-items:center;padding:0;overflow:hidden;background:#f9f0dc;border:1px solid #a99369;border-radius:5px;cursor:pointer}
+#focusHUD #fPreview img{width:100%;height:100%;min-height:0;object-fit:contain}
+#codex button[data-beast-info],#v202repPanel button.ic{padding:0;cursor:pointer;color:inherit}
+#codex button[data-beast-info]{background:none;border:0}
+#uinfo.on:has(#uiPrevClose){z-index:150}
 </style></body>
 </html>
