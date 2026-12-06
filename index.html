@@ -18721,7 +18721,7 @@ function v18RelicPullOnce(){
 function v18RelicGrant(id){
   var p = v18EnsureP(); if(!p) return null;
   var lv = relicLv(id);
-  if(!lv){ p.relics[id] = 1; var s = relicSlots(); if(!s[0]) s[0] = id; else if(!s[1]) s[1] = id; return {id:id, lv:1, isNew:true}; }
+  if(!lv){ p.relics[id] = 1; if(window.__V19__ && window.__V19__.tut().step==='w41')return {id:id,lv:1,isNew:true}; var s = relicSlots(); if(!s[0]) s[0] = id; else if(!s[1]) s[1] = id; return {id:id, lv:1, isNew:true}; }
   if(lv >= relicMaxLv(id)) return {id:id, lv:lv, isNew:false, max:true, jade:40};   /* v18.5 — 전설 Lv.3 만렙 */
   p.relics[id] = lv + 1;
   return {id:id, lv:lv + 1, isNew:false};
