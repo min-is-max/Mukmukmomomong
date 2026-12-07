@@ -6746,10 +6746,12 @@ function damage(t, dmg, from, opts){
   if(t.myth === 'jangseung' && from && from.team !== t.team && !opts.reflect){
     damage(from, dmg * 0.25, t, {reflect:true});
   }
-  var credit=opts.credit||from;
-  if(t.team==='foe' && credit && credit.team==='ally' && typeof V202!=='undefined' && V202){
+  if(typeof V202!=='undefined' && V202 && V202.acc.on){
+    var credit=opts.credit||from;
     var floorHp=t.myth==='jangseung' && !t.indomUsed ? 1 : 0;
-    v202Add(credit,'dmg',Math.min(dmg,Math.max(0,t.hp-floorHp)));
+    var lostHp=Math.min(dmg,Math.max(0,t.hp-floorHp));
+    if(t.team==='ally')v202Add(t,'taken',lostHp);
+    else if(t.team==='foe')v202Add(credit,'dmg',lostHp);
   }
   t.hp -= dmg;
   v14OnHit(t, from, dmg);                                   // v14.0 — 피격 반격·둔화
@@ -33141,7 +33143,7 @@ window.__V201__ = {
    2. 모모몽 왼쪽 아래 ⓘ 버튼 — 이번 스테이지 정보 팝업
       · 스테이지명 / 일반 진형 또는 특수 기믹 / 공략 팁 / 적 구성·특수 라벨
       · 좌측 Lv.·배치·최대 HUD 와 겹치지 않게 빈 칸에만 놓는다
-   3. 모모몽 오른쪽 '딜·힐' 버튼 — 전판 딜량·힐량 리포트 팝업
+   3. 모모몽 오른쪽 '딜·힐' 버튼 — 영수별 전투 기록 리포트 팝업
       · 전투 중 아군이 적에게 넣은 실제 피해(damage() 반환값)를 유닛별 집계
       · 아군에게 넣은 실제 회복량(healUnit · 힐 탄의 실제 회복분)을 유닛별 집계
       · 전투 종료(승리/패배) 시 '직전 라운드(전판)' 스냅샷으로 저장
@@ -33152,7 +33154,7 @@ window.__V201__ = {
 var V202 = {
   ver: '20.2',
   dom: null,
-  acc: { on: false, dmg: {}, heal: {}, ref: {}, seq: 0 },
+  acc: { on: false, dmg: {}, heal: {}, taken: {}, ref: {}, seq: 0 },
   prev: null,
   prevAt: 0,
   src: null,
@@ -33205,7 +33207,7 @@ v201PaintChip = function(){ v202KillChip(); };
    §2. 딜량·힐량 집계
    ------------------------------------------------------------ */
 function v202ResetAcc(){
-  V202.acc = { on: true, dmg: {}, heal: {}, ref: {}, seq: 0 };
+  V202.acc = { on: true, dmg: {}, heal: {}, taken: {}, ref: {}, seq: 0 };
   G.units.filter(function(u){return u.team==='ally' && u.cell;}).forEach(function(u){
     V202.acc.ref[v202KeyOf(u)]=u;
   });
@@ -33224,7 +33226,7 @@ function v202Add(u, kind, amt){
   var k = v202KeyOf(u);
   if(!k) return 0;
   if(!a.ref[k]) a.ref[k] = u;
-  var m = (kind === 'heal') ? a.heal : a.dmg;
+  var m = a[kind];
   m[k] = (m[k] || 0) + amt;
   return amt;
 }
@@ -33247,38 +33249,33 @@ function v202Meta(u){
     src: src || '', star: u.star || 1, t: d.t || 1
   };
 }
-function v202Snapshot(result){
-  var a = V202.acc;
-  if(!a.on) return null;
-  a.on = false;
-  var seen = {}, k, i, list = [];
-  for(k in a.ref) seen[k] = 1;
-  for(k in a.heal) seen[k] = 1;
-  for(k in seen){
-    var u = a.ref[k];
-    var m = v202Meta(u);
-    if(!m) continue;
-    list.push({ id:m.id, level:u.lvl||1, name: m.name, grade: m.grade, ink: m.ink, src: m.src, badge: m.badge,
-                role: m.role, roleHex: m.roleHex, star: m.star,
-                dmg: Math.round(a.dmg[k] || 0), heal: Math.round(a.heal[k] || 0) });
+function v202RoundData(result){
+  var acc=V202.acc, rows=[], td=0, th=0, tt=0, md=0, mh=0, peak=0;
+  for(var key in acc.ref){
+    var unit=acc.ref[key], row=v202Meta(unit);
+    if(!row)continue;
+    row.key=key;
+    row.level=unit.lvl||1;
+    row.dmg=Math.round(acc.dmg[key]||0);
+    row.heal=Math.round(acc.heal[key]||0);
+    row.taken=Math.round(acc.taken[key]||0);
+    td+=row.dmg;th+=row.heal;tt+=row.taken;
+    md=Math.max(md,row.dmg);mh=Math.max(mh,row.heal);
+    peak=Math.max(peak,row.dmg,row.heal,row.taken);
+    rows.push(row);
   }
-  if(!list.length){ v202Note('snapshot empty (' + result + ')'); return null; }
-  list.sort(function(x, y){ return (y.dmg - x.dmg) || (y.heal - x.heal) || (x.name < y.name ? -1 : 1); });
-  var td = 0, th = 0;
-  for(i = 0; i < list.length; i++){ td += list[i].dmg; th += list[i].heal; }
-  var md = 0, mh = 0;
-  for(i = 0; i < list.length; i++){ if(list[i].dmg > md) md = list[i].dmg; if(list[i].heal > mh) mh = list[i].heal; }
-  var stage = '';
-  try{ stage = stageLabel(); }catch(e){}
-  var mode = 'story';
-  try{ mode = infOn() ? 'infinite' : (v202Tut() ? 'tutorial' : 'story'); }catch(e){}
-  var dur = 0;
-  try{ dur = +(G.battleT || 0).toFixed(1); }catch(e){}
-  V202.prev = { stage: stage, mode: mode, result: result || '', dur: dur,
-                rows: list, td: td, th: th, md: md, mh: mh, at: Date.now() };
-  V202.prevAt = Date.now();
-  v202Note('snapshot ' + result + ' · ' + list.length + '기 · 딜 ' + td + ' · 힐 ' + th);
-  return V202.prev;
+  if(result)rows.sort(function(a,b){return b.dmg-a.dmg || b.heal-a.heal || b.taken-a.taken || a.name.localeCompare(b.name,'ko');});
+  var tower=G.mode==='infinite';
+  return {stage:tower?G.stage+'층':stageLabel(),mode:tower?'infinite':v202Tut()?'tutorial':'story',
+    result:result||'전투 중',dur:+(G.battleT||0).toFixed(1),rows:rows,td:td,th:th,tt:tt,md:md,mh:mh,peak:peak,at:Date.now()};
+}
+function v202Snapshot(result){
+  if(!V202.acc.on)return null;
+  var report=v202RoundData(result || '종료');
+  V202.acc.on=false;
+  if(!report.rows.length)return null;
+  V202.prev=report;V202.prevAt=report.at;
+  return report;
 }
 
 /* ------------------------------------------------------------
@@ -33398,7 +33395,7 @@ function v202EnsureDom(){
   b2.type = 'button';
   b2.className = 'v202btn';
   b2.setAttribute('aria-label', '전투 정보');
-  b2.setAttribute('title', '전투 정보 — 전판 딜량·힐량');
+  b2.setAttribute('title', '전투 정보 — 영수별 전투 기록');
   b2.innerHTML = '<b>전투 정보</b>';
   host.appendChild(b2);
 
@@ -33416,12 +33413,12 @@ function v202EnsureDom(){
   var m2 = document.createElement('div');
   m2.id = 'v202repPanel';
   m2.className = 'v202mo';
-  m2.innerHTML = '<div class="v202box" role="dialog" aria-modal="true" aria-label="전판 딜량·힐량">'
+  m2.innerHTML = '<div class="v202box" role="dialog" aria-modal="true" aria-label="영수별 전투 기록">'
     + '<button type="button" class="v202x" aria-label="닫기">✕</button>'
-    + '<div class="v202hd"><em>LAST ROUND · DAMAGE / HEAL</em><h3 id="v202rTitle">전판 딜량 · 힐량</h3><s id="v202rSub">—</s></div>'
+    + '<div class="v202hd"><em>영수별 전투 기록</em><h3 id="v202rTitle">직전 전투 기록</h3><s id="v202rSub">—</s></div>'
     + '<div class="v202tot" id="v202rTot"></div>'
     + '<div class="v202bd" id="v202rBody"></div>'
-    + '<div class="v202ft"><span>실제 피해 · 실제 회복 기준</span><button type="button" class="v202ok">닫기</button></div>'
+    + '<div class="v202ft"><span>받은 피해는 실제로 줄어든 체력 기준</span><button type="button" class="v202ok">닫기</button></div>'
     + '</div>';
   app.appendChild(m2);
 
@@ -33656,51 +33653,45 @@ function v202RenderInfo(){
 }
 
 /* ------------------------------------------------------------
-   §6. 전판 딜량·힐량 팝업
+   §6. 영수별 전투 기록 팝업
    ------------------------------------------------------------ */
+var reportMetrics=[
+  {key:'dmg',total:'td',style:'d',label:'준 피해'},
+  {key:'heal',total:'th',style:'h',label:'회복'},
+  {key:'taken',total:'tt',style:'taken',label:'받은 피해'}
+];
 function v202RenderRep(){
-  var d = V202.dom; if(!d) return;
-  var tEl = v202El('v202rTitle'), sEl = v202El('v202rSub'), bEl = v202El('v202rBody'), totEl = v202El('v202rTot');
-  if(!bEl) return;
-  var p = V202.prev;
-  if(tEl) tEl.textContent = '직전 전투 기록';
-  if(!p){
-    if(sEl) sEl.textContent = '아직 기록이 없다';
-    if(totEl) totEl.innerHTML = '';
-    bEl.innerHTML = '<div class="v202empty">'
-      + '<b>전판 기록이 없다</b>'
-      + '<span>첫 전투를 마치면 여기에 아군 유닛별 <i>딜량</i>과 <i>힐량</i>이 남는다.<br>'
-      + '정비 화면에서 <b>출진</b>을 눌러 한 판을 끝내 보자.</span>'
-      + '</div>';
+  var body=v202El('v202rBody'),totals=v202El('v202rTot'),subtitle=v202El('v202rSub');
+  if(!body)return;
+  var live=V202.acc.on && G.phase==='battle';
+  var report=live?v202RoundData():V202.prev;
+  v202El('v202rTitle').textContent=live?'현재 전투 기록':'직전 전투 기록';
+  if(!report){
+    subtitle.textContent='';totals.replaceChildren();delete body.dataset.team;
+    body.innerHTML='<div class="v202empty"><b>아직 전투 기록이 없어</b><span>출진하면 영수별 준 피해, 회복, 받은 피해를 볼 수 있어.</span></div>';
     return;
   }
-  if(sEl){
-    var stg = v202Esc(p.stage) + (p.mode === 'infinite' ? '' : '문');
-    sEl.innerHTML = '<b class="m">' + stg + '</b>'
-      + '<b class="r">' + v202Esc(p.result) + '</b>'
-      + (p.dur ? '<b>' + p.dur.toFixed(1) + '초</b>' : '');
+  subtitle.textContent=report.stage+(report.mode==='infinite'?'':'문')+' · '+report.result+' · '+report.dur.toFixed(1)+'초';
+  totals.innerHTML=reportMetrics.map(function(m){
+    return '<div class="t '+m.style+'"><em>'+m.label+' 합계</em><b>'+v202Fmt(report[m.total])+'</b></div>';
+  }).join('');
+  var signature=JSON.stringify(report.rows.map(function(r){return [r.key,r.id,r.level,r.star];}));
+  if(body.dataset.team!==signature){
+    body.dataset.team=signature;
+    body.innerHTML=report.rows.map(function(r){
+      return '<div class="v202u">'+focusInfoFace(BY_ID[r.id],'ic',r.star,r.level)
+        +'<div class="nm"><b>'+v202Esc(r.name)+'</b><s><i class="gr">'+v202Esc(r.grade)+'</i><i class="ro" style="--c:'+v202Esc(r.roleHex)+'">'+v202Esc(r.role)+'</i><i class="st">'+(r.star>1?'★'+r.star:'')+'</i></s></div>'
+        +'<div class="bars">'+reportMetrics.map(function(m){return '<div class="reportMetric"><small>'+m.label+'</small><div class="bar '+m.style+'" aria-hidden="true"><i></i></div><b></b></div>';}).join('')+'</div></div>';
+    }).join('');
   }
-  if(totEl){
-    totEl.innerHTML = '<div class="t d"><em>딜 합계</em><b>' + v202Fmt(p.td) + '</b></div>'
-      + '<div class="t h"><em>힐 합계</em><b>' + v202Fmt(p.th) + '</b></div>';
-  }
-  var h = '';
-  for(var i = 0; i < p.rows.length; i++){
-    var r = p.rows[i];
-    var dw = v202Pct(r.dmg, p.md), hw = v202Pct(r.heal, p.mh);
-    var dp = v202Pct(r.dmg, p.td), hp = v202Pct(r.heal, p.th);
-    h += '<div class="v202u">'
-      + focusInfoFace(BY_ID[r.id],'ic',r.star,r.level)
-      + '<div class="nm"><b>' + v202Esc(r.name) + '</b>'
-      + '<s><i class="gr">' + v202Esc(r.grade) + '</i>'
-      + '<i class="ro" style="--c:' + v202Esc(r.roleHex) + '">' + v202Esc(r.role) + '</i>'
-      + '<i class="st">' + (r.star > 1 ? ('★' + r.star) : '') + '</i></s></div>'
-      + '<div class="bars">'
-      + '<div class="bar d"><i style="width:' + dw.toFixed(1) + '%"></i><em>' + v202Fmt(r.dmg) + '<s>' + dp.toFixed(1) + '%</s></em></div>'
-      + '<div class="bar h"><i style="width:' + hw.toFixed(1) + '%"></i><em>' + v202Fmt(r.heal) + '<s>' + hp.toFixed(1) + '%</s></em></div>'
-      + '</div></div>';
-  }
-  bEl.innerHTML = h;
+  report.rows.forEach(function(row,i){
+    var bars=body.children[i].querySelector('.bars').children;
+    reportMetrics.forEach(function(m,j){
+      var value=row[m.key];
+      bars[j].querySelector('i').style.width=v202Pct(value,report.peak)+'%';
+      bars[j].lastElementChild.textContent=v202Fmt(value);
+    });
+  });
 }
 
 /* ------------------------------------------------------------
@@ -33741,7 +33732,7 @@ function v202Tick(){
   /* 확인창이 어떤 경로로 닫혀도 일시정지가 남아 있지 않게 정리 */
   if(V202.exitFromPause && !v202ExitBoxOn()) v202PauseExitDone(false);
   v202Layout();
-  if(V202.panel === 'rep' && V202.prevAt && V202.prevAt !== V202.renderedAt){
+  if(V202.panel === 'rep' && (V202.acc.on || V202.prevAt !== V202.renderedAt)){
     V202.renderedAt = V202.prevAt; v202RenderRep();
   }
   if(V202.panel === 'info'){
@@ -33934,7 +33925,7 @@ window.__V202__ = {
     var a = V202.acc, td = 0, th = 0, k;
     for(k in a.dmg) td += a.dmg[k];
     for(k in a.heal) th += a.heal[k];
-    return { on: a.on, dmg: a.dmg, heal: a.heal, totalDmg: Math.round(td), totalHeal: Math.round(th) };
+    return { on: a.on, dmg: a.dmg, heal: a.heal, taken:a.taken, totalTaken:Object.values(a.taken).reduce((sum,n)=>sum+n,0), totalDmg: Math.round(td), totalHeal: Math.round(th) };
   },
   resetAcc: function(){ v202ResetAcc(); return true; },
   prev: function(){ return V202.prev; },
@@ -34967,7 +34958,7 @@ function v211Label(){
   if(!b) return false;
   if(b.getAttribute('data-v211') === '1') return true;
   b.setAttribute('aria-label', '전투 정보');
-  b.setAttribute('title', '전투 정보 — 전판 딜량·힐량');
+  b.setAttribute('title', '전투 정보 — 영수별 전투 기록');
   b.innerHTML = '<b>전투 정보</b>';
   b.setAttribute('data-v211', '1');
   return true;
@@ -36354,6 +36345,13 @@ body #v19tut.watchScene #v19say,body #v19tut.watchScene .v19hl,body #v19tut.watc
 #codex button[data-beast-info],#v202repPanel button.ic{padding:0;cursor:pointer;color:inherit}
 #codex button[data-beast-info]{background:none;border:0}
 #uinfo.on:has(#uiPrevClose){z-index:150}
+#v202rTot .t{display:grid;justify-content:start;min-width:0;gap:2px}
+#v202rTot .taken b{color:#345b7a}
+#v202rBody .reportMetric{display:grid;grid-template-columns:3.8em minmax(12px,1fr) 5.6em;align-items:center;gap:4px;font-size:10px;color:#413423}
+#v202rBody .reportMetric small{font-size:inherit}
+#v202rBody .reportMetric b{text-align:right;font-variant-numeric:tabular-nums}
+#v202rBody .reportMetric .bar{height:8px}
+#v202rBody .bar.taken>i{background:linear-gradient(#7098ad,#345b7a)}
 
 #sceneTravel{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;pointer-events:auto;touch-action:none;overflow:hidden;cursor:default}
 #sceneTravel .sceneWindow{position:relative;width:min(100vw,var(--scene-width,100vw));height:100%;overflow:hidden;isolation:isolate;opacity:0;will-change:opacity}
