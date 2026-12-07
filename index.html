@@ -32141,7 +32141,7 @@ v200Note('v20.0 module loaded');
       ① 암살자 급습   — 암살자 다수(최대 8기)가 개전과 동시에 아군 후열로 도약
       ② 화력 시험     — 탱커+힐러 극방어 · 18초 안에 절반을 못 깎으면 화력 부족 패배
       ③ 단독 보스     — 잡몹 없이 압도적 체력·공격의 보스 1기 (50% 이하 격노)
-      ④ 철벽진        — 앞줄 9기 철벽(정면 돌파 불가) + 후열 유리대포 2기
+      ④ 철벽진        — 앞줄 철벽 7기 + 후열 유리대포 2기
                         · 유리대포를 암살자로 끊으면 철벽이 스스로 무너진다
                         · 암살자를 투입하지 않으면 30초 시간 초과 패배
    C. 정비 화면에 적 배치 + 기믹/진형 힌트 칩 + 특수 유닛 라벨(철벽/유리대포/도약)
@@ -32256,7 +32256,7 @@ function v201GimHint(kind, plan){
   if(kind === 'assassin') return '암살자 ' + (plan && plan.count ? plan.count : '') + '기 · 개전 후열 도약';
   if(kind === 'dps') return '탱커+힐러 · 화력 부족이면 시간 초과';
   if(kind === 'solo') return '잡몹 없음 · 보스 1기 · 50% 격노';
-  if(kind === 'ironwall') return '후열 유리대포를 암살자로 끊어라';
+  if(kind === 'ironwall') return '후열 사수를 먼저 잡으면 철벽이 무너진다';
   return '';
 }
 function v201TowerGim(f){
@@ -32557,31 +32557,32 @@ function v201BuildSolo(plan, base){
 function v201BuildIronwall(plan, base){
   var tier = v201Tier();
   var tanks = v201Pool('tanker', tier);
-  var cores = v201Pool('archer', tier).concat(v201Pool('mage', tier));
-  var ref = v201RefTotal(base);
-  var atkRef = base.atk * (ref / Math.max(1, base.hp));
-  var wallHp = Math.max(4000, Math.round(ref * 4));
-  var wallAtk = Math.max(3, atkRef / Math.max(1, base.n) * 0.45);
-  var coreHp = Math.max(50, Math.round(ref * 0.012));
-  var coreAtk = 0;
+  var cores=[v201Pool('archer',Math.max(2,tier))[0],v201Pool('mage',tier)[0]];
+  var story=v201Mode()==='story', chapter=v16Chapter();
+  var wallShare=story?Math.min(0.32,0.16+0.02*Math.max(0,chapter-2)):0.28;
+  var wallHp=Math.max(90,Math.round(base.hp*wallShare));
+  var attack=base.atk/Math.max(1,base.n);
+  var wallAtk=Math.max(3,attack*0.32);
+  var coreHp=Math.max(48,Math.round(base.hp*0.075));
+  var coreAtk=Math.max(5,attack*0.62);
   V201.walls = []; V201.cores = [];
   V201.crumbled = false; V201.repairT = 0;
-  /* 앞줄 9기 철벽 — 2행(c0~c8)을 완전히 막는다 */
+  /* 앞줄 철벽 — 셋째 줄을 채운다 */
   for(var c = 0; c < COLS; c++){
     var td = tanks[c % tanks.length];
     var w = v201MakeFoe(td.id, 1, wallHp, wallAtk, 'wall', '철벽 ' + td.name);
-    w.v201cap = 0.03;
+    w.v201cap = 0.45;
     w.v201hold = 1;
     if(v201Put(w, c, 2)) V201.walls.push(w);
   }
-  /* 후열 유리대포 2기 — 체력 극소, 철벽을 유지한다(이동·공격 없음) */
-  var coreCells = [[4, 0], [5, 0]];
+  /* 후열 유리대포 2기 — 제자리에서 원거리 공격을 하며 철벽을 수리한다 */
+  var coreCells = [[2, 0], [COLS-3, 0]];
   for(var i = 0; i < 2; i++){
     var cd = cores[i % cores.length];
     var core = v201MakeFoe(cd.id, 1, coreHp, coreAtk, 'core', '유리대포 · ' + cd.name);
-    core.v201root = true;
+    core.v201hold = 1; core.rangeCells=5; core.rng=5;
     core.v201core = 1;
-    core.v201cap = 0.5;
+
     if(v201Put(core, coreCells[i][0], coreCells[i][1])) V201.cores.push(core);
   }
   plan.count = V201.walls.length + V201.cores.length;
@@ -32895,7 +32896,7 @@ function v201BattleTick(dt){
         for(var i = 0; i < V201.walls.length; i++){
           var w = V201.walls[i];
           if(!w || w.state === 'dead' || w.hp <= 0) continue;
-          w.hp = Math.min(w.maxHp, w.hp + w.maxHp * 0.008);
+          w.hp = Math.min(w.maxHp, w.hp + w.maxHp * 0.003);
         }
         for(var j = 0; j < V201.cores.length; j++){
           var cc = V201.cores[j];
@@ -32985,21 +32986,15 @@ function v201LabelFor(u){
 }
 function v201DrawOverlay(){}
 /* ------------------------------------------------------------
-   B-2. 피해 훅 — 철벽 피해 상한 · 유리대포 결계(암살자만 타격 가능)
+   B-2. 피해 훅 — 철벽 피해 상한 · 후열 암살 기록
    ------------------------------------------------------------ */
 var _v201Damage = damage;
 damage = function(t, dmg, from, opts){
   try{
     if(t && t.v201shadow > 0 && from && from.team === 'foe' && !(opts && opts.reflect)) return 0;
-    if(t && t.v201core && !(opts && opts.reflect)){
-      var byAssassin = !!(from && from.team === 'ally' && from.def && from.def.role === 'assassin');
-      if(byAssassin){ v201Push('corehit', { from: from.def.id, dmg: Math.round(dmg) }); }
-      if(!byAssassin){
-        if(G && G.texts && G.texts.length < 30 && Math.random() < 0.18){
-          G.texts.push({ x:t.x, y:t.y - unitH(t) * 0.9, s:'결계', t:0, life:0.5, col:'#6a5a8a', size:8, vy:-18 });
-        }
-        return 0;
-      }
+    if(t && t.v201core){
+      var source=from || (opts && opts.credit);
+      if(source && source.team==='ally' && source.def.role==='assassin')v201Push('corehit',{from:source.def.id,dmg:Math.round(dmg)});
     }
     if(t && t.v201cap && t.maxHp > 0){
       var cap = Math.max(1, Math.round(t.maxHp * t.v201cap));
@@ -33028,10 +33023,10 @@ function v201Preview(ch, door){
               formation: plan.formation, formName: V201_FORM_NAME[plan.formation] || '',
               count: 0, cells: [] };
   if(plan.kind === 'ironwall'){
-    out.count = 11;
+    out.count = COLS+2;
     for(var c = 0; c < COLS; c++) out.cells.push({ c: c, r: 2, role: 'tanker', tag: 'wall' });
-    out.cells.push({ c: 4, r: 0, role: 'archer', tag: 'core' });
-    out.cells.push({ c: 5, r: 0, role: 'archer', tag: 'core' });
+    out.cells.push({ c: 2, r: 0, role: 'archer', tag: 'core' });
+    out.cells.push({ c: COLS-3, r: 0, role: 'mage', tag: 'core' });
     return out;
   }
   if(plan.kind === 'solo'){
@@ -33072,7 +33067,7 @@ function v201TowerPreview(f){
   var sd = null;
   try{ sd = v181InfDef(f); }catch(e){ sd = null; }
   var n = sd ? (sd.mobs || []).length : 6;
-  if(plan.kind === 'ironwall') return (function(){ var p = v201Preview(1, 1); out.count = 11; out.cells = p.cells; return out; })();
+  if(plan.kind === 'ironwall') return (function(){ var p = v201Preview(2, 4); out.count = p.count; out.cells = p.cells; return out; })();
   if(plan.kind === 'solo'){ out.count = 1; out.cells = [{ c: 4, r: 1, role: 'boss', tag: 'boss' }]; return out; }
   var cells = v201Cells(plan.formation, plan.mirror, plan.shift);
   out.count = plan.kind === 'assassin' ? 8 : n;
@@ -33552,7 +33547,7 @@ var V202_GIM_TACTIC = {
   assassin: '암살자 무리가 개전과 동시에 후열로 도약한다 · 후열 힐러·원거리를 지켜라',
   dps:      '탱커·힐러의 방어가 두껍다 · 18초 안에 절반을 못 깎으면 패배한다',
   solo:     '잡몹이 없다 · 보스 한 기에 화력을 모아라 · 50% 이하에서 격노한다',
-  ironwall: '앞줄 철벽은 정면으로 못 뚫는다 · 암살자를 후열에 넣어 유리대포를 끊어라 · 30초 제한'
+  ironwall: '후열 사수를 먼저 잡아 철벽을 무너뜨리거나, 앞줄에 화력을 집중하자'
 };
 function v202Composition(){
   var key = '';
