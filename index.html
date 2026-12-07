@@ -11240,27 +11240,18 @@ function sceneTravel(route, show){
   var layer=document.createElement('div');
   layer.id='sceneTravel';layer.dataset.route=route;layer.setAttribute('aria-hidden','true');
   layer.innerHTML='<div class="sceneWindow"><div class="scenePaper"><i class="sceneLandscape"></i></div><div class="sceneType"><small></small><strong></strong><i></i></div></div>';
-  var sheet=layer.querySelector('.scenePaper'), type=layer.querySelector('.sceneType');
+  var pane=layer.firstElementChild, type=layer.querySelector('.sceneType');
   type.querySelector('small').textContent=sub;
   type.querySelector('strong').textContent=title;
   var artwork=field? (tower?0:chapter) : (window.__V188__?.target() ?? chapter);
   layer.style.setProperty('--scene-chapter', artwork*10+'%');
-  // A single irregular edge on either side, with split bristles down the stroke.
-  var left=[],right=[];
-  for(var n=0;n<=100;n++){
-    var belly=1.3*Math.cos(n*.056)+.8*Math.sin(n*.14);
-    var bristle=(Math.sin(n*29.7)*.5+.5)**3*3.4;
-    left.push((4+belly+bristle).toFixed(2)+'% '+n+'%');
-    right.unshift((96-belly-bristle).toFixed(2)+'% '+n+'%');
-  }
-  sheet.style.clipPath='polygon('+left.concat(right).join(',')+')';
   var previous=field?'lobby':route==='return'?'field':'gate';
   root.dataset.sceneFrom=previous;
   document.body.appendChild(layer);
   // Cover the full original login surface. Other trips follow the portrait game frame.
   if(route==='return' || field){
-    var frame=$('app').getBoundingClientRect(),win=layer.firstElementChild;
-    win.style.setProperty('--scene-width','max('+Math.ceil(frame.width)+'px, min(100vw, 53.5dvh, 540px))');
+    var frame=$('app').getBoundingClientRect();
+    pane.style.setProperty('--scene-width','max('+Math.ceil(frame.width)+'px, min(100vw, 53.5dvh, 540px))');
   }
   var active=true,switched=false,players=[];
   function blockActivation(event){
@@ -11288,20 +11279,19 @@ function sceneTravel(route, show){
     var a=el.animate(frames,{duration:duration,easing:easing,fill:'both'});
     players.push(a);return a;
   }
-  var sign=route==='return'?-1:1;
-  function pos(percent){return {transform:'translateX('+percent*sign+'%)'};}
-  var enter=reduce?[{opacity:0},{opacity:1}]:[pos(-107),pos(0)];
-  var leave=reduce?[{opacity:1},{opacity:0}]:[pos(0),pos(107)];
+  var fadeIn=reduce?85:field?220:170;
+  var hold=reduce || route==='title'?0:field?320:120;
+  var fadeOut=reduce?105:field?310:230;
   (async function(){
     try{
-      await play(sheet,enter,reduce?80:180,'cubic-bezier(.45,.02,.23,1)').finished;
+      if(hold)play(type,[{opacity:0},{opacity:1}],fadeIn+70,'ease-in-out');
+      await play(pane,[{opacity:0},{opacity:1}],fadeIn,'ease-in-out').finished;
       if(!active)return;
       reveal();
-      if(!reduce && route!=='title'){
-        await play(type,[{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none',offset:.30},{opacity:1,offset:.78},{opacity:0}],field?530:360,'ease-out').finished;
-        if(!active)return;
-      }
-      await play(sheet,leave,reduce?90:245,'cubic-bezier(.6,0,.23,1)').finished;
+      var dissolve=[{opacity:1,offset:0,easing:'ease-in-out'}];
+      if(hold)dissolve.push({opacity:1,offset:hold/(hold+fadeOut),easing:'ease-in-out'});
+      dissolve.push({opacity:0,offset:1});
+      await play(pane,dissolve,hold+fadeOut,'linear').finished;
     }catch(e){if(active && e.name!=='AbortError')console.warn('화면 전환',e);}
     finally{if(active)finish();}
   })();
@@ -36366,8 +36356,8 @@ body #v19tut.watchScene #v19say,body #v19tut.watchScene .v19hl,body #v19tut.watc
 #uinfo.on:has(#uiPrevClose){z-index:150}
 
 #sceneTravel{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;pointer-events:auto;touch-action:none;overflow:hidden;cursor:default}
-#sceneTravel .sceneWindow{position:relative;width:min(100vw,var(--scene-width,100vw));height:100%;overflow:hidden;isolation:isolate}
-#sceneTravel .scenePaper{position:absolute;inset:0 -12%;background-color:#e9debf;transform:translateX(-107%);will-change:transform;overflow:hidden}
+#sceneTravel .sceneWindow{position:relative;width:min(100vw,var(--scene-width,100vw));height:100%;overflow:hidden;isolation:isolate;opacity:0;will-change:opacity}
+#sceneTravel .scenePaper{position:absolute;inset:0;background-color:#e9debf;overflow:hidden}
 #sceneTravel .sceneLandscape{position:absolute;top:50%;left:50%;width:max(100%,82.98dvh);aspect-ratio:390/470;transform:translate(-50%,-50%);background:url('assets/stages/eleven-stage-continuous.svg') var(--scene-chapter) center / 1100% 100% no-repeat;opacity:.82}
 #sceneTravel .scenePaper::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 49% 19% at 50% 49%,#faf2df 6%,#f9efdbe8 40%,transparent 100%),linear-gradient(0deg,#d3c5a6 0%,transparent 28%,transparent 69%,#ece2cd 100%);box-shadow:inset 0 0 7vw #98826033}
 #sceneTravel .sceneType{position:absolute;inset:0;display:flex;flex-direction:column;gap:9px;align-items:center;justify-content:center;opacity:0;color:#262721;text-shadow:0 1px 8px #fff2d6;line-height:1.2}
@@ -36378,7 +36368,6 @@ html[data-scene-from=lobby] #out{display:flex!important}
 html[data-scene-from=field] #out,html[data-scene-from=lobby] #v19tut{visibility:hidden!important}
 body:has(#sceneTravel) #v16gate.off{visibility:hidden}
 @media(max-width:600px){#sceneTravel .sceneWindow{width:100vw}}
-@media(prefers-reduced-motion:reduce){#sceneTravel .scenePaper{transform:none;opacity:0}}
 @media(prefers-reduced-motion:no-preference){
  #out.on .opage.on{animation:scenePageArrive 210ms ease-out}
  @keyframes scenePageArrive{from{opacity:.65;translate:0 5px}to{opacity:1;translate:0 0}}
