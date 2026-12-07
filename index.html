@@ -3982,7 +3982,7 @@ setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},520)}},15000)
     </div>
     <div class="btns">
       <button id="hold" class="btn hold" aria-label="다시 굴릴 주사위 자동 선택 · 다시 누르면 선택 해제">자동 선택</button>
-      <button id="reroll" class="btn ghost" aria-label="주사위 다시 굴리기 · 5먹물 (누를 때마다 2배)">다시 굴리기<span class="sub">5 먹물</span></button>
+      <button id="reroll" class="btn ghost" aria-label="주사위 다시 굴리기 · 5먹물 (기본 비용 최대 40먹물)">다시 굴리기<span class="sub">5 먹물</span></button>
       <button id="draw" class="btn draw">소환<span class="sub">15 먹물</span></button>
       <button id="levelup" class="btn lvl" aria-label="출전 인원 레벨업">레벨업<span class="sub" id="lvlSub">24 먹물</span></button>
     </div>
@@ -4930,9 +4930,10 @@ function summonBrushFx(res, n, done){
 var CUR_START   = 30;    /* v18.7 — 시작 먹물 30 고정(45 → 30) · 벼루 등 유물 보너스만 v18OnRunStart 에서 가산 */
 var DRAW_COST   = 15;    // v7.5 — 소환 1회 (20 → 15 먹물)
 /* v7.5 — 무료 다시 굴리기(REROLL 2) 폐지: 첫 다시 굴리기부터 유료.
-   소환 1턴 안에서 5 → 10 → 20 → 40 → 80 … 매 다시 굴리기 2배, 소환을 마치면 다시 5먹물로 초기화. */
+   소환 1턴 안에서 5 → 10 → 20 → 40, 이후 40 유지, 소환을 마치면 다시 5먹물로 초기화. */
 var REROLL_BASE = 5;
 var REROLL_MULT = 2;
+var REROLL_CAP = 40;
 var STAGE_BONUS_MIN = 55, STAGE_BONUS_MAX = 70;   /* v18.0 — 문 클리어 보수 상향 */
 var KILL_DROP = 4;                /* v18.0 — 처치 1당 3 → 4 */                 // 처치 1당 먹물
 var GATE_DUR = 1.45;               // 전진 스크롤 연출
@@ -9810,7 +9811,8 @@ var dice = [1,2,3,4,5], rerollSel = [false,false,false,false,false], rolling = f
    (v12.0 은 dice 가 [1,2,3,4,5] 로 고정된 채 evaluate 만 돌아 1-1 이 항상 라지 스트레이트였다) */
 /* v7.5 — rerollStep = 이번 소환 턴에 이미 한 다시 굴리기 횟수. 비용 = REROLL_BASE × 2^step (5 → 10 → 20 → 40 …) */
 var rerollStep = 0;
-function rerollCost(){ return Math.max(1, REROLL_BASE * Math.pow(REROLL_MULT, rerollStep) - v18RelicRerollCut()); }   /* v18.0 — 유물 다시 굴리기 -1 */
+function rerollBaseCost(step){ return Math.min(REROLL_CAP, REROLL_BASE * Math.pow(REROLL_MULT, step)); }
+function rerollCost(){ return Math.max(1, rerollBaseCost(rerollStep) - v18RelicRerollCut()); }   /* v18.0 — 유물 다시 굴리기 -1 */
 /* v7.5 — 주사위 선택 = "다시 굴릴 주사위". 선택이 없으면 [다시 굴리기]은 5개 전부를 굴린다. */
 
 function evaluate(v){
@@ -9945,7 +9947,7 @@ function refreshActionState(){
       hudCache.rerollLabel = rk;
       rr.innerHTML = '다시 굴리기<span class="sub">' + rc + ' 먹물</span>';
     }
-    rr.setAttribute('aria-label', '주사위 다시 굴리기 · ' + rc + '먹물 (누를 때마다 2배)');
+    rr.setAttribute('aria-label', '주사위 다시 굴리기 · ' + rc + '먹물 (기본 비용 최대 40먹물)');
   }
   var hb = $('hold');
   if(hb){
@@ -11837,7 +11839,7 @@ window.__DBG = {
   },
   rerollInfo: function(){
     return {step:rerollStep, base:REROLL_BASE, mult:REROLL_MULT, cost:rerollCost(), free:0,
-      ladder:(function(){ var a = []; for(var i=0;i<6;i++) a.push(REROLL_BASE * Math.pow(REROLL_MULT, i)); return a; })(),
+      ladder:(function(){ var a = []; for(var i=0;i<6;i++) a.push(rerollBaseCost(i)); return a; })(),
       drawCost:DRAW_COST, cur:G.cur,
       btnText:(function(){ var b = $('reroll'); return b ? b.textContent : ''; })(),
       btnHTML:(function(){ var b = $('reroll'); return b ? b.innerHTML : ''; })(),
@@ -30731,7 +30733,7 @@ const guideLines={
  w9:'궁금한 족보는 언제든 다시 볼 수 있어. 오른쪽 위 <b>×</b>로 닫아 줘.',
  w10:'먹물이 <b>45</b> 모였어. 6 한 쌍은 부적 너구리의 족보야. <b>소환</b>해 볼까?',
  w11:'이번에도 6이 두 개네. 그 둘은 두고 <b>나머지 세 주사위</b>를 누른 뒤 <b>다시 굴리기</b>를 눌러 줘.',
- w12:'6이 세 개야! 영수를 부르기 전까지는 어느 주사위를 골라도 <b>다시 굴리기</b>를 누를 때마다 먹물이 <b>5 → 10 → 20 → 40 → 80 → 160…</b>으로 두 배씩 들어. 이제 <b>소환</b>해 봐. 새 주사위는 다시 5부터야.',
+ w12:'6이 세 개야! <b>다시 굴리기</b>는 먹물이 <b>5 → 10 → 20 → 40</b>까지 들어. 그다음부터는 몇 번을 굴려도 <b>한 번에 40</b>이야. 이제 <b>소환</b>해 봐. 새 주사위는 다시 5부터야.',
  w13:'<b>도술 붉은 여우</b>까지 모였네. 셋이서 <b>출진</b>하자!',
  w14:'해냈다! 너구리와 여우가 스라소니 뒤에서 잘 싸웠네.',
  w15:'같은 눈 셋에 한 쌍이 더 있어. 이건 <b>풀하우스</b>야. <b>소환</b>을 눌러 줘.',
