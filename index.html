@@ -10513,6 +10513,9 @@ function applyDrop(u, slot){
 function uiHit(el, ev){
   var tg = ev && ev.target;
   if(!tg || !tg.closest) return false;
+  if(typeof V19T!=='undefined' && V19T && V19T.active &&
+     ['w18','w18syn','w19'].includes(V19T.step))return true;
+  if(tg.closest('#augment,#uinfo,#v187synm,#v19tut'))return true;
   return !!(tg.closest('#focusHUD') || tg.closest('#gear') || tg.closest('#panel') ||
             tg.closest('#recipe') || tg.closest('#kit') || tg.closest('#gallery') || tg.closest('#sizebar') ||
             /* v7.7 — 새로 붙은 컨트롤(음소거·신화 원클릭·족보표·패배)도 스테이지 드래그 캡처에 먹히지 않게 */
@@ -27115,15 +27118,20 @@ function v19TutStage(def){
   try{ spawnStageEnemies(); }catch(e){}
   try{ resize(); refreshUI(); }catch(e){}
 }
-function v19TutPlace(id, star, lvl){
+function v19TutPlace(id, star, lvl, position){
   var d = BY_ID[id];
   if(!d || !G) return null;
   var u = makeUnit(d, star || 1, 'ally');
   u.spawnT = 0; u.sumT = 0; u.sumHide = false;
   if(lvl && lvl > 1){ u.lvl = clamp(lvl, 1, LVL_MAX); recalc(u); if(u.lvl > 1) u.auraOff = 0; }
   u.hp = u.maxHp;
-  var where = placeNewUnit(u);
-  if(!where) return null;
+  if(position==='bench'){
+    var slot=benchFree();
+    if(slot<0)return null;
+    u.bench=slot;u.cell=null;G.bench[slot]=u;
+  }else if(position){
+    setCell(u,position.c,position.r);
+  }else if(!placeNewUnit(u))return null;
   G.units.push(u);
   return u;
 }
@@ -27424,12 +27432,19 @@ v19TutStep({id:'w22', say:'네 명의 힘이야. 다음 문으로 가자!', act:
 /* ---------- 1-4 ---------- */
 v19TutStep({id:'w23', say:'네 번째 문이야. <b>1성 단창 스라소니 두 마리</b>를 보상으로 줬어 — 이제 세 마리야.', act:true,
   setup:function(){
-    v19TutRun(4, 'tutorial');
+    var team=['lynx','raccoon','fox','rhino'];
+    var cells=team.map(function(id){
+      var unit=G && G.mode==='tutorial' && v19TutHas(id);
+      var cell=unit && ((G.prepCells || {})[unit.id] || unit.cell);
+      return cell && {c:cell.c,r:cell.r};
+    });
+    var keepFormation=cells.every(Boolean);
+    v19TutRun(4,'tutorial');
     v19TutStage(V19_TUT_STAGES[4]);
-    G.lv = 3;
-    v19TutPlace('lynx', 1); v19TutPlace('lynx', 1); v19TutPlace('lynx', 1);
-    v19TutPlace('raccoon', 1); v19TutPlace('fox', 1); v19TutPlace('rhino', 1);
-    G.lv = 4;
+    G.lv=4;
+    team.forEach(function(id,i){v19TutPlace(id,1,1,keepFormation?cells[i]:null);});
+    v19TutPlace('lynx',1,1,'bench');
+    v19TutPlace('lynx',1,1,'bench');
     v19TutForceInk(60);
     try{ hudSync(); refreshUI(); }catch(e){}
   }, btn:'다음', onNext:function(){ v19TutStepNext(); }});
@@ -27467,7 +27482,6 @@ v19TutStep({id:'w31', say:'으윽… 역시 문지기는 강했어. 하지만 <b
     G.phase = 'prep';
     V19T.stageOverride = V19_TUT_STAGES[6];
     try{ spawnStageEnemies(); refreshUI(); }catch(e){}
-    try{ G.vfx.push({k:'pillar', x:W/2, y:H*0.4, t:0, dur:1.0, grade:4}); }catch(e){}
   },
   ok:function(){ return !!v19TutHas('white'); }});
 v19TutStep({id:'w32', say:'서방 백룡이 왔어! 이번엔 다를 거야. <b>출진</b>!', hl:'#sortie', act:true,
@@ -29187,6 +29201,7 @@ v192Set('w14', {
 V19_TUT_RESUME_TO.w18syn='w15';
 v192InsertAfter('w18',{
   id:'w18syn', act:true, hl:'#fSyn6', cut:'#fSyn6',
+  setup:function(){endDrag();v161CardClose();},
   say:'고른 비급은 아래 <b>조합과 족보표 사이</b>에 남아. 이제 <b>대기석 옆 시너지</b>를 눌러보자! 숫자 앞에 +가 붙으면 더 볼 수 있다는 뜻이야.',
   ok:function(){return window.__V187__.modal().open;}
 });
@@ -29839,6 +29854,7 @@ function v195Dwell(ms){
         if(!fn){ rl = null; return; }
         rl = function(){
           var f = fn, st = V19T.step;
+          if(st==='w30'){f();return;}
           setTimeout(function(){
             if(V19T.step !== st) return;
             try{ f(); }catch(e){}
@@ -30715,7 +30731,7 @@ const guideLines={
  w9:'궁금한 족보는 언제든 다시 볼 수 있어. 오른쪽 위 <b>×</b>로 닫아 줘.',
  w10:'먹물이 <b>45</b> 모였어. 6 한 쌍은 부적 너구리의 족보야. <b>소환</b>해 볼까?',
  w11:'이번에도 6이 두 개네. 그 둘은 두고 <b>나머지 세 주사위</b>를 누른 뒤 <b>다시 굴리기</b>를 눌러 줘.',
- w12:'6이 세 개야! <b>소환</b>해 봐. 같은 차례에 또 굴리면 먹물이 5, 10, 20으로 늘어.',
+ w12:'6이 세 개야! 영수를 부르기 전까지는 어느 주사위를 골라도 <b>다시 굴리기</b>를 누를 때마다 먹물이 <b>5 → 10 → 20 → 40 → 80 → 160…</b>으로 두 배씩 들어. 이제 <b>소환</b>해 봐. 새 주사위는 다시 5부터야.',
  w13:'<b>도술 붉은 여우</b>까지 모였네. 셋이서 <b>출진</b>하자!',
  w14:'해냈다! 너구리와 여우가 스라소니 뒤에서 잘 싸웠네.',
  w15:'같은 눈 셋에 한 쌍이 더 있어. 이건 <b>풀하우스</b>야. <b>소환</b>을 눌러 줘.',
@@ -31816,15 +31832,7 @@ function v200BindUI(){
   });
   var dr = v200El('diceRow');
   if(dr && !dr.__v200g){ dr.__v200g = 1; dr.addEventListener('click', function(ev){ if(!v200AugLocked()) return; ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation(); }, true); }
-  /* 비급 카드 — 터치 pointerup 으로 직접 선택 (스테이지 포인터가 click 을 삼키는 경우 대비) */
-  document.addEventListener('pointerup', function(ev){
-    var c = ev.target && ev.target.closest ? ev.target.closest('#augList .augcard') : null;
-    if(!c) return;
-    ev.preventDefault(); ev.stopImmediatePropagation(); ev.stopPropagation();
-    if(V200.augMin) return;
-    var id = c.getAttribute('data-id');
-    if(id) pickAugment(id);
-  }, true);
+
   /* 유물 교체 모달 */
   var sw = v200El('v200rswap');
   if(sw && !sw.__v200){
