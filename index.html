@@ -5924,6 +5924,7 @@ var G = null;
 var uidSeq = 0;
 
 function newGame(){
+  focusCancelGuidedRoll();
   G = {
     phase:'prep', stage:1, cycle:1, cur:CUR_START, kills:0, totalKills:0,
     cells:[], units:[], enemies:[], shots:[], vfx:[], texts:[], parts:[],
@@ -6368,6 +6369,7 @@ function beginBattle(){
     else { e.laneX = e.x; }
   });
   v16ResetPoses();           // v16.0 — 개전 직전 포즈 초기화
+  focusPaint();
   v202ResetAcc(); V202.src=null;
   battleStartPassives();     // v7.6 — 해태 보호막 · 흑룡/암살자 후방 도약
   BUF_T.owl = 0; BUF_T.mok = 0;
@@ -6394,6 +6396,7 @@ function stageClear(){
   if(G.gate) return;
   if(G.run && G.run.doorDone) return;   // v8.1 — 이번 문 돌파 처리는 1회
   G.gate = 0.0001;
+  var beforeReward=G.cur;
   var bonus = Math.round(rnd(STAGE_BONUS_MIN, STAGE_BONUS_MAX));
   earnCur(bonus);
   var econ = onDoorEndEconomy();     // v9.0 — 이자 지급 · 다음 레벨업 비용 할인 · 비급 먹물
@@ -6404,8 +6407,8 @@ function stageClear(){
   SFX.play('win');               // v7.7 — 승리음
   G.banner = 1;
   /* v10.1 — 팝업 없이 짧은 배너만 · 보상은 먹물 HUD 옆 +N */
-  callOut('스테이지 클리어', '제' + stageLabel() + '문 · 다음 정비로 자동 진행');
-  inkGainFloat(bonus);
+  focusPaint();
+  focusClearReward(G.cur-beforeReward);
   v8RunDoorClear();               // v8.1 — 문 돌파 기록(금화·옥패 정산은 런 종료 시 1회)
   refreshUI();
 }
@@ -6506,7 +6509,8 @@ function nextStage(){
   renderDice();
   topUpCur();
   resize();
-  callOut('제' + stageLabel() + '문', stageDef(G.stage).n);
+  G.enemyArrival=performance.now();
+  focusPaint();
   refreshUI();
   setTimeout(resize, 320);          // v7.3 — 트랜지션 종료 후 레이아웃 확정
 }
@@ -8589,6 +8593,7 @@ function updateSummonFx(dt){
   for(var i = SUM_LIVE.length - 1; i >= 0; i--){
     var v = SUM_LIVE[i];
     v.t += dt;
+    focusReleaseRoll(v);
     if(v.t >= v.dur){
       if(v.unit) v.unit.sumHide = false;
       SUM_LIVE.splice(i, 1);
@@ -8757,6 +8762,7 @@ function drawSummonFx(){
       sy = 1 - b; sx = 1 + b * 0.78;
       oy = -Math.abs(Math.sin(tau * 30)) * 1.8 * damp;
     }
+    if(v.id==='white'){oy=8*(1-pCol);sy=1;sx=1;}
     var breathe = Math.sin(t * 2.4) * 0.004;
     sy *= 1 + breathe; sx *= 1 - breathe * 0.6;
     /* (4) 먹그림(스케치) → 채색 */
@@ -8801,6 +8807,7 @@ function drawSummonFx(){
       sumBrush(bx, by, ang, R * 0.78);
       ctx.globalAlpha = 1;
     }
+    if(v.id==='white')focusWhiteSeal(v.x,v.y,w,h,t);
     /* (6) 착지 먼지 링 */
     if(tau > 0 && tau < 0.6){
       var u3 = tau / 0.6;
@@ -9114,7 +9121,16 @@ function drawEntities(){
   for(i=0;i<order.length;i++){                    // 2패스: 캐릭터 — 같은 순서(뒤 → 앞)
     en = order[i];
     LASTDRAW.push(en.u.id);
-    drawUnit(en.u);
+    var home=G.gate && en.u.team==='ally' && G.prepCells && G.prepCells[en.u.id];
+    if(home && en.u.state!=='dead'){
+      var dest=gridPos(home.c,home.r),p=clamp((G.gate-.10)/.64,0,1);
+      p=p*p*(3-2*p);
+      ctx.save();ctx.translate((dest.x-en.u.x)*p,(dest.y-en.u.y)*p);
+      drawUnit(en.u);ctx.restore();
+    }else if(en.u.team==='foe' && G.phase==='prep' && G.enemyArrival && performance.now()-G.enemyArrival<270 && !matchMedia('(prefers-reduced-motion:reduce)').matches){
+      ctx.save();ctx.globalAlpha*=clamp((performance.now()-G.enemyArrival)/270,0,1);
+      drawUnit(en.u);ctx.restore();
+    }else drawUnit(en.u);
     if(G.sel && en.u === G.sel) drawSelectRing(en.u);
   }
 }
@@ -10209,7 +10225,7 @@ function doSummon(){
   G.vfx.push({k:'ring', x:L.sumX + 14, y:L.sumY - L.sumH*0.45, t:0, dur:0.55, r:L.colW*0.8, col:'216,171,93'});
   // 신화 등급(6룡 · 신화 영수)은 붓 소환 뒤 강림 컷인으로 이어진다
   var mythMade = made.filter(function(m){ return m.def.t >= 5; });
-  if(mythMade.length){
+  if(mythMade.length && mythMade[0].def.id!=="white"){
     SUM_CUT = {t: 0.95, u: mythMade[0]};
     G.texts.push({x:p0xSafe(mythMade[0]), y:unitPos(mythMade[0]).y - L.hexH*1.9, s:'神話降臨', t:0, life:1.1, col:'#7d1f18', size:12, vy:-18});
     shake(8); tint('255,238,196', 0.24);
@@ -10218,10 +10234,10 @@ function doSummon(){
   if(h.id === 'pair' || h.id === 'two') missionEvent('pair');   // v7.6 — 원페어·투페어 임무
   if(made.some(function(m){ return m.def.t >= 5; })) missionEvent('myth');
   var madeNm = made.map(function(m){ return m.def.name; }).join(' / ');
-  toast(h.name + ' · ' + madeNm + ' ' + made.length + '기 소환' + (toBenchN ? ' (대기석 ' + toBenchN + ')' : ''), 'gold');
+  if(made[0].def.id!=='white' && !(V19T.active && V19T.step==='w4'))toast(h.name + ' · ' + madeNm + ' ' + made.length + '기 소환' + (toBenchN ? ' (대기석 ' + toBenchN + ')' : ''), 'gold');
   rerollStep = 0;                           // v7.5 — 소환을 마치면 다시 굴리기 비용이 5먹물로 초기화
   for(var hx=0;hx<5;hx++) rerollSel[hx] = false;
-  rollDice([0,1,2,3,4]);
+  focusSummonRoll(made[0]);
   refreshUI();
   return true;
 }
@@ -11254,6 +11270,15 @@ function sceneTravel(route, show){
   if(route==='return' || field){
     var frame=$('app').getBoundingClientRect();
     pane.style.setProperty('--scene-width','max('+Math.ceil(frame.width)+'px, min(100vw, 53.5dvh, 540px))');
+    var panorama=field && !training && !practice && document.querySelector('#pgLobby .v13stage > img[src*="eleven-stage-continuous"]');
+    if(panorama){
+      var source=panorama.getBoundingClientRect(), bounds=pane.getBoundingClientRect();
+      if(source.width && source.height){
+        var art=layer.querySelector('.sceneLandscape'),cell=source.width/11;
+        Object.assign(art.style,{width:cell+'px',height:source.height+'px',top:(source.top-bounds.top)+'px',
+          left:(source.left+artwork*cell-bounds.left)+'px',transform:'none',opacity:'1'});
+      }
+    }
   }
   var active=true,switched=false,players=[];
   function blockActivation(event){
@@ -11299,8 +11324,79 @@ function sceneTravel(route, show){
   })();
 }
 
+function focusSummonRoll(unit){
+ var effect=SUM_LIVE.concat(SUM_QUEUE).find(function(fx){return fx.unit===unit;});
+ var guided=V19T.active && (V19T.step==='w4' || V19T.step==='w31');
+ if(effect && guided){
+   // Roll from the animation clock so a paused or double-speed ritual stays in sync.
+   effect.rollAfterColor=true;
+   G.guidedRoll=effect;
+   rolling=true;
+   var value=unit.def.id==='white'?5:3;
+   document.querySelectorAll('#fDice button').forEach(function(button,i){
+     button.classList.toggle('inkMatch',dice[i]===value);
+   });
+ }else{
+   G.previewEffect=effect;
+   rollDice([0,1,2,3,4]);
+ }
+}
+function focusReleaseRoll(effect){
+ if(!effect.rollAfterColor || effect.t*effect.ts<1.04)return;
+ effect.rollAfterColor=false;
+ G.guidedRoll=null;
+ document.querySelectorAll('#fDice button').forEach(function(button){button.classList.remove('inkMatch');});
+ rollDice([0,1,2,3,4]);
+}
+function focusCancelGuidedRoll(){
+ if(!G || !G.guidedRoll)return;
+ G.guidedRoll.rollAfterColor=false;G.guidedRoll=null;
+ rolling=false;V19T.nextDice=null;
+ document.querySelectorAll('#fDice .inkMatch').forEach(function(button){button.classList.remove('inkMatch');});
+}
+function focusCommands(battle){
+ var prep=!battle && !rolling && !G.gate && !G.augOpen;
+ var selected=selectedDice().length>0;
+ var affordable=G.cur>=DRAW_COST && canAcceptUnit();
+ var gainedDraw=G.focusAffordable===false && affordable;
+ G.focusAffordable=affordable;
+ var states={hold:prep && selected?'chosen':'quiet',
+   reroll:prep && (selected || $('reroll').classList.contains('v19free')) && !$('reroll').disabled?'ready':'quiet',
+   draw:prep && affordable?'ready':'quiet',
+   levelup:prep && G.lv<LVL_GAME_MAX && G.cur>=upCostNow()?'available':'quiet'};
+ for(var id in states){
+   var el=$(id),old=el.dataset.emphasis;
+   if(old===states[id])continue;
+   el.dataset.emphasis=states[id];
+   if(id==='draw' && gainedDraw && states[id]==='ready' && !matchMedia('(prefers-reduced-motion:reduce)').matches){
+     el.animate([{filter:'brightness(1.23)'},{filter:'brightness(1)'}],{duration:430});
+   }
+ }
+ $('hold').setAttribute('aria-pressed',String(selected));
+}
+function focusWhiteSeal(x,y,w,h,t){
+ if(t<1)return;
+ ctx.save();
+ ctx.globalAlpha=clamp((t-1)/.12,0,1)*clamp((1.9-t)/.18,0,1);
+ ctx.font='bold 12px serif';
+ var name=BY_ID.white.name, width=ctx.measureText(name).width+12;
+ var left=clamp(x+w*.28,3,W-width-3),top=y-h*.48;
+ ctx.fillStyle='#8e3329';ctx.fillRect(left,top,width,20);
+ ctx.strokeStyle='#ead7ac';ctx.strokeRect(left+2,top+2,width-4,16);
+ ctx.fillStyle='#fff3db';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(name,left+width/2,top+10);ctx.restore();
+}
+function focusClearReward(amount){
+ var wallet=$('fInk');
+ if(!wallet || amount<=0)return;
+ var tag=document.createElement('output');
+ tag.className='fRewardInk';tag.textContent='+'+amount;
+ wallet.after(tag);
+ setTimeout(function(){tag.remove();},1050);
+}
 function focusStart(){
  focusMount();
+ $('focusHUD').addEventListener('pointerdown',function(){if(G)G.previewEffect=null;},true);
  document.addEventListener('click',function(event){
    var face=event.target.closest('button[data-beast-info]');
    if(face)window.__V18__.info(face.dataset.beastInfo,Number(face.dataset.star),Number(face.dataset.level));
@@ -11539,7 +11635,9 @@ function focusPaint(){
  recipe.classList.toggle('canSummon',ready);
  var label=ready?'신화 소환 가능':'조합';
  if(recipe.lastElementChild.textContent!==label){recipe.lastElementChild.textContent=label;recipe.setAttribute('aria-label',label);}
- var sortie=$('fGo').querySelector('b'),verb=battle?'전투 중':'출진';
+ focusCommands(battle);
+ var cleared=battle && G.gate>0;
+ var sortie=$('fGo').querySelector('b'),verb=cleared?'전투 종료':battle?'전투 중':'출진';
  if(sortie.textContent!==verb)sortie.textContent=verb;
  Array.from($('fDice').children).forEach(function(b){b.disabled=battle;});
  $('fLives').setAttribute('aria-label','목숨 '+G.lives+' / 3');txt('fLives','♥'.repeat(Math.max(0,G.lives))+'♡'.repeat(Math.max(0,3-G.lives)));
@@ -11552,14 +11650,17 @@ txt('fAlly',power.a.toLocaleString('ko-KR'));txt('fFoe',power.e.toLocaleString('
  txt('fInk',G.cur);txt('gainInt','+'+interestNow());txt('gainClear','+'+Number($('curBonus').textContent||0));
  txt('fCrew',boardCount()+' / '+crewCap()+'명');$('levelup').parentNode.dataset.level='Lv.'+G.lv;
 
- if(battle){
+ var clockRow=$('fClock5');clockRow.classList.toggle('cleared',cleared);
+ clockRow.setAttribute('aria-label',cleared?'돌파':'전투 남은 시간');
+ if(cleared){txt('fTime',(G.mode==='infinite'?G.stage+'층':stageLabel())+' 돌파');}
+ else if(battle){
   var clock=window.__V18API__.battleClock(),left=clock.left,meter=$('fMeter5');
   meter.max=clock.limit; meter.value=left;
   $('fClock5').classList.toggle('urgent',left<=10);
   txt('fTime',Math.ceil(left)+'초');
  }txt('fKills',($('bbKill')?.textContent||'')+' 처치');
  focusEls.ui.querySelector('[data-extra=speed]').textContent='×'+V200.speed;
- if(!rolling){var h=evaluate(dice),picks=summonPreview(h);
+ if(!rolling && !(G.previewEffect && G.previewEffect.t*G.previewEffect.ts<1.04 && (SUM_LIVE.includes(G.previewEffect)||SUM_QUEUE.includes(G.previewEffect)))){var h=evaluate(dice),picks=summonPreview(h);
  txt('fPreviewName',picks.map(function(p){return p.def.name;}).join(' · '));txt('fHandName',h.name);
  focusPaintPreview(picks);}
  focusEls.ui.querySelectorAll('[data-game]').forEach(function(b){var el=$(b.dataset.game);if(el)b.disabled=(battle&&b.id==='fGo')||!!el.disabled||!!(rolling&&['draw','reroll','hold'].includes(b.dataset.game));});
@@ -13798,8 +13899,7 @@ function v8StartRun(){
   resize();
   refreshUI();
   setTimeout(function(){ if(!(out && out.classList.contains('on'))){ resize(); refreshUI(); } }, 80);
-  callOut('제' + v16Chapter() + '장 · ' + V16_CHAPTERS[v16Chapter() - 1].n, stageLabel() + ' ' + (stageDef(1) ? stageDef(1).n : '') + ' · 15문 연속 런');
-  v8Toast('런 시작 · ' + v16Chapter() + '-1부터 ' + v16Chapter() + '-' + STAGE_MAX + '까지', 'gold');
+
   return true;
 }
 /* 문 하나 돌파 — 보상은 즉시 지급하지 않고 런에 쌓아 둔다 */
@@ -15097,7 +15197,7 @@ function startInkReel(host,items,kind,complete){
   host.classList.add('inkPlaying');
   view.querySelector('.reelHeader b').textContent=beast?'영수 소환':'유물 감정';
   var images=items.map(function(item){var im=new Image();if(item.src) im.src=item.src;trail.appendChild(document.createElement('i'));return im;});
-  var index=-1, shown=false, start, duration, leadTime, drawTime, item, artwork, key, brushKey, visibleGrade;
+  var index=-1, shown=false, lastFrame, elapsed, duration, leadTime, drawTime, item, artwork, key, brushKey, visibleGrade;
   function setGrade(grade,pulse){
     if(visibleGrade===grade)return;
     visibleGrade=grade;
@@ -15126,13 +15226,14 @@ function startInkReel(host,items,kind,complete){
     setGrade(reduced?item.grade:Math.min(item.grade,2),false);
     caption.querySelector('strong').textContent='';
     caption.querySelector('em').textContent='';
-    next.textContent=index+1===items.length?'결과 보기':'다음';
+    next.textContent='바로 공개';
     artwork=beast?sumCache(item.id):null;
     if(!reduced){try{SFX.play('summon');}catch(e){}}
-    start=performance.now();
+    elapsed=0;lastFrame=performance.now();
   }
   function announce(){
     shown=true;view.dataset.open='1';
+    next.textContent=index+1===items.length?'결과 보기':'다음';
     caption.querySelector('small').textContent=item.label;
     caption.querySelector('strong').textContent=item.name;
     caption.querySelector('em').textContent=item.note;
@@ -15147,7 +15248,9 @@ function startInkReel(host,items,kind,complete){
   }
   function paint(now){
     if(!host.classList.contains('on')){stopInkReel(host);return;}
-    var elapsed=Math.max(0,now-start), t=Math.min(1,elapsed/duration);
+    // Keep every rank visible even if the browser drops frames or resumes a hidden tab.
+    elapsed+=Math.min(120,Math.max(0,now-lastFrame));lastFrame=now;
+    var t=Math.min(1,elapsed/duration);
     var p=drawTime?clamp((elapsed-leadTime)/drawTime,0,1):1;
     var grade=reduced?item.grade:Math.min(item.grade,2+Math.floor(elapsed/510));
     setGrade(grade,true);
@@ -15162,6 +15265,21 @@ function startInkReel(host,items,kind,complete){
       var phase=(elapsed-leadTime)/220;
       var swash=frameOf(brushKey,Math.floor(phase*(F[brushKey].length-1)));
       if(swash){ctx.save();ctx.globalAlpha=.65*Math.sin(Math.PI*phase);fitted(swash.img,100+phase*114,370-phase*80,190,118);ctx.restore();}
+    }
+    if(leadTime && artwork && p<1){
+      // Reveal fragments of the same ink drawing that the brush will finish.
+      var scale=Math.min(310/artwork.w,302/artwork.h);
+      var width=artwork.w*scale,height=artwork.h*scale;
+      var left=244-width/2,top=352-height;
+      var fragments=item.id==='wukong'?[[.12,.16,.11,.12],[.17,.56,.11,.10],[.45,.38,.17,.12]]:
+        [[.50,.20,.19,.15],[.32,.49,.18,.15],[.57,.34,.20,.13]];
+      fragments.forEach(function(part,i){
+        var ink=clamp((elapsed/leadTime-i*.33)/.28,0,1);
+        if(!ink)return;
+        ctx.save();ctx.globalAlpha=.72*ink;ctx.beginPath();
+        ctx.ellipse(left+part[0]*width,top+part[1]*height,width*part[2]*ink,height*part[3]*ink,-.22,0,Math.PI*2);
+        ctx.clip();fitted(artwork.sketch,244,352,310,302);ctx.restore();
+      });
     }
     if(p>0){
       if(artwork){
@@ -15182,11 +15300,11 @@ function startInkReel(host,items,kind,complete){
         if(p<1)drawInkBrush(ctx,244+95*Math.sin(p*Math.PI*5),43+310*p,Math.sin(p*Math.PI*3)*.6,13);
       }
     }
-    if(!shown && p>=.86)announce();
+    if(!shown && p===1)announce();
     if(t===1){advance();if(!host.inkReel)return;}
     state.frame=requestAnimationFrame(paint);
   }
-  next.onclick=function(){if(!shown){start=performance.now()-leadTime-drawTime;}else advance();};
+  next.onclick=function(){if(!shown){elapsed=leadTime+drawTime;}else advance();};
   advance();
   state.frame=requestAnimationFrame(paint);
 }
@@ -19091,7 +19209,8 @@ function v18InfNextFloor(){
   if(typeof v165ResetBattleVisuals === 'function') v165ResetBattleVisuals();
   spawnStageEnemies();
   renderDice(); topUpCur(); resize();
-  callOut('무한의 탑 ' + G.stage + '층', '적이 더 강해진다');
+  G.enemyArrival=performance.now();
+  focusPaint();
   refreshUI();
   setTimeout(function(){ try{ resize(); }catch(e){} }, 320);
 }
@@ -19719,6 +19838,7 @@ function v18HardResetVisuals(){
   }
   for(var i = 0; i < (G.units || []).length; i++) one(G.units[i]);
   for(var j = 0; j < (G.enemies || []).length; j++) one(G.enemies[j]);
+  focusCancelGuidedRoll();
   try{ SUM_LIVE.length = 0; SUM_QUEUE.length = 0; SUM_CUT = null; }catch(e){}
   try{ if(typeof ART_TINT === 'object'){ for(var k in ART_TINT) delete ART_TINT[k]; } }catch(e){}
   try{ if(typeof TINT === 'object'){ for(var t in TINT) delete TINT[t]; } }catch(e){}
@@ -36347,6 +36467,26 @@ body #v19tut.watchScene #v19say,body #v19tut.watchScene .v19hl,body #v19tut.watc
 #v202rBody .reportMetric b{text-align:right;font-variant-numeric:tabular-nums}
 #v202rBody .reportMetric .bar{height:8px}
 #v202rBody .bar.taken>i{background:linear-gradient(#7098ad,#345b7a)}
+
+#focusHUD .fNativeActions .btn[data-emphasis="quiet"]:not(:disabled){filter:saturate(.65) brightness(.96)}
+#focusHUD .fNativeActions .btn[data-emphasis="ready"]:before,
+#focusHUD .fNativeActions .btn[data-emphasis="chosen"]:before,
+#focusHUD .fNativeActions .btn[data-emphasis="available"]:before{content:"";position:absolute;inset:12% 6%;pointer-events:none;border-radius:3px;border:1px solid #edcb78;box-shadow:inset 0 0 4px #f6c66777}
+#focusHUD .fNativeActions #hold[data-emphasis="chosen"]:before,
+#focusHUD .fNativeActions #reroll[data-emphasis="ready"]:before{border-color:#bcdacc;box-shadow:inset 0 -2px #86ad97}
+#focusHUD .fNativeActions #levelup[data-emphasis="available"]:before{border:0;border-bottom:2px solid #c8a966;box-shadow:none}
+#focusHUD #fClock5.cleared{justify-content:center;background:linear-gradient(90deg,#50452f,#514c32 50%,#50452f);color:#ffedb7}
+#fClock5.cleared progress,#fClock5.cleared span{display:none}
+#focusHUD #fClock5.cleared b{color:inherit;letter-spacing:.12em}
+.fWallet{position:relative}
+#focusHUD .fRewardInk{position:absolute;left:3px;bottom:100%;z-index:2;background:#37483c;color:#fff1cb;padding:2px 6px;border-radius:3px;font:700 12px/1.15 system-ui;pointer-events:none}
+#fDice .inkMatch img{filter:drop-shadow(0 0 3px #eab95f)}
+@media(prefers-reduced-motion:no-preference){
+ #fDice .inkMatch img{animation:focusMatch .48s ease-out both}
+ @keyframes focusMatch{0%{transform:scale(1)}45%{transform:scale(1.09);filter:drop-shadow(0 0 5px #fae2a0)}100%{transform:scale(1)}}
+ #focusHUD .fRewardInk{animation:focusReward 1s ease-out both}
+ @keyframes focusReward{0%{opacity:0;transform:translateY(-10px)}20%,75%{opacity:1;transform:translateY(-4px)}100%{opacity:0;transform:translateY(1px)}}
+}
 
 #sceneTravel{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;pointer-events:auto;touch-action:none;overflow:hidden;cursor:default}
 #sceneTravel .sceneWindow{position:relative;width:min(100vw,var(--scene-width,100vw));height:100%;overflow:hidden;isolation:isolate;opacity:0;will-change:opacity}
