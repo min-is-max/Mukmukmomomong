@@ -8006,7 +8006,9 @@ function drawGrid(){
 function benchLocked(){ return !G || G.phase !== 'prep' || !!G.gate || !!G.augOpen; }
 function drawBenchSlots(){
   if(!G) return;
+  if(typeof V21UI !== 'undefined' && V21UI && V21UI.hidden('bench')) return;
   var dim = (G.phase === 'battle') ? 0.5 : 1;
+  var popS = (typeof V21UI !== 'undefined' && V21UI) ? V21UI.benchScale() : 1;
   ctx.save();
   /* 라벨 — 대기석 아래 띠(벌집과 소환술사 사이)에 작게. 칸·유닛과 절대 겹치지 않는다 */
   ctx.globalAlpha = dim * 0.62;
@@ -8021,6 +8023,7 @@ function drawBenchSlots(){
     var sel = !!(u && G.sel === u);
     var hv = (G.hover && G.hover.kind === 'bench' && G.hover.i === i) ? G.hover : null;
     ctx.globalAlpha = dim;
+    if(popS < 0.999){ ctx.save(); ctx.translate(g.x, g.y); ctx.scale(popS, popS); ctx.translate(-g.x, -g.y); }
     hexPath(g.x, g.y, g.w * 0.97, g.h * 0.97);
     var rg = ctx.createLinearGradient(0, g.y - g.h / 2, 0, g.y + g.h / 2);
     rg.addColorStop(0, u ? 'rgba(250,240,214,.38)' : 'rgba(250,240,214,.16)');
@@ -8059,12 +8062,15 @@ function drawBenchSlots(){
       ctx.fillStyle = 'rgba(58,42,24,1)';
       ctx.fillText(String(i + 1), g.x, g.y);
     }
+    if(popS < 0.999) ctx.restore();
   }
   ctx.restore();
 }
 function drawBenchUnits(){
   if(!G || !G.bench) return;
+  if(typeof V21UI !== 'undefined' && V21UI && V21UI.hidden('bench')) return;
   var dim = (G.phase === 'battle') ? 0.5 : 1;
+  var popS = (typeof V21UI !== 'undefined' && V21UI) ? V21UI.benchScale() : 1;
   for(var i = 0; i < BENCH_N; i++){
     var u = G.bench[i];
     if(!u || focusDragging(u)) continue;
@@ -8075,6 +8081,7 @@ function drawBenchUnits(){
     if(ww > g.w * 1.06){ ww = g.w * 1.06; hh = ww * (b.h / b.w); }
     var by = g.y + g.h * 0.42;
     ctx.save();
+    if(popS < 0.999){ ctx.translate(g.x, by); ctx.scale(popS, popS); ctx.translate(-g.x, -by); }
     ctx.globalAlpha = dim * 0.92;
     /* 발밑 먹 그림자 */
     ctx.fillStyle = 'rgba(40,28,16,.28)';
@@ -11529,6 +11536,7 @@ function focusMount(){
  else if(b.dataset.game){var native=$(b.dataset.game);if(native&&!native.disabled)native.click();}
  focusPaint();
  });
+ try{ if(typeof V21UI !== 'undefined' && V21UI) V21UI.apply(true); }catch(e){}
 }
 function focusEquipment(){
  var d=$('fEquip');if(!d){d=document.createElement('dialog');d.id='fEquip';d.innerHTML='<h2>유물 · 시너지</h2><div></div><button>닫기</button>';document.body.appendChild(d);d.querySelector('button').onclick=function(){d.close();};}
@@ -11639,6 +11647,7 @@ function focusStatus6(){
 
 function focusPaint(){
  if(!focusReady||!G||!document.documentElement.classList.contains('inStage'))return;
+ try{ if(typeof V21UI !== 'undefined' && V21UI && V21UI.apply) V21UI.apply(); }catch(e){}
  function txt(id,val){var e=$(id);val=String(val);if(e.textContent!==val)e.textContent=val;}
  var battle=G.phase==='battle', power=v21Power(),stage=stageDef(G.stage);
  focusEls.ui.dataset.fight=battle?'1':'0';
@@ -27238,6 +27247,7 @@ function v19TutDone(){
   V19T.active = false;
   V19T.frozen = 1;
   v19TutHide();
+  try{ if(typeof V21UI !== 'undefined' && V21UI) V21UI.release(); }catch(e){}
   /* 남아 있는 단계 타이머가 대화창을 다시 띄우지 못하게 몇 번 더 확실히 닫는다 */
   setTimeout(v19TutHide, 280); setTimeout(v19TutHide, 900); setTimeout(v19TutHide, 1800);
   try{ v8Toast('튜토리얼 완료 · 이제 자유롭게 플레이할 수 있다', 'gold'); }catch(e){}
@@ -27560,6 +27570,7 @@ function v19TutEnter(id){
   V19T.loseHandler = null;
   V19T.waitT = 0;
   v19TutSaveStep(id);
+  try{ if(typeof V21UI !== 'undefined' && V21UI) V21UI.apply(); }catch(e){}
   if(def.setup){ try{ def.setup(); }catch(e){} }
   var say = def.say || '';
   if(typeof say === 'function') say = say();
@@ -27571,6 +27582,7 @@ function v19TutEnter(id){
   v19TutSay(say, opt);
   if(def.hl) v19TutHl(typeof def.hl === 'function' ? def.hl() : def.hl);
   else v19TutHl(null);
+  try{ if(typeof V21UI !== 'undefined' && V21UI) V21UI.revealSpot(); }catch(e){}
   if(def.onEnter){ try{ def.onEnter(); }catch(e){} }
 }
 /* 새로고침 재개 — 전투 상태가 사라지는 단계는 그 구간의 시작 단계로 되돌린다 */
@@ -35731,6 +35743,306 @@ window.__V21__ = {
   }
   setTimeout(step, 2800);
 })();
+
+/* ============================================================
+   v21.6 — 무늘이 튜토리얼 UI 점진 공개 (V21UI)
+   · 첫 화면은 전장 · 주사위 5개 · 다시 굴리기뿐.
+   · 튜토리얼이 그 UI를 처음 쓰는 단계에서 하나씩 '톡톡' 나타난다.
+   · 튜토리얼이 끝나면(v19TutDone) 전부 즉시 보인다. 일반 플레이는 그대로.
+   ============================================================ */
+var V21UI = (function(){
+  /* at: 이 단계(포함)부터 보인다. null = 튜토리얼 내내 숨김 */
+  var TABLE = [
+    {k:'main',    at:null,      sel:'#focusHUD .fMain',            why:'제목 · 전투 기록 · 목숨 · 설정'},
+    {k:'route',   at:null,      sel:'#focusHUD .fRoute',           why:'1/5문 진행 막대'},
+    {k:'scout',   at:null,      sel:'#focusHUD .fScout',           why:'예상 전력 · 배속 · 적 정보'},
+    {k:'gains',   at:null,      sel:'#focusHUD .fGains',           why:'예상 이자 · 클리어 보수'},
+    {k:'live',    at:null,      sel:'#fLive',   mode:'none',       why:'전투 중 처치 · 전투 기록'},
+    {k:'wallet',  at:'w4',      sel:'#focusHUD .fWallet',          why:'먹물'},
+    {k:'draw',    at:'w4',      sel:'#draw',    mode:'none',       why:'소환'},
+    {k:'preview', at:'w5',      sel:'#focusHUD .fPreview5',        why:'다음 소환 예고'},
+    {k:'go',      at:'w6',      sel:'#fGo',                        why:'출진'},
+    {k:'clock',   at:'w6',      sel:'#fClock5',                    why:'전투 남은 시간'},
+    {k:'codex',   at:'w8',      sel:'#focusHUD .fBook6[data-game="btnCodex"]', why:'족보표'},
+    {k:'hold',    at:'w11',     sel:'#hold',    mode:'none',       why:'자동 선택'},
+    {k:'bench',   at:'w16',     sel:null,                          why:'대기석(캔버스)'},
+    {k:'levelup', at:'w17',     sel:'#levelup', mode:'none',       why:'레벨업'},
+    {k:'augs',    at:'w18',     sel:'#fAugs6',                     why:'선택한 비급'},
+    {k:'syn',     at:'w18syn',  sel:'#fSyn6',                      why:'시너지'},
+    {k:'recipe',  at:'w37',     sel:'#focusHUD .fBook6[data-game="btnRecipe"]', why:'조합'},
+    {k:'relics',  at:'w42',     sel:'#fRelics6',                   why:'유물 칸'}
+  ];
+  var last = {on:false};
+  var lastSig = '';
+  var benchPop = 0;
+  var pending = [];          /* 방금 드러난 요소 — 스포트라이트 대기 */
+  var spot = null;           /* {items, until, timer} */
+  var SPOT_MS = 1220;        /* 새 UI를 비추는 시간 */
+
+  function tutLive(){
+    try{
+      var b = v19P();
+      return !!(V19T.active && b && b.tut && b.tut.on && !b.tut.done);
+    }catch(e){ return false; }
+  }
+  function curIndex(){
+    try{ return v19TutIndexOf(V19T.step); }catch(e){ return -1; }
+  }
+  function reduce(){
+    try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; }
+  }
+  function pop(el, delay){
+    if(!el || !el.animate || reduce()) return;
+    try{
+      el.animate(
+        [{opacity:0, scale:'0.82'},
+         {opacity:1, scale:'1.045', offset:0.7},
+         {opacity:1, scale:'1'}],
+        {duration:300, delay:delay||0, easing:'cubic-bezier(.2,.85,.3,1.08)', fill:'backwards'});
+    }catch(e){}
+  }
+  function paintActions(){
+    var box = document.querySelector('#focusHUD .fNativeActions');
+    if(!box) return;
+    var hold = last.hold !== false, draw = last.draw !== false, lvl = last.levelup !== false;
+    var cols = [];
+    if(hold) cols.push('1fr');
+    cols.push('1.1fr');
+    if(draw) cols.push('1.15fr');
+    if(lvl) cols.push('1.05fr');
+    var v = (hold && draw && lvl) ? '' : cols.join(' ');
+    if(box.style.gridTemplateColumns !== v) box.style.gridTemplateColumns = v;
+    box.classList.toggle('v21no-lvl', !lvl);
+  }
+  function paintChrome(){
+    var hud = document.getElementById('focusHUD');
+    if(!hud) return;
+    /* 남은 시간(#fClock5)은 전투 중에만 스스로 켜지므로 배경을 되살리지 않는다 */
+    var topOn = (last.main !== false) || (last.route !== false) || (last.scout !== false);
+    hud.classList.toggle('v21topbare', !topOn);
+    var toolsOn = (last.codex !== false) || (last.recipe !== false) || (last.augs !== false);
+    hud.classList.toggle('v21notools', !toolsOn);
+    paintActions();
+  }
+  function apply(force){
+    var on = tutLive();
+    var cur = on ? curIndex() : -1;
+    var sig = on ? ('1:' + cur) : '0';
+    if(!force && sig === lastSig) return last;
+    if(sig !== lastSig){ pending = []; stopSpot(false); }
+    lastSig = sig;
+    var newly = [];
+    var benchWas = last.bench;
+    var next = {on:on, cur:cur};
+    for(var g = 0; g < TABLE.length; g++){
+      var def = TABLE[g], vis;
+      if(!on) vis = true;
+      else if(def.at == null) vis = false;
+      else {
+        var ai = -1;
+        try{ ai = v19TutIndexOf(def.at); }catch(e){ ai = -1; }
+        vis = (ai >= 0 && cur >= ai);
+      }
+      next[def.k] = vis;
+      if(!def.sel) continue;
+      var list;
+      try{ list = document.querySelectorAll(def.sel); }catch(e){ list = []; }
+      for(var i = 0; i < list.length; i++){
+        var el = list[i];
+        if(vis){
+          if(el.classList.contains('v21gate')){
+            el.classList.remove('v21gate');
+            el.removeAttribute('aria-hidden');
+            el.removeAttribute('data-v21gate');
+            newly.push(el);
+            if(on) pending.push({el: el, k: def.k});
+          }
+        }else if(!el.classList.contains('v21gate')){
+          el.classList.add('v21gate');
+          el.setAttribute('aria-hidden', 'true');
+          el.setAttribute('data-v21gate', def.k);
+        }
+      }
+    }
+    last = next;
+    paintChrome();
+    if(on && benchWas === false && next.bench === true){
+      benchPop = nowMs();
+      pending.push({rect: benchRect, k: 'bench'});
+    }
+    if(!on) benchPop = 0;
+    for(var n = 0; n < newly.length; n++) pop(newly[n], Math.min(n, 6) * 55);
+    return last;
+  }
+  function hidden(k){ return !!(last && last.on && last[k] === false); }
+  function state(){
+    var o = {sig: lastSig, groups: {}};
+    for(var k in last) if(k !== 'on' && k !== 'cur') o.groups[k] = last[k];
+    o.on = !!last.on; o.cur = last.cur;
+    return o;
+  }
+  function benchScale(){
+    if(!benchPop) return 1;
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    var t = (now - benchPop) / 280;
+    if(t >= 1){ benchPop = 0; return 1; }
+    if(t < 0) t = 0;
+    var c1 = 1.70158, c3 = c1 + 1, u = t - 1;
+    var e = 1 + c3 * u * u * u + c1 * u * u;      /* easeOutBack */
+    return 0.82 + 0.18 * e;
+  }
+  /* ---------------- 새 UI 스포트라이트 ----------------
+     기존 튜토리얼 스포트라이트(v19TutHl · V192.cutRects/v192BlkPaint)를
+     그대로 빌려, 방금 나타난 UI만 밝히고 나머지를 잠깐 가라앉힌다. */
+  function nowMs(){
+    return (window.performance && performance.now) ? performance.now() : Date.now();
+  }
+  function benchRect(){
+    try{
+      if(typeof L === 'undefined' || !L || !L.benchW) return null;
+      return v192CvRect(L.benchX0 - 6, L.benchY - 24, L.benchW + 12, L.benchH + 30);
+    }catch(e){ return null; }
+  }
+  function itemRect(it){
+    try{
+      if(!it) return null;
+      if(it.rect) return it.rect();
+      var el = it.el;
+      if(!el || (el.isConnected === false)) return null;
+      var b = el.getBoundingClientRect();
+      if(!((b.width > 1) || (b.height > 1))) return null;
+      return {x: b.left, y: b.top, w: b.width, h: b.height};
+    }catch(e){ return null; }
+  }
+  function overlapRatio(a, b){
+    var x1 = Math.max(a.x, b.x), y1 = Math.max(a.y, b.y);
+    var x2 = Math.min(a.x + a.w, b.x + b.w), y2 = Math.min(a.y + a.h, b.y + b.h);
+    if(x2 <= x1 || y2 <= y1) return 0;
+    var inter = (x2 - x1) * (y2 - y1);
+    var small = Math.min(a.w * a.h, b.w * b.h) || 1;
+    return inter / small;
+  }
+  function stepRects(){
+    try{
+      if(!V19T.lastHl) return [];
+      return v192Resolve(V19T.lastHl) || [];
+    }catch(e){ return []; }
+  }
+  function spotRects(){
+    var out = [];
+    if(!spot) return out;
+    for(var i = 0; i < spot.items.length; i++){
+      var r = itemRect(spot.items[i]);
+      if(r) out.push(r);
+    }
+    return out;
+  }
+  function spotHost(){
+    var h = document.getElementById('v19tut');
+    if(h) h.classList.add('v21spot');
+    return h;
+  }
+  function renderSpot(){
+    if(!spot || !tutLive()) return false;
+    var rects = spotRects();
+    if(!rects.length) return false;
+    spotHost();
+    var say = document.getElementById('v19say');
+    var place = say ? say.getAttribute('data-place') : null;
+    try{
+      if(typeof V192 !== 'undefined'){ V192.blkOn = true; V192.cutRects = rects; }
+      v192HlPaint(rects);
+    }catch(e){}
+    if(say && place != null){ try{ say.setAttribute('data-place', place); }catch(e){} }
+    return true;
+  }
+  function restoreStep(){
+    try{ _v21TutHl(V19T.lastHl); }catch(e){}
+  }
+  function stopSpot(restore){
+    if(spot && spot.timer){ try{ clearTimeout(spot.timer); }catch(e){} }
+    spot = null;
+    try{ var h = document.getElementById('v19tut'); if(h) h.classList.remove('v21spot'); }catch(e){}
+    if(restore && tutLive()) restoreStep();
+  }
+  function startSpot(items){
+    stopSpot(false);
+    if(!items || !items.length) return false;
+    spot = {items: items.slice(0, 3), until: nowMs() + SPOT_MS, timer: null};
+    var ok = renderSpot();
+    spot.timer = setTimeout(function(){ if(spot) stopSpot(true); }, SPOT_MS + 60);
+    return ok;
+  }
+  /* v19TutEnter 의 hl 이 끝난 뒤 호출 — 이번 단계가 이미 비추는 대상은 건너뛴다 */
+  function sheetOpen(){
+    var ids = ['augment','codex','recipe','upgrade','uinfo','v187synm','pullres','v182pull','v13detail','fEquip'];
+    for(var i = 0; i < ids.length; i++){
+      var el = document.getElementById(ids[i]);
+      if(!el) continue;
+      if(el.classList && el.classList.contains('on')) return true;
+      if(el.tagName === 'DIALOG' && el.open) return true;
+    }
+    return false;
+  }
+  function revealSpot(){
+    if(!pending.length) return false;
+    if(!tutLive()){ pending = []; return false; }
+    if(sheetOpen()){ pending = []; return false; }   /* 시트 뒤에서 일어난 등장은 비추지 않는다 */
+    var step = stepRects(), items = [];
+    for(var i = 0; i < pending.length; i++){
+      var r = itemRect(pending[i]);
+      if(!r) continue;
+      var same = false;
+      for(var k = 0; k < step.length; k++){ if(overlapRatio(r, step[k]) > 0.45){ same = true; break; } }
+      if(!same) items.push(pending[i]);
+    }
+    pending = [];
+    if(!items.length) return false;
+    /* 새로고침 재개처럼 한꺼번에 여러 묶음이 돌아오면 한 점에 모아 비추지 않는다 */
+    if(items.length > 2) return false;
+    return startSpot(items);
+  }
+  /* 튜토리얼 강조가 그려질 때마다 — 스포트라이트가 살아 있으면 그쪽을 다시 잰다 */
+  var _v21TutHl = v19TutHl;
+  v19TutHl = function(sel){
+    var r = _v21TutHl.apply(null, arguments);
+    try{
+      if(spot){
+        if(tutLive() && nowMs() < spot.until) renderSpot();
+        else stopSpot(true);
+      }
+    }catch(e){}
+    return r;
+  };
+
+  /* 스타일 — 페이지에 한 번 */
+  (function(){
+    if(document.getElementById('v21tutgate')) return;
+    var st = document.createElement('style');
+    st.id = 'v21tutgate';
+    st.textContent =
+      '#focusHUD .v21gate{visibility:hidden!important;opacity:0!important;pointer-events:none!important}'
+      + '#focusHUD .v21gate *{pointer-events:none!important}'
+      + '#fLive.v21gate,#focusHUD #hold.v21gate,#focusHUD #draw.v21gate,#focusHUD #levelup.v21gate{display:none!important}'
+      + '#focusHUD.v21topbare #fTop{background:none!important}'
+      + '#focusHUD.v21notools .fTools6{border-bottom-color:transparent!important}'
+      + '#focusHUD .fNativeActions.v21no-lvl:after{display:none!important}'
+      + '#v19tut.v21spot .v19blk.on{background:rgba(20,14,9,.40)!important;transition:background .18s ease}'
+      + '#v19tut.v21spot .v19blk{pointer-events:none!important}'
+      + '#v19tut.v21spot #v19hl,#v19tut.v21spot .v19hl{border-color:#f3d48a}';
+    (document.head || document.documentElement).appendChild(st);
+  })();
+
+  return {apply:apply, hidden:hidden, state:state, revealSpot:revealSpot,
+          release:function(){ pending = []; stopSpot(false); return apply(true); },
+          table:function(){ return TABLE.map(function(t){ return {k:t.k, at:t.at, sel:t.sel, why:t.why}; }); },
+          benchScale:benchScale,
+          spot:function(){
+            return {on: !!spot, until: spot ? Math.round(spot.until) : 0,
+                    rects: spotRects().map(function(r){ return [Math.round(r.x), Math.round(r.y), Math.round(r.w), Math.round(r.h)]; })};
+          }};
+})();
+window.__V21UI__ = V21UI;
 
 /* ===== /v18.0 bridge ===== */
 
