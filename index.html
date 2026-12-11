@@ -35944,6 +35944,7 @@ var V21UI = (function(){
   }
   function renderSpot(){
     if(!spot || !tutLive()) return false;
+    if(spot.step !== V19T.step) return false;   /* 단계가 바뀌었으면 옛 스포트라이트는 그리지 않는다 */
     var rects = spotRects();
     if(!rects.length) return false;
     spotHost();
@@ -35968,7 +35969,7 @@ var V21UI = (function(){
   function startSpot(items){
     stopSpot(false);
     if(!items || !items.length) return false;
-    spot = {items: items.slice(0, 3), until: nowMs() + SPOT_MS, timer: null};
+    spot = {items: items.slice(0, 3), until: nowMs() + SPOT_MS, timer: null, step: V19T.step};
     var ok = renderSpot();
     spot.timer = setTimeout(function(){ if(spot) stopSpot(true); }, SPOT_MS + 60);
     return ok;
@@ -36008,7 +36009,8 @@ var V21UI = (function(){
     var r = _v21TutHl.apply(null, arguments);
     try{
       if(spot){
-        if(tutLive() && nowMs() < spot.until) renderSpot();
+        if(spot.step !== V19T.step) stopSpot(false);
+        else if(tutLive() && nowMs() < spot.until) renderSpot();
         else stopSpot(true);
       }
     }catch(e){}
