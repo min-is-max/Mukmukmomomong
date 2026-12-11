@@ -2633,6 +2633,9 @@ body{font-family:var(--kr);color:var(--ink);user-select:none;-webkit-user-select
 #v16gate iframe.fade{opacity:0}
 #v16gate iframe#v16LoadF{z-index:1}
 #v16gate iframe#v16IntroF.tapready{opacity:0;z-index:2;pointer-events:auto}
+/* v21.4 — 인트로 문서를 첫 화면으로: 로딩 없이 타이틀(로고+배경 영상)부터 */
+#v16gate iframe#v16IntroF{opacity:0}
+#v16gate iframe#v16IntroF.titleon{opacity:1;z-index:2;pointer-events:auto}
 #v16gate iframe#v16IntroF.playing{opacity:1;transition:none}
 #v16gate iframe#v16IntroF.done{pointer-events:none}
 #mmLogin .mmnote:empty{display:none}
@@ -16964,47 +16967,33 @@ function v16Gate(){
   if($('v16gate')) return;
   var g = document.createElement('div');
   g.id = 'v16gate';
-  g.innerHTML = "<iframe id='v16IntroF' title='먹먹모모몽 인트로' scrolling='no' allow='autoplay'></iframe>"
-              + "<iframe id='v16LoadF' title='먹먹모모몽 로딩' scrolling='no'></iframe>"
+  g.innerHTML = "<iframe id='v16IntroF' title='먹먹모모몽 타이틀' scrolling='no' allow='autoplay'></iframe>"
               + MM_LOGIN_HTML;
   document.body.appendChild(g);
-  var fi = $('v16IntroF'), fl = $('v16LoadF');
-  var armed = false, started = false;
-  /* 1) 로딩 — 무늘 얼굴 + 붓 회전 + '준비 중.' */
-  fl.classList.add('on');
-  fl.srcdoc = String(V16_LOAD_DOC).replace(/@@HEAD@@/g, V16_HEADIMG);
-  /* 인트로 프레임은 보이지 않은 채로 미리 준비해 둔다 */
+  var fi = $('v16IntroF');
+  var started = false;
+  /* v21.4 — 로딩 화면 없이 첫 화면이 타이틀이다.
+     인트로 문서를 곧바로 보여 주고(대기 상태 = ㅁㅁㅁㅁㅁ 로고 + 배경 대기 영상),
+     첫 터치는 그 문서가 직접 받아 그 안에서 오디오를 열고 5.4초 인트로를 재생한다. */
+  fi.classList.add('on');
   fi.srcdoc = String(V16_INTRO_DOC).replace(/@@HEAD@@/g, V16_HEADIMG);
-  /* 2) 로딩이 끝나면 같은 로딩 화면이 '화면을 터치하세요'로 바뀐다.
-        그 위에 인트로 프레임을 투명 레이어로 올려, 첫 터치를 인트로 프레임이 직접 받게 한다
-        (제스처가 인트로 문서 안에서 일어나야 오디오가 열린다). */
-  function armTap(){
-    if(armed || started) return;
-    armed = true;
-    fi.classList.add('on');
-    fi.classList.add('tapready');
-  }
-  /* 3) 첫 터치 → 인트로 5.4초를 처음부터. 로딩 화면은 그 자리에서 닫는다 */
+  requestAnimationFrame(function(){ fi.classList.add('titleon'); });
+  /* 2) 첫 터치 → 인트로 5.4초를 처음부터 (인트로 문서가 올려 주는 신호) */
   function reveal(){
     if(started) return;
     started = true;
     fi.classList.add('playing');
-    fi.classList.remove('tapready');
-    fl.classList.remove('on');
-    fl.classList.add('fade');
-    try{ fl.contentWindow.postMessage({ type: 'mukmuk:loading-hide' }, '*'); }catch(e){}
+    fi.classList.remove('titleon');
   }
   function introApi(){
     try{ return fi.contentWindow.MukmukIntro || null; }catch(e){ return null; }
   }
   window.addEventListener('message', function(ev){
     var d = ev.data || {}, t = d.type || d;
-    if(t === 'mukmuk:loading-ready'){
-      setTimeout(armTap, 140);            /* 문구가 바뀐 자리에 터치 레이어를 맞춘다 */
-    }else if(t === 'mukmuk:intro-begin'){
+    if(t === 'mukmuk:intro-begin'){
       reveal();
     }else if(t === 'mukmuk:loading-tap'){
-      /* 인트로 레이어가 없을 때의 대비 — 로딩 프레임이 직접 받은 터치 */
+      /* 옛 로딩 프레임이 직접 터치를 받던 경로 — 남아 있어도 인트로가 대신 시작한다 */
       var m = introApi();
       if(m && m.mode === 'await'){ try{ m.begin(); }catch(e){} }
       else { reveal(); setTimeout(mmShowLogin, 320); }
@@ -17014,12 +17003,17 @@ function v16Gate(){
     }
   });
   document.addEventListener('keydown', function(e){
-    if(!armed || started) return;
+    if(started) return;
     if(e.key !== 'Enter' && e.key !== ' ') return;
     var m = introApi();
     if(m && m.mode === 'await'){ e.preventDefault(); try{ m.begin(); }catch(err){} }
   });
-  setTimeout(function(){ try{ fl.contentWindow.postMessage({ type: 'mukmuk:loading-touch' }, '*'); }catch(e){} }, 5200);
+  /* 안전망 — 인트로 문서가 뜨지 못한 기기에서도 아이디 입력으로는 들어갈 수 있게 */
+  setTimeout(function(){
+    if(started) return;
+    if(introApi()) return;
+    try{ mmShowLogin(); }catch(e){}
+  }, 5000);
 }
 /* ------------------------------------------------------------
    J. 검증 API
@@ -35327,6 +35321,136 @@ mmEnter = function(){
   }catch(e){}
   return _v21TitleVideoEnter.apply(null, arguments);
 };
+
+/* ---------------- v21.4 — 타이틀 로고(ㅁㅁㅁㅁㅁ) 대기 모션 ----------------
+   인트로 문서의 대기(poster) 상태에서 다섯 주사위와 붓, 발밑 그림자가
+   바람에 떠 있는 것처럼 아주 느리게 움직인다. 요소마다 주기·위상이 달라
+   물결처럼 차례로 번지고, prefers-reduced-motion 에서는 움직이지 않는다.
+   함수 본문을 그대로 인트로 문서(srcdoc)에 심어 쓴다 — 클로저를 공유하지 않으므로
+   쓰는 값은 모두 안에서 정의한다. */
+function v22TitleIdle(){
+  'use strict';
+  var M = window.MukmukIntro;
+  var letters = document.getElementById('letters');
+  if(!M || !letters) return;
+  var dice = [].slice.call(letters.children);
+  if(dice.length !== 5) return;
+  var under = document.getElementById('under');
+  var brush = document.getElementById('brush');
+  var clouds = [].slice.call(document.querySelectorAll('#clouds .cloud'));
+  var friends = [].slice.call(document.querySelectorAll('#friends > g > g'));
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var P = [4.60, 4.15, 4.40, 4.90, 4.30];      /* 초 — 다섯 개가 서로 조금씩 다르다 */
+  var PH = [0, 1.15, 2.10, 3.00, 4.20];        /* 위상 — 왼쪽에서 오른쪽으로 번지는 물결 */
+  var base = [], cbase = [], fbase = [], bbase = null, run = 0, on = false, t0 = 0;
+
+  function T(s){
+    var o = { x: 0, y: 0, r: 0, s: 1, cx: null, cy: null }, m;
+    if((m = /translate\(\s*([-0-9.eE]+)[ ,]+([-0-9.eE]+)/.exec(s || ''))){ o.x = +m[1]; o.y = +m[2]; }
+    if((m = /rotate\(\s*([-0-9.eE]+)[ ,]+([-0-9.eE]+)[ ,]+([-0-9.eE]+)/.exec(s || ''))){ o.r = +m[1]; o.cx = +m[2]; o.cy = +m[3]; }
+    else if((m = /rotate\(\s*([-0-9.eE]+)/.exec(s || ''))) o.r = +m[1];
+    if((m = /scale\(\s*([-0-9.eE]+)/.exec(s || ''))) o.s = +m[1];
+    return o;
+  }
+  function f(n){ return Math.round(n * 100) / 100; }
+  function snap(){
+    var i;
+    for(i = 0; i < 5; i++){ if(!dice[i].getAttribute('transform')) return false; }
+    base = dice.map(function(g){ return T(g.getAttribute('transform')); });
+    cbase = clouds.map(function(g){ return T(g.getAttribute('transform')); });
+    fbase = friends.map(function(g){ return T(g.getAttribute('transform')); });
+    bbase = brush ? T(brush.getAttribute('transform')) : null;
+    return true;
+  }
+  function still(){
+    var i;
+    for(i = 0; i < base.length && i < 5; i++){
+      dice[i].setAttribute('transform', 'translate(' + base[i].x + ' ' + base[i].y + ') rotate(' + base[i].r + ')');
+    }
+    if(under){ under.removeAttribute('transform'); under.style.opacity = ''; }
+    if(brush && bbase){ brush.setAttribute('transform', 'translate(' + bbase.x + ' ' + bbase.y + ') rotate(' + bbase.r + ') scale(' + bbase.s + ')'); }
+    for(i = 0; i < cbase.length; i++){
+      clouds[i].setAttribute('transform', 'translate(' + cbase[i].x + ' ' + cbase[i].y + ') scale(' + cbase[i].s + ')');
+    }
+    for(i = 0; i < fbase.length; i++){
+      var fb = fbase[i];
+      if(!fb || fb.cx == null) continue;
+      friends[i].setAttribute('transform', 'translate(' + fb.x + ' ' + fb.y + ') rotate(' + fb.r + ' ' + fb.cx + ' ' + fb.cy + ')');
+    }
+  }
+  function draw(now){
+    if(!on) return;
+    run = requestAnimationFrame(draw);
+    /* 5.4초 인트로가 도는 동안에는 render() 가 자세를 잡으므로 손대지 않는다.
+       (자연 종료 뒤에도 mode 는 'playing' 으로 남으므로 시간으로 판단한다 — 아이디 화면에서도 다시 움직인다) */
+    if(M.time < M.duration - 40 || document.hidden) return;
+    if(!base.length && !snap()) return;
+    var t = (now - t0) / 1000, i, w, ph;
+    for(i = 0; i < 5; i++){
+      w = Math.PI * 2 / P[i]; ph = PH[i];
+      var dy = 7.0 * Math.sin(w * t + ph) + 1.5 * Math.sin(w * 2.3 * t + ph * 1.7);
+      var dx = 2.2 * Math.sin(w * 0.62 * t + ph * 0.8);
+      var dr = 1.15 * Math.sin(w * t + ph + 0.55) + 0.3 * Math.sin(w * 1.7 * t + ph);
+      dice[i].setAttribute('transform',
+        'translate(' + f(base[i].x + dx) + ' ' + f(base[i].y + dy) + ') rotate(' + f(base[i].r + dr) + ')');
+      /* 그 주사위 뒤에 얼굴을 내민 영수도 같은 결로 함께 떠야 한다 */
+      var fb = fbase[i];
+      if(fb && fb.cx != null){
+        friends[i].setAttribute('transform',
+          'translate(' + f(fb.x + dx) + ' ' + f(fb.y + dy) + ') rotate(' + f(fb.r + dr) + ' ' + fb.cx + ' ' + fb.cy + ')');
+      }
+    }
+    if(under){
+      var s = 1 + 0.013 * Math.sin(Math.PI * 2 / 5.4 * t + 0.6);
+      var a = 0.9 + 0.1 * Math.sin(Math.PI * 2 / 5.4 * t + 0.6);
+      under.setAttribute('transform', 'translate(500 340) scale(' + s.toFixed(3) + ') translate(-500 -340)');
+      under.style.opacity = a.toFixed(3);
+    }
+    if(brush && bbase){
+      var bw = Math.PI * 2 / 5.8;
+      brush.setAttribute('transform',
+        'translate(' + f(bbase.x + 1.8 * Math.sin(bw * t + 0.4)) + ' ' + f(bbase.y - 2.6 * Math.sin(bw * t + 1.1)) + ') rotate(' +
+        f(bbase.r + 1.2 * Math.sin(bw * t + 1.6)) + ') scale(' + bbase.s + ')');
+    }
+    for(i = 0; i < clouds.length; i++){
+      var c = cbase[i]; if(!c) continue;
+      var cw = Math.PI * 2 / (10.5 + i * 1.3), cp = i * 1.9;
+      clouds[i].setAttribute('transform',
+        'translate(' + f(c.x + 3.2 * Math.sin(cw * t + cp)) + ' ' + f(c.y + 1.6 * Math.cos(cw * t + cp)) + ') scale(' + c.s + ')');
+    }
+  }
+  function sync(){
+    if(reduce.matches){
+      if(on){ on = false; cancelAnimationFrame(run); still(); }
+      return;
+    }
+    if(on) return;
+    on = true;
+    t0 = performance.now();
+    run = requestAnimationFrame(draw);
+  }
+  try{ reduce.addEventListener('change', sync); }catch(e){}
+  sync();
+  window.__V214_IDLE__ = { on: function(){ return on; }, snap: function(){ return { dice: base, brush: bbase, clouds: cbase }; }, mode: function(){ return M.mode; } };
+}
+function v21TitleDoc(){
+  try{
+    if(typeof V16_INTRO_DOC !== 'string') return false;
+    if(V16_INTRO_DOC.indexOf('v22title') >= 0) return false;
+    var css = '<style id="v22title">'
+      + '.touchhint{opacity:0;transition:opacity .6s ease}'
+      + 'body.await .touchhint{opacity:1}'
+      + 'body.play .touchhint,body.login .touchhint{opacity:0}'
+      + '</style>';
+    var hint = '<div class="touchhint" aria-hidden="true"><span>화면을 터치하세요</span></div>';
+    var js = '<script>(' + v22TitleIdle.toString() + ')();<\/script>';
+    V16_INTRO_DOC = V16_INTRO_DOC.replace('</head>', css + '</head>')
+                                 .replace('</main>', hint + '</main>')
+                                 .replace('</body>', js + '</body>');
+    return V16_INTRO_DOC.indexOf('v22title') >= 0;
+  }catch(e){ return false; }
+}
+try{ v21TitleDoc(); }catch(e){}
 
 /* ---------------- v21.3 — 뽑기 결과: 영수 모션 재생 + 역할별 수묵 배경 ----------------
    · 뽑기 연출·결과 카드·상세 시트에서 전투용으로 이미 갖고 있던 프레임
