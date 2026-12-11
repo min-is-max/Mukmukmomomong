@@ -35746,7 +35746,7 @@ window.__V21__ = {
 
 /* ============================================================
    v21.6 — 무늘이 튜토리얼 UI 점진 공개 (V21UI)
-   · 첫 화면은 전장 · 주사위 5개 · 다시 굴리기뿐.
+   · 첫 화면은 전장 · 주사위 5개 · 다시 굴리기 · 소환(v21.7).
    · 튜토리얼이 그 UI를 처음 쓰는 단계에서 하나씩 '톡톡' 나타난다.
    · 튜토리얼이 끝나면(v19TutDone) 전부 즉시 보인다. 일반 플레이는 그대로.
    ============================================================ */
@@ -35759,7 +35759,7 @@ var V21UI = (function(){
     {k:'gains',   at:null,      sel:'#focusHUD .fGains',           why:'예상 이자 · 클리어 보수'},
     {k:'live',    at:null,      sel:'#fLive',   mode:'none',       why:'전투 중 처치 · 전투 기록'},
     {k:'wallet',  at:'w4',      sel:'#focusHUD .fWallet',          why:'먹물'},
-    {k:'draw',    at:'w4',      sel:'#draw',    mode:'none',       why:'소환'},
+    {k:'draw',    at:'w0',      sel:'#draw',    mode:'none',       why:'소환 — 첫 화면부터 다시 굴리기 옆에'},
     {k:'preview', at:'w5',      sel:'#focusHUD .fPreview5',        why:'다음 소환 예고'},
     {k:'go',      at:'w6',      sel:'#fGo',                        why:'출진'},
     {k:'clock',   at:'w6',      sel:'#fClock5',                    why:'전투 남은 시간'},
