@@ -16999,7 +16999,9 @@ function v16Gate(){
       else { reveal(); setTimeout(mmShowLogin, 320); }
     }else if(t === 'mukmuk:intro-complete'){
       fi.classList.add('done');           /* 아이디 카드가 터치를 받도록 인트로 레이어를 비켜 둔다 */
-      if(!$('mmLogin').classList.contains('on') && !sceneTrip)sceneTravel('title',mmShowLogin);       /* 5.4초 종료(또는 재터치 스킵) → 아이디 입력 */
+      /* v21.5 — 인트로가 끝나면 아이디 카드로 바로 간다. 장면 전환(sceneTravel 'title')이
+         스테이지/로비 파노라마를 0.2초 덮었다 걷히던 것이 '다른 화면이 잠깐 나온다'의 정체였다. */
+      if(!$('mmLogin').classList.contains('on') && !sceneTrip)mmShowLogin();
     }
   });
   document.addEventListener('keydown', function(e){
