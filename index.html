@@ -10212,7 +10212,7 @@ function doSummon(){
   var cost = DRAW_COST;
   if(G.cur < cost){ toast('먹물이 부족하다 · ' + cost, 'bad'); return false; }
   if(!canAcceptUnit()){ toast('전장도 대기석도 가득 · 3합성으로 비우자', 'bad'); return false; }
-  if(window.__V18API__) window.__V18API__.lateBoost();   /* v18.0 — 11문부터 5회마다 고급 족보 */
+  if(window.__V18API__) window.__V18API__.lateBoost();   /* v18.0 — 11문부터 4회마다 고급 족보(다음 손패) */
   var h = lastHand || evaluate(dice);
   var picks = summonPreview(h);            // 족보 → 33종 도감 1:1 고정(투페어만 2마리)
   if(!picks.length){ toast('소환할 영수가 없다', 'bad'); return false; }
@@ -19966,6 +19966,12 @@ function v18FocusRecipe(){
   }
   return best;
 }
+/* v21.8 — 먹의 가호는 '누르기 전 손패'를 건드리지 않는다.
+   v18.1~21.7 은 소환 버튼을 누른 순간 dice[] 를 빠진 재료 족보로 덮어써서,
+   방금 굴린 손패와 다른 영수가 나왔다(손패와 무관하게 같은 영수 = 버그로 보임).
+   이제는 이번 소환 뒤 자동으로 굴러가는 '다음 손패'를 그 족보로 맞춰 두고,
+   화면의 손패와 소환 결과가 언제나 같도록 한다. 보정 빈도·지급 재료는 그대로다. */
+var V18_NEXT_DICE = null;
 function v18LateBoost(){
   if(!G || G.phase !== 'prep' || G.mode === 'infinite') return false;
   if(G.stage < 11) return false;
@@ -19977,13 +19983,27 @@ function v18LateBoost(){
   var plan = v18FacePlan(id);
   if(!plan) return false;
   var v = v18DiceFor(plan);
-  for(var d = 0; d < 5; d++) dice[d] = v[d];
-  rerollSel = [false, false, false, false, false];
-  lastHand = evaluate(dice);
-  renderDice();
-  toast('먹의 가호 · ' + lastHand.name + ' · ' + (BY_ID[id] ? BY_ID[id].name : '') + ' 재료', 'gold');
+  var hName = evaluate(v).name;
+  var uName = BY_ID[id] ? BY_ID[id].name : '';
+  V18_NEXT_DICE = v.slice(0, 5);
+  toast('먹의 가호 · 다음 손패 ' + hName + ' · ' + uName + ' 재료', 'gold');
   return true;
 }
+/* 소환 뒤 자동으로 굴러가는 주사위가 예약된 눈금으로 착지한다(튜토리얼 고정 주사위와 같은 방식) */
+var _v18RollDice = rollDice;
+rollDice = function(idxs, cb){
+  var nd = V18_NEXT_DICE;
+  if(!nd) return _v18RollDice.apply(null, arguments);
+  V18_NEXT_DICE = null;
+  if(!G || G.phase !== 'prep') return _v18RollDice.apply(null, arguments);
+  return _v18RollDice.call(null, idxs, function(){
+    for(var i = 0; i < 5; i++) dice[i] = nd[i];
+    rerollSel = [false, false, false, false, false];
+    lastHand = evaluate(dice);
+    try{ renderDice(); }catch(e){}
+    if(cb) cb();
+  });
+};
 
 /* ---------------- 10.7 전투 시간 제한 · 보스 기믹 ---------------- */
 var V18_TIME_LIMIT = 30;                     /* 문(라운드)당 전투 시간 30초 */
